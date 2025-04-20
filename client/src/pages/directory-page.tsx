@@ -90,14 +90,18 @@ const DirectoryPage = () => {
   
   // Filter and sort the contractors
   const filteredContractors = (() => {
-    const items = searchQuery || searchLocation ? contractors : allContractors;
+    const items = searchLocation || (searchCategoryId && searchCategoryId !== "all") ? contractors : allContractors;
     if (!items) return [];
     
     let filtered = [...items];
     
-    // Apply category filter
-    if (categoryFilter) {
-      filtered = filtered.filter(c => c.categoryId === categoryFilter);
+    // Only show contractors matching the selected category
+    const selectedCategoryId = categoryFilter || (searchCategoryId && searchCategoryId !== "all" ? parseInt(searchCategoryId) : null);
+    if (selectedCategoryId) {
+      filtered = filtered.filter(c => c.categoryId === selectedCategoryId);
+    } else if (!searchLocation) {
+      // If no category is selected and no location search, don't show any contractors
+      return [];
     }
     
     // Apply sorting
@@ -243,11 +247,6 @@ const DirectoryPage = () => {
                           <TableRow key={contractor.id}>
                             <TableCell>
                               <div className="flex items-start space-x-3">
-                                {contractor.hasActiveSubscription && (
-                                  <Badge className="mt-1 bg-green-500" variant="secondary">
-                                    Featured
-                                  </Badge>
-                                )}
                                 <div>
                                   <a 
                                     href={contractorUrl} 
@@ -355,9 +354,11 @@ const DirectoryPage = () => {
               <div className="text-center py-16">
                 <h3 className="text-2xl font-heading font-semibold mb-4">No contractors found</h3>
                 <p className="text-gray-600 mb-6">
-                  {searchQuery || searchLocation 
-                    ? "Please try a different search term or location"
-                    : "There are no contractors matching your filter criteria"}
+                  {searchLocation 
+                    ? "Please try a different location" 
+                    : !searchCategoryId || searchCategoryId === "all"
+                      ? "Please select a service category to view contractors"
+                      : "There are no contractors in this category"}
                 </p>
               </div>
             )}
