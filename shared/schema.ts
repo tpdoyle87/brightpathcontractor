@@ -10,7 +10,11 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   email: text("email"),
   isAdmin: boolean("is_admin").default(false).notNull(),
+  isContractor: boolean("is_contractor").default(false).notNull(),
+  hasActiveSubscription: boolean("has_active_subscription").default(false).notNull(),
   stripeCustomerId: text("stripe_customer_id"),
+  stripePaymentIntentId: text("stripe_payment_intent_id"),
+  paymentDate: timestamp("payment_date"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -13,6 +13,13 @@ import csvParser from "csv-parser";
 import path from "path";
 import fs from "fs";
 import { Readable } from "stream";
+import Stripe from "stripe";
+
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
+}
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // sets up /api/register, /api/login, /api/logout, /api/user
@@ -442,6 +449,137 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("CSV import error:", error);
       res.status(500).json({ error: "Failed to import contractors from CSV" });
+    }
+  });
+
+  // Stripe Payment Routes
+  // Create payment intent for contractor listing ($199)
+  app.post("/api/create-listing-payment", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      // Amount in cents ($199.00)
+      const amount = 19900;
+
+      // Create a payment intent
+      const paymentIntent = await stripe.paymentIntents.create({
+        amount: amount,
+        currency: "usd",
+        payment_method_types: ["card"],
+        metadata: {
+          userId: req.user.id.toString(),
+          type: "contractor_listing"
+        },
+        description: "Contractor directory listing ($199)"
+      });
+
+      res.json({
+        clientSecret: paymentIntent.client_secret
+      });
+    } catch (error: any) {
+      console.error("Error creating payment intent:", error);
+      res.status(500).json({ error: "Failed to create payment intent", details: error.message });
+    }
+  });
+
+  // Activate contractor listing after payment
+  app.post("/api/contractors/activate-listing", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const { paymentIntentId } = req.body;
+      if (!paymentIntentId) {
+        return res.status(400).json({ error: "Payment intent ID is required" });
+      }
+
+      // Verify payment was successful
+      const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      
+      if (paymentIntent.status !== "succeeded") {
+        return res.status(400).json({ error: "Payment has not been completed" });
+      }
+
+      if (paymentIntent.metadata.userId !== req.user.id.toString()) {
+        return res.status(403).json({ error: "Payment does not belong to this user" });
+      }
+
+      // Update user record with payment info
+      const updatedUser = await storage.updateUserPaymentInfo(req.user.id, {
+        hasActiveSubscription: true,
+        isContractor: true,
+        stripePaymentIntentId: paymentIntentId,
+        paymentDate: new Date()
+      });
+
+      // Update all user's contractors
+      const userContractors = await storage.getContractorsByUser(req.user.id);
+      for (const contractor of userContractors) {
+        await storage.updateContractorSubscription(contractor.id, true);
+      }
+
+      res.json({ success: true, user: updatedUser });
+    } catch (error: any) {
+      console.error("Error activating listing:", error);
+      res.status(500).json({ error: "Failed to activate listing", details: error.message });
+    }
+  });
+
+  // Add endpoint to search by municipality/location
+  app.get("/api/search-by-location", async (req, res) => {
+    try {
+      const location = req.query.location as string || '';
+      
+      if (!location) {
+        return res.status(400).json({ error: "Location parameter is required" });
+      }
+      
+      const contractors = await storage.searchContractorsByLocation(location);
+      
+      // Sort results: Paid listings first, then by rating
+      contractors.sort((a, b) => {
+        // First sort by subscription status
+        if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
+        if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
+        
+        // Then sort by rating
+        return b.rating - a.rating;
+      });
+      
+      res.json(contractors);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to search contractors by location" });
+    }
+  });
+
+  // Add endpoint to search by category and location
+  app.get("/api/search-by-category-and-location", async (req, res) => {
+    try {
+      const categoryId = Number(req.query.categoryId) || 0;
+      const location = req.query.location as string || '';
+      
+      if (!categoryId) {
+        return res.status(400).json({ error: "Category ID parameter is required" });
+      }
+      
+      const contractors = await storage.searchContractorsByCategoryAndLocation(categoryId, location);
+      
+      // Sort results: Paid listings first, then by rating
+      contractors.sort((a, b) => {
+        // First sort by subscription status
+        if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
+        if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
+        
+        // Then sort by rating
+        return b.rating - a.rating;
+      });
+      
+      res.json(contractors);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to search contractors by category and location" });
     }
   });
 
