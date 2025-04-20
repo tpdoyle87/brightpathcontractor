@@ -1,13 +1,28 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Search, MapPin } from "lucide-react";
+import { Search, MapPin, ListFilter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useQuery } from "@tanstack/react-query";
+import { Category } from "@shared/schema";
 
 const HeroSection = () => {
   const [, navigate] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLocation, setSearchLocation] = useState("");
+  const [searchCategoryId, setSearchCategoryId] = useState<string>("all");
+
+  // Fetch categories from the database
+  const { data: categories } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,6 +31,7 @@ const HeroSection = () => {
     const params = new URLSearchParams();
     if (searchQuery) params.append("q", searchQuery);
     if (searchLocation) params.append("location", searchLocation);
+    if (searchCategoryId && searchCategoryId !== "all") params.append("category", searchCategoryId);
     
     // Navigate to directory with search parameters
     navigate(`/directory?${params.toString()}`);
@@ -38,35 +54,75 @@ const HeroSection = () => {
           
           {/* Search Form */}
           <div className="bg-white p-4 md:p-6 rounded-lg shadow-lg">
-            <form onSubmit={handleSearch} className="flex flex-col md:flex-row gap-4">
-              <div className="flex-1">
+            <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-12 gap-4">
+              <div className="md:col-span-3">
                 <div className="relative">
-                  <Input
-                    type="text"
-                    placeholder="What service do you need?"
-                    className="pl-10 w-full py-3 border-gray-300 focus:border-primary text-gray-900"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                  <div className="w-full flex flex-col space-y-1">
+                    <label htmlFor="category" className="text-sm font-medium text-left text-gray-700">Service Category</label>
+                    <Select 
+                      value={searchCategoryId} 
+                      onValueChange={setSearchCategoryId}
+                    >
+                      <SelectTrigger id="category" className="w-full text-gray-900 border-gray-300 h-11">
+                        <div className="flex items-center">
+                          <ListFilter className="mr-2 h-4 w-4 text-gray-400" />
+                          <SelectValue placeholder="All Categories" />
+                        </div>
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Categories</SelectItem>
+                        {categories?.map((category) => (
+                          <SelectItem key={category.id} value={category.id.toString()}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
-              <div className="flex-1">
+              <div className="md:col-span-3">
                 <div className="relative">
-                  <Input
-                    type="text"
-                    placeholder="Enter your location"
-                    className="pl-10 w-full py-3 border-gray-300 focus:border-primary text-gray-900"
-                    value={searchLocation}
-                    onChange={(e) => setSearchLocation(e.target.value)}
-                  />
-                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                  <div className="w-full flex flex-col space-y-1">
+                    <label htmlFor="search" className="text-sm font-medium text-left text-gray-700">Search Term</label>
+                    <div className="relative">
+                      <Input
+                        id="search"
+                        type="text"
+                        placeholder="What service do you need?"
+                        className="pl-10 w-full h-11 border-gray-300 focus:border-primary text-gray-900"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                      />
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                    </div>
+                  </div>
                 </div>
               </div>
-              <Button type="submit" className="h-full bg-primary hover:bg-primary/90 text-white px-6 py-3 font-heading font-medium flex items-center justify-center">
-                <Search className="mr-2 h-5 w-5" />
-                <span>Search</span>
-              </Button>
+              <div className="md:col-span-4">
+                <div className="relative">
+                  <div className="w-full flex flex-col space-y-1">
+                    <label htmlFor="location" className="text-sm font-medium text-left text-gray-700">Location</label>
+                    <div className="relative">
+                      <Input
+                        id="location"
+                        type="text"
+                        placeholder="Enter your location"
+                        className="pl-10 w-full h-11 border-gray-300 focus:border-primary text-gray-900"
+                        value={searchLocation}
+                        onChange={(e) => setSearchLocation(e.target.value)}
+                      />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="md:col-span-2 flex items-end">
+                <Button type="submit" className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-heading font-medium flex items-center justify-center">
+                  <Search className="mr-2 h-5 w-5" />
+                  <span>Search</span>
+                </Button>
+              </div>
             </form>
           </div>
           
