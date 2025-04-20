@@ -30,11 +30,11 @@ function Router() {
       <Route path="/directory" component={DirectoryPage} />
       <Route path="/contractor/:id" component={ContractorPage} />
       <Route path="/contractor/:slug/:name" component={ContractorDetailPage} />
-      <Route path="/:slug*-near-me" component={CategoryNearMePage} />
       <Route path="/blog" component={BlogPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/auth" component={AuthPage} />
+      <Route path="/:category([a-z\-]+)-near-me" component={CategoryNearMePage} />
       <ProtectedRoute path="/contractor-listing/payment" component={ContractorListingPayment} />
       
       {/* Admin Routes - Protected */}
