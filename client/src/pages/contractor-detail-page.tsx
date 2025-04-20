@@ -330,12 +330,17 @@ const ContractorDetailPage = () => {
                           <Phone className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
                           <div>
                             <p className="font-medium">Phone</p>
-                            <a 
-                              href={`tel:${contractor.phoneNumber}`} 
-                              className="text-primary hover:underline"
-                            >
-                              {contractor.phoneNumber}
-                            </a>
+                            <div className="mt-2">
+                              <Button
+                                className="bg-yellow-400 text-black hover:bg-yellow-500"
+                                asChild
+                              >
+                                <a href={`tel:${contractor.phoneNumber}`} className="flex items-center">
+                                  <Phone className="h-4 w-4 mr-2" />
+                                  <span>Call Now: {contractor.phoneNumber}</span>
+                                </a>
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       )}
@@ -345,14 +350,22 @@ const ContractorDetailPage = () => {
                           <ExternalLink className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
                           <div>
                             <p className="font-medium">Website</p>
-                            <a 
-                              href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-primary hover:underline break-all"
-                            >
-                              {contractor.website.replace(/^https?:\/\//i, '')}
-                            </a>
+                            <div className="mt-2">
+                              <Button
+                                variant="outline"
+                                asChild
+                              >
+                                <a 
+                                  href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="flex items-center"
+                                >
+                                  <ExternalLink className="h-4 w-4 mr-2" />
+                                  <span>Visit Website</span>
+                                </a>
+                              </Button>
+                            </div>
                           </div>
                         </div>
                       )}

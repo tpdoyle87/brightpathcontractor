@@ -201,8 +201,7 @@ const CategoryNearMePage = () => {
                                       <div className="flex items-center space-x-2 mb-2">
                                         <Button
                                           size="sm"
-                                          variant="outline"
-                                          className="flex items-center space-x-1"
+                                          className="flex items-center space-x-1 bg-yellow-400 text-black hover:bg-yellow-500"
                                           asChild
                                         >
                                           <a href={`tel:${contractor.phoneNumber}`} className="flex items-center">
