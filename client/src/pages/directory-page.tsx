@@ -300,24 +300,38 @@ const DirectoryPage = () => {
                             </TableCell>
                             <TableCell>
                               {contractor.phoneNumber && (
-                                <div className="flex items-center space-x-2">
-                                  <Phone className="h-4 w-4 text-gray-400" />
-                                  <a href={`tel:${contractor.phoneNumber}`} className="hover:underline">
-                                    {contractor.phoneNumber}
-                                  </a>
+                                <div className="flex items-center space-x-2 mb-2">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="flex items-center space-x-1"
+                                    asChild
+                                  >
+                                    <a href={`tel:${contractor.phoneNumber}`} className="flex items-center">
+                                      <Phone className="h-3 w-3 mr-1" />
+                                      <span>Call Now</span>
+                                    </a>
+                                  </Button>
                                 </div>
                               )}
                               {contractor.website && (
-                                <div className="flex items-center space-x-2 mt-1">
-                                  <ExternalLink className="h-4 w-4 text-gray-400" />
-                                  <a 
-                                    href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="hover:underline text-sm"
+                                <div className="flex items-center space-x-2">
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="flex items-center space-x-1"
+                                    asChild
                                   >
-                                    Website
-                                  </a>
+                                    <a 
+                                      href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
+                                      target="_blank" 
+                                      rel="noopener noreferrer"
+                                      className="flex items-center"
+                                    >
+                                      <ExternalLink className="h-3 w-3 mr-1" />
+                                      <span>Website</span>
+                                    </a>
+                                  </Button>
                                 </div>
                               )}
                             </TableCell>
