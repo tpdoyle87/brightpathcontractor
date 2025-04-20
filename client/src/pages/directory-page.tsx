@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -17,6 +17,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+// Custom hook for debouncing values
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+
+  useEffect(() => {
+    // Set a timeout to update the debounced value after the specified delay
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    // Clean up the timeout if the value changes before the delay expires
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
 import {
   Table,
   TableBody,
@@ -35,14 +54,17 @@ const DirectoryPage = () => {
   const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<string>("rating");
   const [searchQuery, setSearchQuery] = useState("");
-  const [searchLocation, setSearchLocation] = useState("");
+  const [searchLocationInput, setSearchLocationInput] = useState("");
   const [searchCategoryId, setSearchCategoryId] = useState<string>("");
   const pageSize = 6;
+  
+  // Debounce the search location to reduce frequent API calls (1/4 second delay)
+  const searchLocation = useDebounce(searchLocationInput, 250);
   
   // Initialize form values from URL parameters
   useEffect(() => {
     setSearchQuery(searchParams.get("q") || "");
-    setSearchLocation(searchParams.get("location") || "");
+    setSearchLocationInput(searchParams.get("location") || "");
     
     const categoryId = searchParams.get("category");
     if (categoryId) {
@@ -183,8 +205,8 @@ const DirectoryPage = () => {
                       <Input 
                         id="location"
                         placeholder="City or town name" 
-                        value={searchLocation}
-                        onChange={(e) => setSearchLocation(e.target.value)}
+                        value={searchLocationInput}
+                        onChange={(e) => setSearchLocationInput(e.target.value)}
                         className="pl-10"
                       />
                       <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
