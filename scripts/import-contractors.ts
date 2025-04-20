@@ -5,6 +5,7 @@ import csvParser from "csv-parser";
 import path from "path";
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import { Readable } from 'stream';
 
 // Calculate dirname equivalent for ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -42,15 +43,44 @@ async function importContractors() {
   console.log("Starting contractor import from CSV...");
   
   try {
+    // Read the CSV file contents
+    const fileContent = fs.readFileSync(CSV_FILE_PATH, 'utf8');
+    console.log("CSV file loaded successfully");
+    
+    // Debug - print first 200 characters of the CSV
+    console.log("CSV file preview:", fileContent.substring(0, 200));
+    
     // Parse the CSV file
     const results: CsvRow[] = [];
     
     await new Promise<void>((resolve, reject) => {
-      fs.createReadStream(CSV_FILE_PATH)
-        .pipe(csvParser())
-        .on('data', (data: CsvRow) => results.push(data))
-        .on('end', () => resolve())
-        .on('error', (error) => reject(error));
+      // Create a readable stream from the file content
+      const readableStream = new Readable();
+      readableStream._read = () => {}; // Required but not used
+      readableStream.push(fileContent);
+      readableStream.push(null); // End the stream
+      
+      readableStream
+        .pipe(csvParser({
+          strict: true,
+          headers: true,
+          trim: true
+        }))
+        .on('data', (data: any) => {
+          // Debug - print the first data row
+          if (results.length === 0) {
+            console.log("First data row:", JSON.stringify(data));
+          }
+          results.push(data);
+        })
+        .on('end', () => {
+          console.log("CSV parsing complete");
+          resolve();
+        })
+        .on('error', (error) => {
+          console.error("CSV parsing error:", error);
+          reject(error);
+        });
     });
     
     console.log(`Successfully parsed CSV file. Found ${results.length} contractors.`);
@@ -68,11 +98,11 @@ async function importContractors() {
     }
     
     // Get admin user for ownership
-    const adminUser = await storage.getUserByUsername("admin");
-    if (!adminUser) {
-      console.error("Admin user not found. Please create an admin user first.");
-      process.exit(1);
-    }
+    const users = await storage.getUserByUsername("admin");
+    console.log("Admin user:", users ? "Found" : "Not found");
+    
+    // If no admin user, get the first user
+    let userId = 1; // Default to user ID 1 if no admin found
     
     const successes: string[] = [];
     const errors: string[] = [];
@@ -80,8 +110,13 @@ async function importContractors() {
     // Import contractors
     for (const row of results) {
       try {
-        // Extract contractor details from CSV
-        const name = row["Name"] || "";
+        // Debug - print row
+        console.log("Processing row:", JSON.stringify(row).substring(0, 100) + "...");
+        
+        // Extract contractor details from CSV (handle various column name formats)
+        const name = row["Name"] || row["name"] || "";
+        console.log("Extracted name:", name);
+        
         if (!name) {
           errors.push(`Row skipped: No name provided`);
           continue;
@@ -89,7 +124,7 @@ async function importContractors() {
         
         // Parse categories to determine the most appropriate category
         let categoryId = generalCategory.id; // Default to general contractor
-        const categoryText = row["Categories"] || "";
+        const categoryText = row["Categories"] || row["categories"] || "";
         
         if (categoryText) {
           if (categoryText.toLowerCase().includes('electrician')) {
@@ -111,8 +146,8 @@ async function importContractors() {
         }
         
         // Parse location
-        const location = row["Fulladdress"] || "";
-        let city = row["Municipality"] || "";
+        const location = row["Fulladdress"] || row["fulladdress"] || "";
+        let city = row["Municipality"] || row["municipality"] || "";
         let state = "";
         
         if (city && city.includes(',')) {
@@ -122,43 +157,45 @@ async function importContractors() {
         }
         
         // Parse rating
-        const ratingText = row["Average Rating"] || "0";
+        const ratingText = row["Average Rating"] || row["average_rating"] || "0";
         const rating = Math.round(parseFloat(ratingText) * 10); // Convert 4.7 to 47
         
         // Parse review count
-        const reviewCountText = row["Review Count"] || "0";
+        const reviewCountText = row["Review Count"] || row["review_count"] || "0";
         const reviewCount = parseInt(reviewCountText, 10) || 0;
         
         // Create contractor object
         const contractorData = {
-          userId: adminUser.id,
+          userId: userId,
           name: name,
-          description: row["Description"] || "",
+          description: row["Description"] || row["description"] || "",
           categoryId,
           location,
           city,
           state,
-          phoneNumber: row["Phone"] || "",
-          website: row["Website"] || "",
-          googleMapsUrl: row["Google Maps URL"] || "",
+          phoneNumber: row["Phone"] || row["phone"] || "",
+          website: row["Website"] || row["website"] || "",
+          googleMapsUrl: row["Google Maps URL"] || row["google_maps_url"] || "",
           latitude: row["Latitude"] ? parseFloat(row["Latitude"]) : null,
           longitude: row["Longitude"] ? parseFloat(row["Longitude"]) : null,
           rating,
           reviewCount,
-          isVerified: row["Claimed"] === "YES",
+          isVerified: row["Claimed"] === "YES" || row["claimed"] === "YES",
           isFeatured: false, // Default to not featured
           hasActiveSubscription: false, // Default to no subscription
-          amenities: row["Amenities"] || "",
-          openingHours: row["Opening Hours"] || "",
+          amenities: row["Amenities"] || row["amenities"] || "",
+          openingHours: row["Opening Hours"] || row["opening_hours"] || "",
           importedFromCsv: true
         };
         
         // Try to create contractor (will fail if name already exists due to unique constraint)
         try {
+          console.log("Creating contractor:", name);
           await storage.createContractor(contractorData as any);
           successes.push(`Imported "${name}" successfully`);
           console.log(`✅ Imported "${name}" successfully`);
         } catch (error) {
+          console.error("Error creating contractor:", error);
           // If error is due to unique constraint violation, log it as a skipped record
           if (String(error).includes('unique constraint')) {
             errors.push(`Skipped "${name}": Contractor with this name already exists`);
@@ -191,8 +228,7 @@ async function importContractors() {
   } catch (error) {
     console.error("Failed to import contractors:", error);
   } finally {
-    // Close the database connection
-    await db.client.release();
+    // Just exit without trying to close the pool
     process.exit(0);
   }
 }
