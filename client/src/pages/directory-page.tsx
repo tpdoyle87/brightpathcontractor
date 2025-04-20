@@ -10,6 +10,7 @@ import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
   Select,
   SelectContent,
@@ -245,103 +246,95 @@ const DirectoryPage = () => {
               </div>
             ) : paginatedContractors.length > 0 ? (
               <>
-                <div className="w-full bg-white rounded-lg shadow overflow-hidden">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead className="w-1/4">Contractor</TableHead>
-                        <TableHead className="w-1/8">Category</TableHead>
-                        <TableHead className="w-1/6">Location</TableHead>
-                        <TableHead className="w-1/8">Rating</TableHead>
-                        <TableHead className="w-1/8">Phone</TableHead>
-                        <TableHead className="w-1/8">Website</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {paginatedContractors.map((contractor) => {
-                        // Generate SEO-friendly URL: category-municipality/business-name-with-hyphens
-                        const category = categories?.find(c => c.id === contractor.categoryId);
-                        const categorySlug = category?.slug || 'general';
-                        const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
-                        const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                        const contractorUrl = `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {paginatedContractors.map((contractor) => {
+                    // Generate SEO-friendly URL: category-municipality/business-name-with-hyphens
+                    const category = categories?.find(c => c.id === contractor.categoryId);
+                    const categorySlug = category?.slug || 'general';
+                    const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
+                    const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                    const contractorUrl = `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
+                    
+                    return (
+                      <Card key={contractor.id} className="h-full flex flex-col">
+                        <CardHeader className="pb-4">
+                          <div className="flex justify-between items-start">
+                            <div>
+                              <CardTitle className="text-xl">
+                                <a 
+                                  href={contractorUrl} 
+                                  className="text-primary hover:underline"
+                                >
+                                  {contractor.name}
+                                </a>
+                              </CardTitle>
+                              <CardDescription className="text-sm">{category?.name || 'General'}</CardDescription>
+                            </div>
+                            <div className="flex items-center space-x-1">
+                              <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                              <span>{(contractor.rating / 10).toFixed(1)}</span>
+                              <span className="text-gray-500 text-xs">({contractor.reviewCount})</span>
+                            </div>
+                          </div>
+                        </CardHeader>
                         
-                        return (
-                          <TableRow key={contractor.id}>
-                            <TableCell>
-                              <div className="flex items-start space-x-3">
-                                <div>
-                                  <a 
-                                    href={contractorUrl} 
-                                    className="font-medium text-primary hover:underline block"
-                                  >
-                                    {contractor.name}
-                                  </a>
-                                  <p className="text-sm text-gray-500 line-clamp-2">
-                                    {contractor.description || "No description available"}
-                                  </p>
-                                </div>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              {category?.name || 'General'}
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-start space-x-2">
-                                <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
-                                <span>{contractor.city}{contractor.state ? `, ${contractor.state}` : ''}</span>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center space-x-1">
-                                <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-                                <span>{(contractor.rating / 10).toFixed(1)}</span>
-                                <span className="text-gray-500">({contractor.reviewCount})</span>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              {contractor.phoneNumber ? (
-                                <Button
-                                  size="sm"
-                                  className="flex items-center space-x-1 bg-yellow-400 text-black hover:bg-yellow-500"
-                                  asChild
-                                >
-                                  <a href={`tel:${contractor.phoneNumber}`} className="flex items-center">
-                                    <Phone className="h-3 w-3 mr-1" />
-                                    <span>Call Now</span>
-                                  </a>
-                                </Button>
-                              ) : (
-                                <span className="text-gray-400 text-sm">Not available</span>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              {contractor.website ? (
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="flex items-center space-x-1"
-                                  asChild
-                                >
-                                  <a 
-                                    href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
-                                    target="_blank" 
-                                    rel="noopener noreferrer"
-                                    className="flex items-center"
-                                  >
-                                    <ExternalLink className="h-3 w-3 mr-1" />
-                                    <span>Website</span>
-                                  </a>
-                                </Button>
-                              ) : (
-                                <span className="text-gray-400 text-sm">Not available</span>
-                              )}
-                            </TableCell>
-                          </TableRow>
-                        );
-                      })}
-                    </TableBody>
-                  </Table>
+                        <CardContent className="flex-grow pb-4">
+                          <p className="text-sm text-gray-600 line-clamp-3 mb-4">
+                            {contractor.description || "No description available"}
+                          </p>
+                          
+                          <div className="flex items-start space-x-2 text-sm text-gray-600 mb-2">
+                            <MapPin className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
+                            <span>{contractor.city}{contractor.state ? `, ${contractor.state}` : ''}</span>
+                          </div>
+                        </CardContent>
+                        
+                        <CardFooter className="pt-4 border-t flex justify-between items-center">
+                          {contractor.phoneNumber ? (
+                            <Button
+                              size="sm"
+                              className="flex-1 mr-2 bg-yellow-400 text-black hover:bg-yellow-500"
+                              asChild
+                            >
+                              <a href={`tel:${contractor.phoneNumber}`} className="flex items-center justify-center">
+                                <Phone className="h-4 w-4 mr-2" />
+                                <span>Call Now</span>
+                              </a>
+                            </Button>
+                          ) : (
+                            <Button size="sm" className="flex-1 mr-2" disabled>
+                              <Phone className="h-4 w-4 mr-2" />
+                              <span>No Phone</span>
+                            </Button>
+                          )}
+                          
+                          {contractor.website ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="flex-1"
+                              asChild
+                            >
+                              <a 
+                                href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
+                                target="_blank" 
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center"
+                              >
+                                <ExternalLink className="h-4 w-4 mr-2" />
+                                <span>Website</span>
+                              </a>
+                            </Button>
+                          ) : (
+                            <Button size="sm" variant="outline" className="flex-1" disabled>
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              <span>No Website</span>
+                            </Button>
+                          )}
+                        </CardFooter>
+                      </Card>
+                    );
+                  })}
                 </div>
                 
                 {totalPages > 1 && (
