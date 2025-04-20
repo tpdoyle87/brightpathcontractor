@@ -385,11 +385,16 @@ class DatabaseStorage implements IStorage {
     }
     
     if (location && location.trim() !== '') {
+      // Normalize location for fuzzy matching (remove non-alphabetic characters and convert to lowercase)
+      const normalizedLocation = location.toLowerCase().replace(/[^a-z]/g, '');
+      
+      // Use SQL function to normalize city field in the same way for comparison
+      const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+      
       whereConditions.push(
         or(
-          like(contractors.location, `%${location}%`),
-          like(contractors.city, `%${location}%`),
-          like(contractors.state, `%${location}%`)
+          normalizedCityCondition,
+          like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`)
         )
       );
     }
@@ -401,7 +406,8 @@ class DatabaseStorage implements IStorage {
     return db
       .select()
       .from(contractors)
-      .where(and(...whereConditions));
+      .where(and(...whereConditions))
+      .orderBy(desc(contractors.hasActiveSubscription));
   }
   
   async createContractor(insertContractor: InsertContractor): Promise<Contractor> {
@@ -474,10 +480,15 @@ class DatabaseStorage implements IStorage {
       return this.getContractors();
     }
     
+    // Normalize location for fuzzy matching (remove non-alphabetic characters and convert to lowercase)
+    const normalizedLocation = location.toLowerCase().replace(/[^a-z]/g, '');
+    
+    // Use SQL function to normalize city field in the same way for comparison
+    const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+    
     const locationCondition = or(
-      like(contractors.location, `%${location}%`),
-      like(contractors.city, `%${location}%`),
-      like(contractors.state, `%${location}%`)
+      normalizedCityCondition,
+      like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`)
     );
     
     return db
