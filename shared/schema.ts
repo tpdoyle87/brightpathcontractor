@@ -46,21 +46,27 @@ export type Category = typeof categories.$inferSelect;
 export const contractors = pgTable("contractors", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(), // Reference to user who owns this listing
-  name: text("name").notNull(),
-  description: text("description").notNull(),
+  name: text("name").notNull().unique(), // Add unique constraint
+  description: text("description"),
   categoryId: integer("category_id").notNull(),
-  location: text("location").notNull(),
-  city: text("city").notNull(),
-  state: text("state").notNull(),
+  location: text("location"),
+  city: text("city"),
+  state: text("state"),
   phoneNumber: text("phone_number"),
   email: text("email"),
   website: text("website"),
+  googleMapsUrl: text("google_maps_url"),
+  latitude: doublePrecision("latitude"),
+  longitude: doublePrecision("longitude"),
   rating: integer("rating").default(0).notNull(),
   reviewCount: integer("review_count").default(0).notNull(),
   isVerified: boolean("is_verified").default(false).notNull(),
   isFeatured: boolean("is_featured").default(false).notNull(),
   imageUrl: text("image_url"),
   hasActiveSubscription: boolean("has_active_subscription").default(false).notNull(),
+  amenities: text("amenities"),
+  openingHours: text("opening_hours"),
+  importedFromCsv: boolean("imported_from_csv").default(false),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -75,12 +81,18 @@ export const insertContractorSchema = createInsertSchema(contractors).pick({
   phoneNumber: true,
   email: true,
   website: true,
+  googleMapsUrl: true,
+  latitude: true,
+  longitude: true,
   rating: true,
   reviewCount: true,
   isVerified: true,
   isFeatured: true,
   imageUrl: true,
   hasActiveSubscription: true,
+  amenities: true,
+  openingHours: true,
+  importedFromCsv: true,
 });
 
 export type InsertContractor = z.infer<typeof insertContractorSchema>;

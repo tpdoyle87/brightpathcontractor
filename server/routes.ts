@@ -8,10 +8,31 @@ import {
   insertContactRequestSchema
 } from "@shared/schema";
 import { z } from "zod";
+import multer from "multer";
+import csvParser from "csv-parser";
+import path from "path";
+import fs from "fs";
+import { Readable } from "stream";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
+  
+  // Set up multer for file upload
+  const upload = multer({
+    dest: 'uploads/',
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB max file size
+    fileFilter: (req, file, cb) => {
+      const filetypes = /csv/;
+      const mimetype = filetypes.test(file.mimetype);
+      const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
+      
+      if (mimetype && extname) {
+        return cb(null, true);
+      }
+      cb(new Error("Only CSV files are allowed"));
+    }
+  });
 
   // API routes
   // Categories
