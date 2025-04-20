@@ -132,15 +132,9 @@ const ContractorDetailPage = () => {
                               <Check className="h-3 w-3 mr-1" /> Verified
                             </Badge>
                           )}
-                          
-                          {contractor.hasActiveSubscription && (
-                            <Badge variant="secondary" className="bg-green-100 text-green-800">
-                              <Award className="h-3 w-3 mr-1" /> Featured
-                            </Badge>
-                          )}
                         </div>
                         
-                        <div className="flex items-center mb-4">
+                        <div className="flex items-center mb-2">
                           <Star className="h-5 w-5 text-yellow-400 fill-yellow-400 mr-1" />
                           <span className="font-medium mr-1">
                             {Number(contractor.rating) ? (Number(contractor.rating) / 10).toFixed(1) : "0.0"}
@@ -160,11 +154,44 @@ const ContractorDetailPage = () => {
                             </a>
                           )}
                         </div>
+                        
+                        {/* Display address information */}
+                        {contractor.location && (
+                          <div className="flex items-start mb-2">
+                            <MapPin className="h-5 w-5 text-gray-500 mr-2 mt-0.5" />
+                            <span className="text-gray-700">{contractor.location}</span>
+                          </div>
+                        )}
+                        
+                        {/* Display phone */}
+                        {contractor.phoneNumber && (
+                          <div className="flex items-center mb-2">
+                            <Phone className="h-5 w-5 text-gray-500 mr-2" />
+                            <a href={`tel:${contractor.phoneNumber}`} className="text-primary hover:underline">
+                              {contractor.phoneNumber}
+                            </a>
+                          </div>
+                        )}
+                        
+                        {/* Display website */}
+                        {contractor.website && (
+                          <div className="flex items-center mb-2">
+                            <ExternalLink className="h-5 w-5 text-gray-500 mr-2" />
+                            <a 
+                              href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary hover:underline"
+                            >
+                              {contractor.website.replace(/^https?:\/\//i, '')}
+                            </a>
+                          </div>
+                        )}
                       </div>
                       
-                      <div className="mt-4 md:mt-0">
+                      <div className="mt-4 md:mt-0 flex flex-col gap-2">
                         {contractor.website && (
-                          <Button className="w-full mb-2" asChild>
+                          <Button className="w-full" asChild>
                             <a 
                               href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
                               target="_blank"
@@ -180,7 +207,20 @@ const ContractorDetailPage = () => {
                           <Button variant="outline" className="w-full" asChild>
                             <a href={`tel:${contractor.phoneNumber}`}>
                               <Phone className="h-4 w-4 mr-2" />
-                              {contractor.phoneNumber}
+                              Call Now
+                            </a>
+                          </Button>
+                        )}
+                        
+                        {(contractor.latitude && contractor.longitude) && (
+                          <Button variant="outline" className="w-full" asChild>
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${contractor.latitude},${contractor.longitude}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              <MapPin className="h-4 w-4 mr-2" />
+                              Get Directions
                             </a>
                           </Button>
                         )}
@@ -215,11 +255,11 @@ const ContractorDetailPage = () => {
                 <div>
                   <Card className="mb-6">
                     <CardHeader>
-                      <CardTitle>Location</CardTitle>
+                      <CardTitle>Location & Contact</CardTitle>
                     </CardHeader>
                     <CardContent>
                       <div className="flex items-start mb-4">
-                        <MapPin className="h-5 w-5 text-gray-400 mr-2 mt-0.5" />
+                        <MapPin className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
                         <div>
                           <p className="font-medium">
                             {contractor.location || 
@@ -228,17 +268,52 @@ const ContractorDetailPage = () => {
                                : contractor.city || "Location not available")}
                           </p>
                           {(contractor.latitude && contractor.longitude) && (
-                            <a
-                              href={`https://www.google.com/maps/search/?api=1&query=${contractor.latitude},${contractor.longitude}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm text-blue-600 hover:underline"
-                            >
-                              Get Directions
-                            </a>
+                            <div className="mt-1">
+                              <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${contractor.latitude},${contractor.longitude}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center text-sm text-primary hover:underline"
+                              >
+                                <MapPin className="h-3 w-3 mr-1" />
+                                Get Directions
+                              </a>
+                            </div>
                           )}
                         </div>
                       </div>
+
+                      {contractor.phoneNumber && (
+                        <div className="flex items-start mb-4">
+                          <Phone className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="font-medium">Phone</p>
+                            <a 
+                              href={`tel:${contractor.phoneNumber}`} 
+                              className="text-primary hover:underline"
+                            >
+                              {contractor.phoneNumber}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+
+                      {contractor.website && (
+                        <div className="flex items-start mb-4">
+                          <ExternalLink className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="font-medium">Website</p>
+                            <a 
+                              href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-primary hover:underline break-all"
+                            >
+                              {contractor.website.replace(/^https?:\/\//i, '')}
+                            </a>
+                          </div>
+                        </div>
+                      )}
                       
                       {contractor.openingHours && (
                         <div>
