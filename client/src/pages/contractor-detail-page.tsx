@@ -190,6 +190,17 @@ const ContractorDetailPage = () => {
                       </div>
                       
                       <div className="mt-4 md:mt-0 flex flex-col gap-2">
+                        {/* Always display Call Now button if phone exists */}
+                        {contractor.phoneNumber && (
+                          <Button className="w-full bg-green-600 hover:bg-green-700" asChild>
+                            <a href={`tel:${contractor.phoneNumber}`}>
+                              <Phone className="h-4 w-4 mr-2" />
+                              Call Now: {contractor.phoneNumber}
+                            </a>
+                          </Button>
+                        )}
+                        
+                        {/* Website button */}
                         {contractor.website && (
                           <Button className="w-full" asChild>
                             <a 
@@ -203,15 +214,7 @@ const ContractorDetailPage = () => {
                           </Button>
                         )}
                         
-                        {contractor.phoneNumber && (
-                          <Button variant="outline" className="w-full" asChild>
-                            <a href={`tel:${contractor.phoneNumber}`}>
-                              <Phone className="h-4 w-4 mr-2" />
-                              Call Now
-                            </a>
-                          </Button>
-                        )}
-                        
+                        {/* Directions button */}
                         {(contractor.latitude && contractor.longitude) && (
                           <Button variant="outline" className="w-full" asChild>
                             <a
