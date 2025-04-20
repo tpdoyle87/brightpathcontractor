@@ -5,7 +5,7 @@ import Footer from "@/components/layout/footer";
 import ContractorFilter from "@/components/directory/contractor-filter";
 import { useQuery } from "@tanstack/react-query";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2, Search, MapPin, Phone, Star, ExternalLink } from "lucide-react";
+import { Loader2, Search, MapPin, Phone, Star, ExternalLink, ListFilter } from "lucide-react";
 import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,6 @@ const DirectoryPage = () => {
     e.preventDefault();
     
     const params = new URLSearchParams();
-    if (searchQuery) params.set("q", searchQuery);
     if (searchLocation) params.set("location", searchLocation);
     if (searchCategoryId && searchCategoryId !== "all") params.set("category", searchCategoryId);
     
@@ -64,12 +63,11 @@ const DirectoryPage = () => {
   };
 
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
-    queryKey: ["/api/search", searchQuery, searchLocation, searchCategoryId],
-    enabled: !!searchQuery || !!searchLocation || (!!searchCategoryId && searchCategoryId !== "all"),
+    queryKey: ["/api/search", searchLocation, searchCategoryId],
+    enabled: !!searchLocation || (!!searchCategoryId && searchCategoryId !== "all"),
     queryFn: async () => {
       // Build URL with all search parameters
       const url = new URL("/api/search", window.location.origin);
-      if (searchQuery) url.searchParams.append("q", searchQuery);
       if (searchLocation) url.searchParams.append("location", searchLocation);
       if (searchCategoryId && searchCategoryId !== "all") url.searchParams.append("category", searchCategoryId);
       
@@ -81,7 +79,7 @@ const DirectoryPage = () => {
 
   const { data: allContractors, isLoading: allContractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors"],
-    enabled: !searchQuery && !searchLocation,
+    enabled: !searchLocation && (!searchCategoryId || searchCategoryId === "all"),
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
@@ -140,46 +138,29 @@ const DirectoryPage = () => {
             <div className="mb-12">
               <div className="mb-6">
                 <h1 className="font-heading font-bold text-3xl md:text-4xl mb-2">
-                  {searchQuery || searchLocation ? "Search Results" : "Contractor Directory"}
+                  {searchLocation || (searchCategoryId && searchCategoryId !== "all") ? "Search Results" : "Contractor Directory"}
                 </h1>
                 <p className="text-gray-600">
-                  {searchQuery || searchLocation 
-                    ? `Results for ${searchQuery ? `"${searchQuery}"` : ""} ${searchLocation ? `in ${searchLocation}` : ""}` 
+                  {searchLocation || (searchCategoryId && searchCategoryId !== "all")
+                    ? `Results ${searchCategoryId && searchCategoryId !== "all" ? `in ${categories?.find(c => c.id === parseInt(searchCategoryId))?.name || "Selected Category"}` : ""} ${searchLocation ? `in ${searchLocation}` : ""}` 
                     : "Browse our comprehensive listing of qualified professionals"}
                 </p>
               </div>
               
               {/* Search Form */}
               <form onSubmit={handleSearch} className="w-full bg-white rounded-lg shadow-md p-6 mb-8">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label htmlFor="search" className="text-sm font-medium">Search Term</label>
-                    <Input 
-                      id="search"
-                      placeholder="What service do you need?" 
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label htmlFor="location" className="text-sm font-medium">Location</label>
-                    <Input 
-                      id="location"
-                      placeholder="City or town name" 
-                      value={searchLocation}
-                      onChange={(e) => setSearchLocation(e.target.value)}
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <label htmlFor="category" className="text-sm font-medium">Category</label>
+                    <label htmlFor="category" className="text-sm font-medium">Service Category</label>
                     <Select 
                       value={searchCategoryId} 
                       onValueChange={setSearchCategoryId}
                     >
                       <SelectTrigger id="category">
-                        <SelectValue placeholder="All Categories" />
+                        <div className="flex items-center">
+                          <ListFilter className="mr-2 h-4 w-4 text-gray-400" />
+                          <SelectValue placeholder="All Categories" />
+                        </div>
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="all">All Categories</SelectItem>
@@ -190,6 +171,20 @@ const DirectoryPage = () => {
                         ))}
                       </SelectContent>
                     </Select>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label htmlFor="location" className="text-sm font-medium">Location</label>
+                    <div className="relative">
+                      <Input 
+                        id="location"
+                        placeholder="City or town name" 
+                        value={searchLocation}
+                        onChange={(e) => setSearchLocation(e.target.value)}
+                        className="pl-10"
+                      />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                    </div>
                   </div>
                 </div>
                 

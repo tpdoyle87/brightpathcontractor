@@ -15,7 +15,6 @@ import { Category } from "@shared/schema";
 
 const HeroSection = () => {
   const [, navigate] = useLocation();
-  const [searchQuery, setSearchQuery] = useState("");
   const [searchLocation, setSearchLocation] = useState("");
   const [searchCategoryId, setSearchCategoryId] = useState<string>("all");
 
@@ -29,7 +28,6 @@ const HeroSection = () => {
     
     // Build query string
     const params = new URLSearchParams();
-    if (searchQuery) params.append("q", searchQuery);
     if (searchLocation) params.append("location", searchLocation);
     if (searchCategoryId && searchCategoryId !== "all") params.append("category", searchCategoryId);
     
@@ -55,7 +53,7 @@ const HeroSection = () => {
           {/* Search Form */}
           <div className="bg-white p-4 md:p-6 rounded-lg shadow-lg">
             <form onSubmit={handleSearch} className="grid grid-cols-1 md:grid-cols-12 gap-4">
-              <div className="md:col-span-3">
+              <div className="md:col-span-5">
                 <div className="relative">
                   <div className="w-full flex flex-col space-y-1">
                     <label htmlFor="category" className="text-sm font-medium text-left text-gray-700">Service Category</label>
@@ -81,25 +79,7 @@ const HeroSection = () => {
                   </div>
                 </div>
               </div>
-              <div className="md:col-span-3">
-                <div className="relative">
-                  <div className="w-full flex flex-col space-y-1">
-                    <label htmlFor="search" className="text-sm font-medium text-left text-gray-700">Search Term</label>
-                    <div className="relative">
-                      <Input
-                        id="search"
-                        type="text"
-                        placeholder="What service do you need?"
-                        className="pl-10 w-full h-11 border-gray-300 focus:border-primary text-gray-900"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                      />
-                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="md:col-span-4">
+              <div className="md:col-span-5">
                 <div className="relative">
                   <div className="w-full flex flex-col space-y-1">
                     <label htmlFor="location" className="text-sm font-medium text-left text-gray-700">Location</label>
