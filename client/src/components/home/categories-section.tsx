@@ -25,8 +25,8 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
           {categories.map((category) => (
-            <Link key={category.id} href={`/directory?categoryId=${category.id}`}>
-              <a className="group">
+            <Link key={category.id} href={`/${category.slug}-near-me`}>
+              <div className="group cursor-pointer">
                 <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md">
                   <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                     {getCategoryIcon(category.icon)}
@@ -34,17 +34,17 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
                   <h3 className="font-heading font-medium text-lg">{category.name}</h3>
                   <p className="text-sm text-gray-500 mt-2">{category.count} Professionals</p>
                 </div>
-              </a>
+              </div>
             </Link>
           ))}
         </div>
         
         <div className="text-center mt-12">
           <Link href="/directory">
-            <a className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors">
+            <div className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer">
               <span>View all categories</span>
               <ChevronRight className="h-5 w-5" />
-            </a>
+            </div>
           </Link>
         </div>
       </div>

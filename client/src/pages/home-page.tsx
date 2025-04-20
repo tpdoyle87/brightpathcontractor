@@ -3,7 +3,6 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import HeroSection from "@/components/home/hero-section";
 import CategoriesSection from "@/components/home/categories-section";
-import CategoriesNearMe from "@/components/home/categories-near-me";
 import FeaturedContractors from "@/components/home/featured-contractors";
 import HowItWorks from "@/components/home/how-it-works";
 import Testimonials from "@/components/home/testimonials";
@@ -42,7 +41,6 @@ const HomePage = () => {
           ) : (
             <>
               <CategoriesSection categories={categories || []} />
-              <CategoriesNearMe />
               <FeaturedContractors contractors={featuredContractors || []} />
               <HowItWorks />
               <Testimonials />
