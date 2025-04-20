@@ -148,7 +148,7 @@ const ContractorListingPayment = () => {
     }
 
     // Check if contractor already has an active listing
-    if (user?.hasActiveSubscription) {
+    if (user && 'hasActiveSubscription' in user && user.hasActiveSubscription) {
       toast({
         title: "Already Active",
         description: "You already have an active listing.",
@@ -175,7 +175,7 @@ const ContractorListingPayment = () => {
       }
     };
 
-    if (user && !user.hasActiveSubscription) {
+    if (user && ('hasActiveSubscription' in user ? !user.hasActiveSubscription : true)) {
       createPaymentIntent();
     }
   }, [user, isLoading, navigate, toast]);

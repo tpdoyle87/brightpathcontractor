@@ -474,36 +474,40 @@ class DatabaseStorage implements IStorage {
       return this.getContractors();
     }
     
+    const locationCondition = or(
+      like(contractors.location, `%${location}%`),
+      like(contractors.city, `%${location}%`),
+      like(contractors.state, `%${location}%`)
+    );
+    
     return db
       .select()
       .from(contractors)
-      .where(
-        or(
-          like(contractors.location, `%${location}%`),
-          like(contractors.city, `%${location}%`),
-          like(contractors.state, `%${location}%`)
-        )
-      )
+      .where(locationCondition)
       .orderBy(desc(contractors.hasActiveSubscription));
   }
   
   async searchContractorsByCategoryAndLocation(categoryId: number, location: string): Promise<Contractor[]> {
-    let whereConditions = [eq(contractors.categoryId, categoryId)];
+    const categoryCondition = eq(contractors.categoryId, categoryId);
     
-    if (location && location.trim() !== '') {
-      whereConditions.push(
-        or(
-          like(contractors.location, `%${location}%`),
-          like(contractors.city, `%${location}%`),
-          like(contractors.state, `%${location}%`)
-        )
-      );
+    if (!location || location.trim() === '') {
+      return db
+        .select()
+        .from(contractors)
+        .where(categoryCondition)
+        .orderBy(desc(contractors.hasActiveSubscription));
     }
+    
+    const locationCondition = or(
+      like(contractors.location, `%${location}%`),
+      like(contractors.city, `%${location}%`),
+      like(contractors.state, `%${location}%`)
+    );
     
     return db
       .select()
       .from(contractors)
-      .where(and(...whereConditions))
+      .where(and(categoryCondition, locationCondition))
       .orderBy(desc(contractors.hasActiveSubscription));
   }
   
