@@ -16,6 +16,7 @@ import AdminContractors from "@/pages/admin/contractors";
 import AdminBlog from "@/pages/admin/blog";
 import AddEditContractor from "@/pages/admin/add-edit-contractor";
 import AddEditBlog from "@/pages/admin/add-edit-blog";
+import ImportContractors from "@/pages/admin/import-contractors";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
