@@ -36,34 +36,34 @@ const Header = () => {
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center space-x-2">
             <Link href="/">
-              <a className="font-heading font-bold text-2xl text-primary flex items-center">
+              <div className="font-heading font-bold text-2xl text-primary flex items-center cursor-pointer">
                 <HardHat className="text-yellow-500 mr-2" />
                 <span>BrightPath</span>
-              </a>
+              </div>
             </Link>
           </div>
           
           {/* Desktop Navigation */}
           <nav className="hidden md:flex space-x-8">
             <Link href="/">
-              <a className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors`}>
+              <div className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
                 Home
-              </a>
+              </div>
             </Link>
             <Link href="/directory">
-              <a className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors`}>
+              <div className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
                 Directory
-              </a>
+              </div>
             </Link>
             <Link href="/blog">
-              <a className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors`}>
+              <div className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
                 Blog
-              </a>
+              </div>
             </Link>
             <Link href="/contact">
-              <a className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors`}>
+              <div className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
                 Contact
-              </a>
+              </div>
             </Link>
           </nav>
           
@@ -83,7 +83,7 @@ const Header = () => {
                   {user.isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link href="/admin">
-                        <a className="w-full cursor-pointer">Dashboard</a>
+                        <div className="w-full cursor-pointer">Dashboard</div>
                       </Link>
                     </DropdownMenuItem>
                   )}
@@ -94,20 +94,20 @@ const Header = () => {
               </DropdownMenu>
             ) : (
               <Link href="/auth">
-                <a className="hidden md:block">
+                <div className="hidden md:block">
                   <Button variant="ghost">
                     Log in
                   </Button>
-                </a>
+                </div>
               </Link>
             )}
             
             <Link href={user ? "/contractor-listing/payment" : "/auth"}>
-              <a className="hidden md:block">
+              <div className="hidden md:block">
                 <Button variant="default" className="bg-yellow-500 hover:bg-yellow-600">
                   List Your Business
                 </Button>
-              </a>
+              </div>
             </Link>
             
             <button 
@@ -128,57 +128,57 @@ const Header = () => {
         {mobileMenuOpen && (
           <nav className="md:hidden flex flex-col space-y-3 py-4 border-t">
             <Link href="/">
-              <a 
-                className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              <div 
+                className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Home
-              </a>
+              </div>
             </Link>
             <Link href="/directory">
-              <a 
-                className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              <div 
+                className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Directory
-              </a>
+              </div>
             </Link>
             <Link href="/blog">
-              <a 
-                className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              <div 
+                className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Blog
-              </a>
+              </div>
             </Link>
             <Link href="/contact">
-              <a 
-                className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              <div 
+                className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 Contact
-              </a>
+              </div>
             </Link>
             
             {!user ? (
               <Link href="/auth">
-                <a 
-                  className="font-heading font-medium hover:text-primary transition-colors"
+                <div 
+                  className="font-heading font-medium hover:text-primary transition-colors cursor-pointer"
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Log in / Register
-                </a>
+                </div>
               </Link>
             ) : (
               <>
                 {user.isAdmin && (
                   <Link href="/admin">
-                    <a 
-                      className="font-heading font-medium hover:text-primary transition-colors"
+                    <div 
+                      className="font-heading font-medium hover:text-primary transition-colors cursor-pointer"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       Admin Dashboard
-                    </a>
+                    </div>
                   </Link>
                 )}
                 <button 
@@ -195,12 +195,12 @@ const Header = () => {
             )}
             
             <Link href={user ? "/contractor-listing/payment" : "/auth"}>
-              <a 
-                className="inline-block px-4 py-2 rounded-md bg-yellow-500 text-white font-heading font-medium hover:bg-yellow-600 transition-colors"
+              <div 
+                className="inline-block px-4 py-2 rounded-md bg-yellow-500 text-white font-heading font-medium hover:bg-yellow-600 transition-colors cursor-pointer"
                 onClick={() => setMobileMenuOpen(false)}
               >
                 List Your Business
-              </a>
+              </div>
             </Link>
           </nav>
         )}
