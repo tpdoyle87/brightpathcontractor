@@ -21,6 +21,12 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateStripeCustomerId(userId: number, stripeCustomerId: string): Promise<User | undefined>;
+  updateUserPaymentInfo(userId: number, paymentInfo: {
+    hasActiveSubscription: boolean;
+    isContractor: boolean;
+    stripePaymentIntentId: string;
+    paymentDate: Date;
+  }): Promise<User | undefined>;
   
   // Category methods
   getCategories(): Promise<Category[]>;
@@ -37,6 +43,8 @@ export interface IStorage {
   getContractorsByCategory(categoryId: number): Promise<Contractor[]>;
   getContractorsByUser(userId: number): Promise<Contractor[]>;
   searchContractors(query: string, location?: string): Promise<Contractor[]>;
+  searchContractorsByLocation(location: string): Promise<Contractor[]>;
+  searchContractorsByCategoryAndLocation(categoryId: number, location: string): Promise<Contractor[]>;
   createContractor(contractor: InsertContractor): Promise<Contractor>;
   updateContractor(id: number, contractor: Partial<InsertContractor>): Promise<Contractor | undefined>;
   updateContractorSubscription(id: number, hasActiveSubscription: boolean): Promise<Contractor | undefined>;
@@ -260,6 +268,25 @@ class DatabaseStorage implements IStorage {
     return user;
   }
   
+  async updateUserPaymentInfo(userId: number, paymentInfo: {
+    hasActiveSubscription: boolean;
+    isContractor: boolean;
+    stripePaymentIntentId: string;
+    paymentDate: Date;
+  }): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({
+        hasActiveSubscription: paymentInfo.hasActiveSubscription,
+        isContractor: paymentInfo.isContractor,
+        stripePaymentIntentId: paymentInfo.stripePaymentIntentId,
+        paymentDate: paymentInfo.paymentDate
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
+  }
+  
   // Category methods
   async getCategories(): Promise<Category[]> {
     return db.select().from(categories);
@@ -440,6 +467,44 @@ class DatabaseStorage implements IStorage {
       console.error("Error deleting contractor:", error);
       return false;
     }
+  }
+  
+  async searchContractorsByLocation(location: string): Promise<Contractor[]> {
+    if (!location || location.trim() === '') {
+      return this.getContractors();
+    }
+    
+    return db
+      .select()
+      .from(contractors)
+      .where(
+        or(
+          like(contractors.location, `%${location}%`),
+          like(contractors.city, `%${location}%`),
+          like(contractors.state, `%${location}%`)
+        )
+      )
+      .orderBy(desc(contractors.hasActiveSubscription));
+  }
+  
+  async searchContractorsByCategoryAndLocation(categoryId: number, location: string): Promise<Contractor[]> {
+    let whereConditions = [eq(contractors.categoryId, categoryId)];
+    
+    if (location && location.trim() !== '') {
+      whereConditions.push(
+        or(
+          like(contractors.location, `%${location}%`),
+          like(contractors.city, `%${location}%`),
+          like(contractors.state, `%${location}%`)
+        )
+      );
+    }
+    
+    return db
+      .select()
+      .from(contractors)
+      .where(and(...whereConditions))
+      .orderBy(desc(contractors.hasActiveSubscription));
   }
   
   private async incrementCategoryCount(categoryId: number): Promise<void> {
