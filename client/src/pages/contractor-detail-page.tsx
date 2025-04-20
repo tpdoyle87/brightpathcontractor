@@ -143,9 +143,7 @@ const ContractorDetailPage = () => {
                         <div className="flex items-center mb-4">
                           <Star className="h-5 w-5 text-yellow-400 fill-yellow-400 mr-1" />
                           <span className="font-medium mr-1">
-                            {typeof contractor.rating === 'number' 
-                              ? (contractor.rating / 10).toFixed(1) 
-                              : contractor.rating ? (parseInt(contractor.rating.toString()) / 10).toFixed(1) : "0.0"}
+                            {Number(contractor.rating) ? (Number(contractor.rating) / 10).toFixed(1) : "0.0"}
                           </span>
                           <span className="text-gray-600">
                             ({contractor.reviewCount || 0} reviews)
@@ -288,9 +286,7 @@ const ContractorDetailPage = () => {
                           <span className="text-gray-500">Rating</span>
                           <span className="font-medium flex items-center">
                             <Star className="h-3 w-3 text-yellow-400 fill-yellow-400 mr-1" />
-                            {typeof contractor.rating === 'number' 
-                              ? (contractor.rating / 10).toFixed(1) 
-                              : contractor.rating ? (parseInt(contractor.rating.toString()) / 10).toFixed(1) : "0.0"} 
+                            {Number(contractor.rating) ? (Number(contractor.rating) / 10).toFixed(1) : "0.0"} 
                             <span className="text-gray-600 ml-1">({contractor.reviewCount || 0})</span>
                           </span>
                         </div>
