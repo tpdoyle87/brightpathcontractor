@@ -142,8 +142,14 @@ const ContractorDetailPage = () => {
                         
                         <div className="flex items-center mb-4">
                           <Star className="h-5 w-5 text-yellow-400 fill-yellow-400 mr-1" />
-                          <span className="font-medium mr-1">{(contractor.rating / 10).toFixed(1)}</span>
-                          <span className="text-gray-600">({contractor.reviewCount} reviews)</span>
+                          <span className="font-medium mr-1">
+                            {typeof contractor.rating === 'number' 
+                              ? (contractor.rating / 10).toFixed(1) 
+                              : contractor.rating ? (parseInt(contractor.rating.toString()) / 10).toFixed(1) : "0.0"}
+                          </span>
+                          <span className="text-gray-600">
+                            ({contractor.reviewCount || 0} reviews)
+                          </span>
                           
                           {contractor.googleMapsUrl && (
                             <a
@@ -217,7 +223,12 @@ const ContractorDetailPage = () => {
                       <div className="flex items-start mb-4">
                         <MapPin className="h-5 w-5 text-gray-400 mr-2 mt-0.5" />
                         <div>
-                          <p className="font-medium">{contractor.location}</p>
+                          <p className="font-medium">
+                            {contractor.location || 
+                             (contractor.city && contractor.state 
+                               ? `${contractor.city}, ${contractor.state}` 
+                               : contractor.city || "Location not available")}
+                          </p>
                           {(contractor.latitude && contractor.longitude) && (
                             <a
                               href={`https://www.google.com/maps/search/?api=1&query=${contractor.latitude},${contractor.longitude}`}
@@ -277,8 +288,10 @@ const ContractorDetailPage = () => {
                           <span className="text-gray-500">Rating</span>
                           <span className="font-medium flex items-center">
                             <Star className="h-3 w-3 text-yellow-400 fill-yellow-400 mr-1" />
-                            {(contractor.rating / 10).toFixed(1)} 
-                            <span className="text-gray-600 ml-1">({contractor.reviewCount})</span>
+                            {typeof contractor.rating === 'number' 
+                              ? (contractor.rating / 10).toFixed(1) 
+                              : contractor.rating ? (parseInt(contractor.rating.toString()) / 10).toFixed(1) : "0.0"} 
+                            <span className="text-gray-600 ml-1">({contractor.reviewCount || 0})</span>
                           </span>
                         </div>
                       </div>
