@@ -8,6 +8,7 @@ import HomePage from "@/pages/home-page";
 import DirectoryPage from "@/pages/directory-page";
 import ContractorPage from "@/pages/contractor-page";
 import ContractorDetailPage from "@/pages/contractor-detail-page";
+import CategoryNearMePage from "@/pages/category-near-me-page"; 
 import BlogPage from "@/pages/blog-page";
 import BlogPostPage from "@/pages/blog-post-page";
 import ContactPage from "@/pages/contact-page";
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/directory" component={DirectoryPage} />
       <Route path="/contractor/:id" component={ContractorPage} />
       <Route path="/contractor/:slug/:name" component={ContractorDetailPage} />
+      <Route path="/:category-near-me" component={CategoryNearMePage} />
       <Route path="/blog" component={BlogPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/contact" component={ContactPage} />
