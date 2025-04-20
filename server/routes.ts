@@ -108,9 +108,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const query = req.query.q as string || '';
       const location = req.query.location as string || '';
-      const contractors = await storage.searchContractors(query, location);
+      const categoryId = req.query.category ? parseInt(req.query.category as string) : null;
+      
+      let contractors: any[] = [];
+      
+      if (categoryId) {
+        // If category is provided, use category-specific search
+        if (location) {
+          contractors = await storage.searchContractorsByCategoryAndLocation(categoryId, location);
+        } else {
+          contractors = await storage.getContractorsByCategory(categoryId);
+        }
+      } else {
+        // Regular search without category
+        contractors = await storage.searchContractors(query, location);
+      }
+      
+      // Sort results with paid listings first
+      contractors.sort((a, b) => {
+        // First prioritize by subscription status
+        if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
+        if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
+        
+        // Then by rating
+        return b.rating - a.rating;
+      });
+      
       res.json(contractors);
     } catch (error) {
+      console.error("Search error:", error);
       res.status(500).json({ error: "Failed to search contractors" });
     }
   });

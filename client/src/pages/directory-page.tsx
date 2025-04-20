@@ -2,11 +2,10 @@ import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
-import ContractorCard from "@/components/directory/contractor-card";
 import ContractorFilter from "@/components/directory/contractor-filter";
 import { useQuery } from "@tanstack/react-query";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2, Search } from "lucide-react";
+import { Loader2, Search, MapPin, Phone, Star, ExternalLink } from "lucide-react";
 import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
 
 const DirectoryPage = () => {
   const [location, setLocation] = useLocation();
@@ -56,8 +64,8 @@ const DirectoryPage = () => {
   };
 
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
-    queryKey: ["/api/search", searchQuery, searchLocation],
-    enabled: !!searchQuery || !!searchLocation,
+    queryKey: ["/api/search", searchQuery, searchLocation, searchCategoryId],
+    enabled: !!searchQuery || !!searchLocation || (!!searchCategoryId && searchCategoryId !== "all"),
   });
 
   const { data: allContractors, isLoading: allContractorsLoading } = useQuery<Contractor[]>({
