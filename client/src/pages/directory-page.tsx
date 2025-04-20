@@ -249,11 +249,12 @@ const DirectoryPage = () => {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead className="w-1/3">Contractor</TableHead>
-                        <TableHead className="w-1/6">Category</TableHead>
-                        <TableHead className="w-1/4">Location</TableHead>
-                        <TableHead className="w-1/6">Rating</TableHead>
-                        <TableHead className="w-1/6">Contact</TableHead>
+                        <TableHead className="w-1/4">Contractor</TableHead>
+                        <TableHead className="w-1/8">Category</TableHead>
+                        <TableHead className="w-1/6">Location</TableHead>
+                        <TableHead className="w-1/8">Rating</TableHead>
+                        <TableHead className="w-1/8">Phone</TableHead>
+                        <TableHead className="w-1/8">Website</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -299,39 +300,41 @@ const DirectoryPage = () => {
                               </div>
                             </TableCell>
                             <TableCell>
-                              {contractor.phoneNumber && (
-                                <div className="flex items-center space-x-2 mb-2">
-                                  <Button
-                                    size="sm"
-                                    className="flex items-center space-x-1 bg-yellow-400 text-black hover:bg-yellow-500"
-                                    asChild
-                                  >
-                                    <a href={`tel:${contractor.phoneNumber}`} className="flex items-center">
-                                      <Phone className="h-3 w-3 mr-1" />
-                                      <span>Call Now</span>
-                                    </a>
-                                  </Button>
-                                </div>
+                              {contractor.phoneNumber ? (
+                                <Button
+                                  size="sm"
+                                  className="flex items-center space-x-1 bg-yellow-400 text-black hover:bg-yellow-500"
+                                  asChild
+                                >
+                                  <a href={`tel:${contractor.phoneNumber}`} className="flex items-center">
+                                    <Phone className="h-3 w-3 mr-1" />
+                                    <span>Call Now</span>
+                                  </a>
+                                </Button>
+                              ) : (
+                                <span className="text-gray-400 text-sm">Not available</span>
                               )}
-                              {contractor.website && (
-                                <div className="flex items-center space-x-2">
-                                  <Button
-                                    size="sm"
-                                    variant="outline"
-                                    className="flex items-center space-x-1"
-                                    asChild
+                            </TableCell>
+                            <TableCell>
+                              {contractor.website ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="flex items-center space-x-1"
+                                  asChild
+                                >
+                                  <a 
+                                    href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="flex items-center"
                                   >
-                                    <a 
-                                      href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
-                                      target="_blank" 
-                                      rel="noopener noreferrer"
-                                      className="flex items-center"
-                                    >
-                                      <ExternalLink className="h-3 w-3 mr-1" />
-                                      <span>Website</span>
-                                    </a>
-                                  </Button>
-                                </div>
+                                    <ExternalLink className="h-3 w-3 mr-1" />
+                                    <span>Website</span>
+                                  </a>
+                                </Button>
+                              ) : (
+                                <span className="text-gray-400 text-sm">Not available</span>
                               )}
                             </TableCell>
                           </TableRow>
