@@ -30,7 +30,7 @@ function Router() {
       <Route path="/directory" component={DirectoryPage} />
       <Route path="/contractor/:id" component={ContractorPage} />
       <Route path="/contractor/:slug/:name" component={ContractorDetailPage} />
-      <Route path="/:category-near-me" component={CategoryNearMePage} />
+      <Route path="/:slug*-near-me" component={CategoryNearMePage} />
       <Route path="/blog" component={BlogPage} />
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/contact" component={ContactPage} />

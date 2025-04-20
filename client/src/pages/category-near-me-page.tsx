@@ -36,8 +36,12 @@ const CategoryNearMePage = () => {
   // Debounce the search location to reduce frequent API calls (1/4 second delay)
   const searchLocation = useDebounce(searchLocationInput, 250);
   
-  // Clean up category slug to get display name and search slug
-  const categorySlug = params.category?.replace(/-near-me$/, "") || "";
+  // Extract the category from the URL path parameter
+  // URL format: /:category-near-me
+  const path = location.substring(1); // Remove leading slash
+  const categorySlug = path.replace(/-near-me$/, "");
+  
+  // Format the display title with proper capitalization
   const pageTitle = categorySlug
     .split("-")
     .map(word => word.charAt(0).toUpperCase() + word.slice(1))
