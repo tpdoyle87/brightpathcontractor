@@ -102,7 +102,7 @@ const Header = () => {
               </Link>
             )}
             
-            <Link href="/contact">
+            <Link href={user ? "/contractor-listing/payment" : "/auth"}>
               <a className="hidden md:block">
                 <Button variant="default" className="bg-yellow-500 hover:bg-yellow-600">
                   List Your Business
@@ -194,7 +194,7 @@ const Header = () => {
               </>
             )}
             
-            <Link href="/contact">
+            <Link href={user ? "/contractor-listing/payment" : "/auth"}>
               <a 
                 className="inline-block px-4 py-2 rounded-md bg-yellow-500 text-white font-heading font-medium hover:bg-yellow-600 transition-colors"
                 onClick={() => setMobileMenuOpen(false)}

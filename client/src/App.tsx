@@ -11,6 +11,7 @@ import BlogPage from "@/pages/blog-page";
 import BlogPostPage from "@/pages/blog-post-page";
 import ContactPage from "@/pages/contact-page";
 import AuthPage from "@/pages/auth-page";
+import ContractorListingPayment from "@/pages/contractor-listing-payment";
 import AdminDashboard from "@/pages/admin/index";
 import AdminContractors from "@/pages/admin/contractors";
 import AdminBlog from "@/pages/admin/blog";
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/auth" component={AuthPage} />
+      <ProtectedRoute path="/contractor-listing/payment" component={ContractorListingPayment} />
       
       {/* Admin Routes - Protected */}
       <ProtectedRoute path="/admin" component={AdminDashboard} adminOnly={true} />
