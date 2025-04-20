@@ -91,7 +91,7 @@ const CategoryNearMePage = () => {
             <div className="container mx-auto px-4">
               <div className="max-w-3xl mx-auto text-center mb-8 md:mb-12">
                 <h1 className="text-3xl md:text-5xl font-bold mb-4 text-gray-900">
-                  {pageTitle} Near Me
+                  {pageTitle} Near Me - Find Local {pageTitle}
                 </h1>
                 <p className="text-lg md:text-xl text-gray-700 mb-8">
                   Find reliable, professional {pageTitle.toLowerCase()} in your area.
