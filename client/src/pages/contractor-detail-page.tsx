@@ -31,20 +31,49 @@ const ContractorDetailPage = () => {
       const slug = params.slug;
       const name = params.name;
       
-      // Try to find a contractor with a matching URL pattern
-      const foundContractor = allContractors.find(contractor => {
-        const category = categories?.find(c => c.id === contractor.categoryId);
-        const categorySlug = category?.slug || 'general';
-        const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
+      console.log("Looking for contractor with slug", slug, "and name", name);
+      console.log("All contractors:", allContractors.map(c => ({ 
+        id: c.id, 
+        name: c.name, 
+        phoneNumber: c.phoneNumber,
+        website: c.website,
+        city: c.city
+      })));
+      
+      // First try directly getting the contractor by name slug
+      const normalizedNameParam = name.toLowerCase();
+      let foundContractor = allContractors.find(contractor => {
         const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        
-        // Check if the URL pattern matches
-        const urlPattern = `${categorySlug}-${citySlug}`;
-        return urlPattern === slug && nameSlug === name;
+        return nameSlug === normalizedNameParam;
       });
       
+      // If not found, try the old method with the category-city pattern
+      if (!foundContractor) {
+        foundContractor = allContractors.find(contractor => {
+          const category = categories?.find(c => c.id === contractor.categoryId);
+          const categorySlug = category?.slug || 'general-contractors';
+          const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
+          const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          
+          // Check if the URL pattern matches
+          const urlPattern = `${categorySlug}-${citySlug}`;
+          const isMatch = urlPattern === slug && nameSlug === name;
+          
+          if (isMatch) {
+            console.log("Found matching contractor by URL pattern:", contractor);
+          }
+          
+          return isMatch;
+        });
+      } else {
+        console.log("Found contractor by name match:", foundContractor);
+      }
+      
       if (foundContractor) {
+        console.log("Setting contractor ID to:", foundContractor.id);
         setContractorId(foundContractor.id);
+      } else {
+        console.log("No matching contractor found");
       }
     }
   }, [allContractors, categories, params]);
@@ -53,6 +82,16 @@ const ContractorDetailPage = () => {
   const { data: contractor, isLoading: contractorLoading } = useQuery<Contractor>({
     queryKey: ["/api/contractors", contractorId],
     enabled: !!contractorId,
+    onSettled: (data: Contractor | undefined, error: Error | null) => {
+      if (data) {
+        console.log("Loaded contractor details:", data);
+        console.log("Has phone number:", !!data.phoneNumber);
+        console.log("Has website:", !!data.website);
+      }
+      if (error) {
+        console.error("Error loading contractor details:", error);
+      }
+    }
   });
   
   const isLoading = contractorsLoading || categoriesLoading || contractorLoading;
