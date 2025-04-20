@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
-import ContractorFilter from "@/components/directory/contractor-filter";
 import { useQuery } from "@tanstack/react-query";
 import { Contractor, Category } from "@shared/schema";
 import { Loader2, Search, MapPin, Phone, Star, ExternalLink, ListFilter } from "lucide-react";
@@ -11,6 +10,16 @@ import { Pagination, PaginationContent, PaginationItem, PaginationLink, Paginati
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { 
   Select,
   SelectContent,
@@ -186,11 +195,10 @@ const DirectoryPage = () => {
                       <SelectTrigger id="category">
                         <div className="flex items-center">
                           <ListFilter className="mr-2 h-4 w-4 text-gray-400" />
-                          <SelectValue placeholder="All Categories" />
+                          <SelectValue placeholder="Select Category" />
                         </div>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="all">All Categories</SelectItem>
                         {categories?.map((category) => (
                           <SelectItem key={category.id} value={category.id.toString()}>
                             {category.name}
@@ -223,20 +231,74 @@ const DirectoryPage = () => {
                 </div>
               </form>
               
-              <div className="flex flex-col md:flex-row md:items-center justify-between">
+              <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
                 <div>
                   <p className="text-gray-600 font-medium">
                     {filteredContractors.length} contractors found
                   </p>
                 </div>
                 
-                <ContractorFilter
-                  categories={categories || []}
-                  selectedCategory={categoryFilter}
-                  sortBy={sortBy}
-                  onCategoryChange={setCategoryFilter}
-                  onSortChange={setSortBy}
-                />
+                <div>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" className="flex items-center">
+                        <ListFilter className="mr-2 h-4 w-4" />
+                        Filter & Sort
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="sm:max-w-[425px]">
+                      <DialogHeader>
+                        <DialogTitle>Filter & Sort Contractors</DialogTitle>
+                        <DialogDescription>
+                          Refine your search results
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4 py-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="filter-category">Category</Label>
+                          <Select 
+                            value={categoryFilter?.toString() || ""}
+                            onValueChange={(value) => setCategoryFilter(value ? parseInt(value) : null)}
+                          >
+                            <SelectTrigger id="filter-category">
+                              <SelectValue placeholder="Select Category" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {categories?.map((category) => (
+                                <SelectItem key={category.id} value={category.id.toString()}>
+                                  {category.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="sort-by">Sort By</Label>
+                          <Select 
+                            value={sortBy}
+                            onValueChange={setSortBy}
+                          >
+                            <SelectTrigger id="sort-by">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="rating">Rating (High to Low)</SelectItem>
+                              <SelectItem value="reviews">Reviews (High to Low)</SelectItem>
+                              <SelectItem value="name">Name (A-Z)</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button onClick={() => {
+                          const closeButton = document.querySelector('[role="dialog"]')?.querySelector('button[aria-label="Close"]') as HTMLButtonElement;
+                          if (closeButton) closeButton.click();
+                        }}>Apply Filters</Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </div>
             </div>
             
