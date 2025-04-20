@@ -24,9 +24,9 @@ const ImportCSVForm = () => {
 
   const importMutation = useMutation({
     mutationFn: async (formData: FormData) => {
-      const response = await apiRequest("POST", "/api/admin/import-contractors", formData, {
-        headers: {},
+      const response = await apiRequest("POST", "/api/admin/import-contractors", null, {
         body: formData,
+        // Don't set content-type header, let browser set it with boundary
       });
       return response.json() as Promise<ImportResponse>;
     },

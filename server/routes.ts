@@ -420,8 +420,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
               throw error; // Rethrow other errors
             }
           }
-        } catch (error) {
-          errors.push(`Error processing row: ${error.message}`);
+        } catch (error: any) {
+          errors.push(`Error processing row: ${error?.message || String(error)}`);
         }
       }
       

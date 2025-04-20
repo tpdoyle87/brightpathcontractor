@@ -37,6 +37,7 @@ function Router() {
       <ProtectedRoute path="/admin/blog" component={AdminBlog} adminOnly={true} />
       <ProtectedRoute path="/admin/contractors/new" component={AddEditContractor} adminOnly={true} />
       <ProtectedRoute path="/admin/contractors/edit/:id" component={AddEditContractor} adminOnly={true} />
+      <ProtectedRoute path="/admin/contractors/import" component={ImportContractors} adminOnly={true} />
       <ProtectedRoute path="/admin/blog/new" component={AddEditBlog} adminOnly={true} />
       <ProtectedRoute path="/admin/blog/edit/:id" component={AddEditBlog} adminOnly={true} />
       

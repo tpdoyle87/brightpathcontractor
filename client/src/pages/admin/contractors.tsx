@@ -26,7 +26,8 @@ import {
   Search,
   Loader2,
   Check,
-  X
+  X,
+  Upload
 } from "lucide-react";
 import {
   Dialog,
@@ -189,7 +190,7 @@ const AdminContractors = () => {
     const term = searchTerm.toLowerCase();
     return (
       contractor.name.toLowerCase().includes(term) ||
-      contractor.location.toLowerCase().includes(term) ||
+      (contractor.location ? contractor.location.toLowerCase().includes(term) : false) ||
       getCategoryName(contractor.categoryId).toLowerCase().includes(term)
     );
   });
@@ -235,7 +236,13 @@ const AdminContractors = () => {
               <p className="text-gray-600">Add, edit, or delete contractors in your directory</p>
             </div>
             
-            <div className="mt-4 md:mt-0">
+            <div className="mt-4 md:mt-0 flex space-x-2">
+              <Button asChild variant="outline">
+                <Link href="/admin/contractors/import">
+                  <Upload className="h-4 w-4 mr-2" />
+                  <span>Import CSV</span>
+                </Link>
+              </Button>
               <Button asChild>
                 <Link href="/admin/contractors/new">
                   <Plus className="h-4 w-4 mr-2" />

@@ -11,7 +11,21 @@ export async function apiRequest(
   method: string,
   url: string,
   data?: unknown | undefined,
+  options?: RequestInit,
 ): Promise<Response> {
+  // If options are provided, use them with our defaults
+  if (options) {
+    const res = await fetch(url, {
+      method,
+      credentials: "include",
+      ...options,
+    });
+
+    await throwIfResNotOk(res);
+    return res;
+  }
+  
+  // Default JSON handling
   const res = await fetch(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
