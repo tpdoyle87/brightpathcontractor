@@ -1,18 +1,23 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, doublePrecision } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { relations } from "drizzle-orm";
 
 // User schema for authentication
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
+  email: text("email"),
   isAdmin: boolean("is_admin").default(false).notNull(),
+  stripeCustomerId: text("stripe_customer_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
+  email: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -40,6 +45,7 @@ export type Category = typeof categories.$inferSelect;
 // Contractor schema
 export const contractors = pgTable("contractors", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(), // Reference to user who owns this listing
   name: text("name").notNull(),
   description: text("description").notNull(),
   categoryId: integer("category_id").notNull(),
@@ -54,9 +60,12 @@ export const contractors = pgTable("contractors", {
   isVerified: boolean("is_verified").default(false).notNull(),
   isFeatured: boolean("is_featured").default(false).notNull(),
   imageUrl: text("image_url"),
+  hasActiveSubscription: boolean("has_active_subscription").default(false).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export const insertContractorSchema = createInsertSchema(contractors).pick({
+  userId: true,
   name: true,
   description: true,
   categoryId: true,
@@ -71,6 +80,7 @@ export const insertContractorSchema = createInsertSchema(contractors).pick({
   isVerified: true,
   isFeatured: true,
   imageUrl: true,
+  hasActiveSubscription: true,
 });
 
 export type InsertContractor = z.infer<typeof insertContractorSchema>;
@@ -127,3 +137,64 @@ export const insertContactRequestSchema = createInsertSchema(contactRequests).pi
 
 export type InsertContactRequest = z.infer<typeof insertContactRequestSchema>;
 export type ContactRequest = typeof contactRequests.$inferSelect;
+
+// Subscriptions schema
+export const subscriptions = pgTable("subscriptions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  contractorId: integer("contractor_id").notNull(),
+  stripeSubscriptionId: text("stripe_subscription_id").notNull(),
+  status: text("status").notNull(), // active, canceled, past_due, etc.
+  priceId: text("price_id").notNull(),
+  currentPeriodStart: timestamp("current_period_start").notNull(),
+  currentPeriodEnd: timestamp("current_period_end").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  canceledAt: timestamp("canceled_at"),
+});
+
+export const insertSubscriptionSchema = createInsertSchema(subscriptions).pick({
+  userId: true,
+  contractorId: true,
+  stripeSubscriptionId: true,
+  status: true,
+  priceId: true,
+  currentPeriodStart: true,
+  currentPeriodEnd: true,
+  canceledAt: true,
+});
+
+export type InsertSubscription = z.infer<typeof insertSubscriptionSchema>;
+export type Subscription = typeof subscriptions.$inferSelect;
+
+// Define table relationships
+export const usersRelations = relations(users, ({ many }) => ({
+  contractors: many(contractors),
+  subscriptions: many(subscriptions),
+}));
+
+export const contractorsRelations = relations(contractors, ({ one, many }) => ({
+  owner: one(users, {
+    fields: [contractors.userId],
+    references: [users.id],
+  }),
+  category: one(categories, {
+    fields: [contractors.categoryId],
+    references: [categories.id],
+  }),
+  subscriptions: many(subscriptions),
+}));
+
+export const categoriesRelations = relations(categories, ({ many }) => ({
+  contractors: many(contractors),
+}));
+
+export const subscriptionsRelations = relations(subscriptions, ({ one }) => ({
+  user: one(users, {
+    fields: [subscriptions.userId],
+    references: [users.id],
+  }),
+  contractor: one(contractors, {
+    fields: [subscriptions.contractorId],
+    references: [contractors.id],
+  }),
+}));

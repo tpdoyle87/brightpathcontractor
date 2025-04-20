@@ -1,20 +1,26 @@
 import { 
+  users, categories, contractors, blogPosts, contactRequests, subscriptions,
   User, InsertUser, 
   Category, InsertCategory,
   Contractor, InsertContractor,
   BlogPost, InsertBlogPost,
-  ContactRequest, InsertContactRequest
+  ContactRequest, InsertContactRequest,
+  Subscription, InsertSubscription
 } from "@shared/schema";
+import { eq, and, or, like, desc } from "drizzle-orm";
 import session from "express-session";
-import createMemoryStore from "memorystore";
+import connectPg from "connect-pg-simple";
+import { db } from "./db";
+import { pool } from "./db";
 
-const MemoryStore = createMemoryStore(session);
+const PostgresSessionStore = connectPg(session);
 
 export interface IStorage {
   // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateStripeCustomerId(userId: number, stripeCustomerId: string): Promise<User | undefined>;
   
   // Category methods
   getCategories(): Promise<Category[]>;
@@ -29,9 +35,11 @@ export interface IStorage {
   getContractor(id: number): Promise<Contractor | undefined>;
   getFeaturedContractors(): Promise<Contractor[]>;
   getContractorsByCategory(categoryId: number): Promise<Contractor[]>;
+  getContractorsByUser(userId: number): Promise<Contractor[]>;
   searchContractors(query: string, location?: string): Promise<Contractor[]>;
   createContractor(contractor: InsertContractor): Promise<Contractor>;
   updateContractor(id: number, contractor: Partial<InsertContractor>): Promise<Contractor | undefined>;
+  updateContractorSubscription(id: number, hasActiveSubscription: boolean): Promise<Contractor | undefined>;
   deleteContractor(id: number): Promise<boolean>;
   
   // Blog post methods
@@ -49,52 +57,57 @@ export interface IStorage {
   markContactRequestAsRead(id: number): Promise<ContactRequest | undefined>;
   deleteContactRequest(id: number): Promise<boolean>;
   
+  // Subscription methods
+  getSubscription(id: number): Promise<Subscription | undefined>;
+  getSubscriptionByStripeId(stripeSubscriptionId: string): Promise<Subscription | undefined>;
+  getSubscriptionsByUser(userId: number): Promise<Subscription[]>;
+  createSubscription(subscription: InsertSubscription): Promise<Subscription>;
+  updateSubscription(id: number, subscription: Partial<InsertSubscription>): Promise<Subscription | undefined>;
+  
   // Session store
-  sessionStore: session.SessionStore;
+  sessionStore: session.Store;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private categories: Map<number, Category>;
-  private contractors: Map<number, Contractor>;
-  private blogPosts: Map<number, BlogPost>;
-  private contactRequests: Map<number, ContactRequest>;
-  sessionStore: session.SessionStore;
+class DatabaseStorage implements IStorage {
+  sessionStore: session.Store;
   
-  private userIdCounter: number = 1;
-  private categoryIdCounter: number = 1;
-  private contractorIdCounter: number = 1;
-  private blogPostIdCounter: number = 1;
-  private contactRequestIdCounter: number = 1;
-
   constructor() {
-    this.users = new Map();
-    this.categories = new Map();
-    this.contractors = new Map();
-    this.blogPosts = new Map();
-    this.contactRequests = new Map();
-    
-    this.sessionStore = new MemoryStore({
-      checkPeriod: 86400000 // prune expired entries every 24h
+    this.sessionStore = new PostgresSessionStore({ 
+      pool, 
+      createTableIfMissing: true 
     });
     
-    // Seed initial admin user
-    this.createUser({
-      username: "admin",
-      password: "$2b$10$JObV1pF3jNDYCVK25sNZ/.AJm13G6gYT9.a0pNT7AQ8JBnFriwt1i", // Hashed "admin123"
-      isAdmin: true
-    } as any);
-    
-    // Seed initial categories
-    this.seedCategories();
-    // Seed initial contractors
-    this.seedContractors();
-    // Seed initial blog posts
-    this.seedBlogPosts();
+    this.initializeDatabase();
+  }
+  
+  // Initialize database with admin user and seed data if needed
+  private async initializeDatabase() {
+    try {
+      // Check if admin user exists, if not create one
+      const adminExists = await this.getUserByUsername("admin");
+      if (!adminExists) {
+        await this.createUser({
+          username: "admin",
+          password: "$2b$10$JObV1pF3jNDYCVK25sNZ/.AJm13G6gYT9.a0pNT7AQ8JBnFriwt1i", // Hashed "admin123"
+          email: "admin@brightpathcontractors.com",
+          isAdmin: true
+        } as any);
+        console.log("Admin user created");
+        
+        // Seed initial categories
+        await this.seedCategories();
+        // Seed initial contractors
+        await this.seedContractors();
+        // Seed initial blog posts
+        await this.seedBlogPosts();
+      }
+    } catch (error) {
+      console.error("Error initializing database:", error);
+    }
   }
 
-  private seedCategories() {
-    const categories = [
+  private async seedCategories() {
+    const seedCategories = [
       { name: "General Contractors", slug: "general-contractors", icon: "hammer", count: 284 },
       { name: "Electricians", slug: "electricians", icon: "plug", count: 176 },
       { name: "Plumbers", slug: "plumbers", icon: "faucet", count: 152 },
@@ -103,14 +116,20 @@ export class MemStorage implements IStorage {
       { name: "Landscapers", slug: "landscapers", icon: "tree", count: 97 }
     ];
     
-    categories.forEach(cat => {
-      this.createCategory(cat as InsertCategory);
-    });
+    for (const category of seedCategories) {
+      await this.createCategory(category as InsertCategory);
+    }
+    console.log("Categories seeded");
   }
   
-  private seedContractors() {
-    const contractors = [
+  private async seedContractors() {
+    // Get admin user ID for contractor ownership
+    const admin = await this.getUserByUsername("admin");
+    if (!admin) return;
+    
+    const seedContractors = [
       {
+        userId: admin.id,
         name: "Johnson Electric Services",
         description: "Specializing in residential and commercial electrical services with 20+ years of experience.",
         categoryId: 2, // Electrician
@@ -121,9 +140,11 @@ export class MemStorage implements IStorage {
         reviewCount: 38,
         isVerified: true,
         isFeatured: true,
+        hasActiveSubscription: true,
         imageUrl: "https://images.unsplash.com/photo-1504307651254-35680f356be2"
       },
       {
+        userId: admin.id,
         name: "Smith & Sons Plumbing",
         description: "Family-owned plumbing business serving the Seattle area since 1992. Available 24/7 for emergencies.",
         categoryId: 3, // Plumber
@@ -134,9 +155,11 @@ export class MemStorage implements IStorage {
         reviewCount: 45,
         isVerified: true,
         isFeatured: true,
+        hasActiveSubscription: true,
         imageUrl: "https://images.unsplash.com/photo-1581141849291-1125c7b692b5"
       },
       {
+        userId: admin.id,
         name: "Martinez Home Remodeling",
         description: "Full-service renovation and remodeling experts. Kitchen, bathroom, and whole home renovations.",
         categoryId: 1, // General Contractor
@@ -147,9 +170,11 @@ export class MemStorage implements IStorage {
         reviewCount: 26,
         isVerified: true,
         isFeatured: true,
+        hasActiveSubscription: true,
         imageUrl: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a"
       },
       {
+        userId: admin.id,
         name: "Green Thumb Landscaping",
         description: "Professional landscape design, installation, and maintenance. Specializing in drought-resistant gardens.",
         categoryId: 6, // Landscaper
@@ -160,44 +185,20 @@ export class MemStorage implements IStorage {
         reviewCount: 32,
         isVerified: true,
         isFeatured: true,
+        hasActiveSubscription: true,
         imageUrl: "https://images.unsplash.com/photo-1532323544230-7191fd51bc1b"
-      },
-      {
-        name: "Apex Construction Group",
-        description: "Full-service construction company specializing in commercial and residential projects. Licensed and insured.",
-        categoryId: 1, // General Contractor
-        location: "Chicago, IL",
-        city: "Chicago",
-        state: "IL",
-        rating: 49, // 4.9 out of 5
-        reviewCount: 36,
-        isVerified: true,
-        isFeatured: false,
-        imageUrl: "https://images.unsplash.com/photo-1503387762-592deb58ef4e"
-      },
-      {
-        name: "Precision Roofing Solutions",
-        description: "Expert roof installation, repair, and maintenance. Serving residential and commercial clients for over 15 years.",
-        categoryId: 1, // General Contractor
-        location: "Houston, TX",
-        city: "Houston",
-        state: "TX",
-        rating: 47, // 4.7 out of 5
-        reviewCount: 28,
-        isVerified: true,
-        isFeatured: false,
-        imageUrl: "https://images.unsplash.com/photo-1621905251189-08b45d6a269e"
       }
     ];
     
-    contractors.forEach(contractor => {
-      this.createContractor(contractor as InsertContractor);
-    });
+    for (const contractor of seedContractors) {
+      await this.createContractor(contractor as InsertContractor);
+    }
+    console.log("Contractors seeded");
   }
   
-  private seedBlogPosts() {
+  private async seedBlogPosts() {
     const now = new Date();
-    const blogs = [
+    const seedBlogPosts = [
       {
         title: "How to Choose the Right Contractor for Your Project",
         slug: "how-to-choose-the-right-contractor",
@@ -219,257 +220,392 @@ export class MemStorage implements IStorage {
         authorTitle: "Interior Designer",
         publishedAt: new Date(now.getFullYear(), now.getMonth() - 1, 28),
         imageUrl: "https://images.unsplash.com/photo-1607400201515-c2c41c07d307"
-      },
-      {
-        title: "Understanding Contractor Estimates and Bids",
-        slug: "understanding-contractor-estimates",
-        content: "<p>Getting estimates from contractors is an essential part of planning any home improvement project. Here's how to understand and compare them effectively:</p><h2>The Difference Between Estimates and Bids</h2><p>An estimate is a rough calculation of costs, while a bid is a more formal offer with specific pricing and terms.</p><h2>What Should Be Included</h2><p>A thorough estimate or bid should include:</p><ul><li>Detailed description of the work</li><li>Materials to be used and their costs</li><li>Labor costs</li><li>Timeline for completion</li><li>Payment schedule</li><li>Permit fees</li><li>Cleanup provisions</li><li>Warranty information</li></ul><h2>Red Flags to Watch For</h2><p>Be wary of estimates that:</p><ul><li>Are significantly lower than others</li><li>Lack detail</li><li>Require large upfront payments</li><li>Don't include all necessary permits</li><li>Have vague language about additional costs</li></ul><h2>How to Compare Multiple Bids</h2><p>When comparing bids, make sure you're looking at equivalent services and materials. Create a spreadsheet to compare line items across different contractors.</p><h2>Negotiating the Estimate</h2><p>If a bid is higher than expected, ask the contractor where costs could be reduced. Sometimes using different materials or adjusting the scope can bring the price down without compromising quality.</p><h2>Getting It in Writing</h2><p>Once you've selected a contractor, make sure all details from the estimate are included in your contract. Verbal agreements can lead to misunderstandings.</p><p>Understanding contractor estimates will help you make informed decisions and avoid unexpected costs during your project.</p>",
-        excerpt: "How to read and compare contractor bids, and what to look for to avoid unexpected costs and surprises.",
-        categoryName: "Costs & Budgeting",
-        authorName: "David Wilson",
-        authorTitle: "Project Manager",
-        publishedAt: new Date(now.getFullYear(), now.getMonth() - 2, 10),
-        imageUrl: "https://images.unsplash.com/photo-1556156653-e5a7676c5685"
       }
     ];
     
-    blogs.forEach(blog => {
-      this.createBlogPost(blog as InsertBlogPost);
-    });
+    for (const blogPost of seedBlogPosts) {
+      await this.createBlogPost(blogPost as InsertBlogPost);
+    }
+    console.log("Blog posts seeded");
   }
 
   // User methods
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username.toLowerCase() === username.toLowerCase(),
-    );
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.userIdCounter++;
-    const user: User = { ...insertUser, id } as User;
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values(insertUser)
+      .returning();
+    return user;
+  }
+  
+  async updateStripeCustomerId(userId: number, stripeCustomerId: string): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({ stripeCustomerId })
+      .where(eq(users.id, userId))
+      .returning();
     return user;
   }
   
   // Category methods
   async getCategories(): Promise<Category[]> {
-    return Array.from(this.categories.values());
+    return db.select().from(categories);
   }
   
   async getCategory(id: number): Promise<Category | undefined> {
-    return this.categories.get(id);
+    const [category] = await db
+      .select()
+      .from(categories)
+      .where(eq(categories.id, id));
+    return category;
   }
   
   async getCategoryBySlug(slug: string): Promise<Category | undefined> {
-    return Array.from(this.categories.values()).find(
-      (category) => category.slug === slug,
-    );
+    const [category] = await db
+      .select()
+      .from(categories)
+      .where(eq(categories.slug, slug));
+    return category;
   }
   
   async createCategory(insertCategory: InsertCategory): Promise<Category> {
-    const id = this.categoryIdCounter++;
-    const category: Category = { ...insertCategory, id };
-    this.categories.set(id, category);
+    const [category] = await db
+      .insert(categories)
+      .values(insertCategory)
+      .returning();
     return category;
   }
   
   async updateCategory(id: number, categoryUpdate: Partial<InsertCategory>): Promise<Category | undefined> {
-    const category = this.categories.get(id);
-    if (!category) return undefined;
-    
-    const updatedCategory = { ...category, ...categoryUpdate };
-    this.categories.set(id, updatedCategory);
-    return updatedCategory;
+    const [category] = await db
+      .update(categories)
+      .set(categoryUpdate)
+      .where(eq(categories.id, id))
+      .returning();
+    return category;
   }
   
   async deleteCategory(id: number): Promise<boolean> {
-    return this.categories.delete(id);
+    try {
+      await db
+        .delete(categories)
+        .where(eq(categories.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting category:", error);
+      return false;
+    }
   }
   
   // Contractor methods
   async getContractors(): Promise<Contractor[]> {
-    return Array.from(this.contractors.values());
+    return db.select().from(contractors);
   }
   
   async getContractor(id: number): Promise<Contractor | undefined> {
-    return this.contractors.get(id);
+    const [contractor] = await db
+      .select()
+      .from(contractors)
+      .where(eq(contractors.id, id));
+    return contractor;
   }
   
   async getFeaturedContractors(): Promise<Contractor[]> {
-    return Array.from(this.contractors.values()).filter(
-      (contractor) => contractor.isFeatured
-    );
+    return db
+      .select()
+      .from(contractors)
+      .where(eq(contractors.isFeatured, true))
+      .limit(4);
   }
   
   async getContractorsByCategory(categoryId: number): Promise<Contractor[]> {
-    return Array.from(this.contractors.values()).filter(
-      (contractor) => contractor.categoryId === categoryId
-    );
+    return db
+      .select()
+      .from(contractors)
+      .where(eq(contractors.categoryId, categoryId));
+  }
+  
+  async getContractorsByUser(userId: number): Promise<Contractor[]> {
+    return db
+      .select()
+      .from(contractors)
+      .where(eq(contractors.userId, userId));
   }
   
   async searchContractors(query: string, location?: string): Promise<Contractor[]> {
-    let results = Array.from(this.contractors.values());
+    let whereConditions = [];
     
-    if (query) {
-      const lowercaseQuery = query.toLowerCase();
-      results = results.filter(contractor => 
-        contractor.name.toLowerCase().includes(lowercaseQuery) || 
-        contractor.description.toLowerCase().includes(lowercaseQuery)
+    if (query && query.trim() !== '') {
+      whereConditions.push(
+        or(
+          like(contractors.name, `%${query}%`),
+          like(contractors.description, `%${query}%`)
+        )
       );
     }
     
-    if (location) {
-      const lowercaseLocation = location.toLowerCase();
-      results = results.filter(contractor => 
-        contractor.location.toLowerCase().includes(lowercaseLocation) ||
-        contractor.city.toLowerCase().includes(lowercaseLocation) ||
-        contractor.state.toLowerCase().includes(lowercaseLocation)
+    if (location && location.trim() !== '') {
+      whereConditions.push(
+        or(
+          like(contractors.location, `%${location}%`),
+          like(contractors.city, `%${location}%`),
+          like(contractors.state, `%${location}%`)
+        )
       );
     }
     
-    return results;
+    if (whereConditions.length === 0) {
+      return this.getContractors();
+    }
+    
+    return db
+      .select()
+      .from(contractors)
+      .where(and(...whereConditions));
   }
   
   async createContractor(insertContractor: InsertContractor): Promise<Contractor> {
-    const id = this.contractorIdCounter++;
-    const contractor: Contractor = { ...insertContractor, id };
-    this.contractors.set(id, contractor);
+    // Add createdAt field
+    const contractorWithDate = {
+      ...insertContractor,
+      createdAt: new Date()
+    };
     
-    // Update category count
-    const category = this.categories.get(contractor.categoryId);
-    if (category) {
-      this.categories.set(category.id, {
-        ...category,
-        count: category.count + 1
-      });
-    }
+    const [contractor] = await db
+      .insert(contractors)
+      .values(contractorWithDate)
+      .returning();
+    
+    // Increment count in category
+    await this.incrementCategoryCount(contractor.categoryId);
     
     return contractor;
   }
   
   async updateContractor(id: number, contractorUpdate: Partial<InsertContractor>): Promise<Contractor | undefined> {
-    const contractor = this.contractors.get(id);
-    if (!contractor) return undefined;
+    const existingContractor = await this.getContractor(id);
+    if (!existingContractor) return undefined;
     
-    const updatedContractor = { ...contractor, ...contractorUpdate };
-    this.contractors.set(id, updatedContractor);
+    const [updatedContractor] = await db
+      .update(contractors)
+      .set(contractorUpdate)
+      .where(eq(contractors.id, id))
+      .returning();
     
-    // If category changed, update category counts
-    if (contractorUpdate.categoryId && contractorUpdate.categoryId !== contractor.categoryId) {
-      const oldCategory = this.categories.get(contractor.categoryId);
-      const newCategory = this.categories.get(contractorUpdate.categoryId);
-      
-      if (oldCategory) {
-        this.categories.set(oldCategory.id, {
-          ...oldCategory,
-          count: Math.max(0, oldCategory.count - 1)
-        });
-      }
-      
-      if (newCategory) {
-        this.categories.set(newCategory.id, {
-          ...newCategory,
-          count: newCategory.count + 1
-        });
-      }
+    // Update category counts if category changed
+    if (contractorUpdate.categoryId && contractorUpdate.categoryId !== existingContractor.categoryId) {
+      await this.decrementCategoryCount(existingContractor.categoryId);
+      await this.incrementCategoryCount(contractorUpdate.categoryId);
     }
     
     return updatedContractor;
   }
   
+  async updateContractorSubscription(id: number, hasActiveSubscription: boolean): Promise<Contractor | undefined> {
+    const [contractor] = await db
+      .update(contractors)
+      .set({ hasActiveSubscription })
+      .where(eq(contractors.id, id))
+      .returning();
+    return contractor;
+  }
+  
   async deleteContractor(id: number): Promise<boolean> {
-    const contractor = this.contractors.get(id);
+    const contractor = await this.getContractor(id);
     if (!contractor) return false;
     
-    // Update category count
-    const category = this.categories.get(contractor.categoryId);
-    if (category) {
-      this.categories.set(category.id, {
-        ...category,
-        count: Math.max(0, category.count - 1)
-      });
+    try {
+      await db
+        .delete(contractors)
+        .where(eq(contractors.id, id));
+      
+      // Decrement category count
+      await this.decrementCategoryCount(contractor.categoryId);
+      
+      return true;
+    } catch (error) {
+      console.error("Error deleting contractor:", error);
+      return false;
     }
-    
-    return this.contractors.delete(id);
+  }
+  
+  private async incrementCategoryCount(categoryId: number): Promise<void> {
+    const category = await this.getCategory(categoryId);
+    if (category) {
+      await db
+        .update(categories)
+        .set({ count: category.count + 1 })
+        .where(eq(categories.id, categoryId));
+    }
+  }
+  
+  private async decrementCategoryCount(categoryId: number): Promise<void> {
+    const category = await this.getCategory(categoryId);
+    if (category) {
+      await db
+        .update(categories)
+        .set({ count: Math.max(0, category.count - 1) })
+        .where(eq(categories.id, categoryId));
+    }
   }
   
   // Blog post methods
   async getBlogPosts(): Promise<BlogPost[]> {
-    return Array.from(this.blogPosts.values()).sort((a, b) => 
-      new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-    );
+    return db
+      .select()
+      .from(blogPosts)
+      .orderBy(desc(blogPosts.publishedAt));
   }
   
   async getBlogPost(id: number): Promise<BlogPost | undefined> {
-    return this.blogPosts.get(id);
+    const [post] = await db
+      .select()
+      .from(blogPosts)
+      .where(eq(blogPosts.id, id));
+    return post;
   }
   
   async getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
-    return Array.from(this.blogPosts.values()).find(
-      (post) => post.slug === slug
-    );
+    const [post] = await db
+      .select()
+      .from(blogPosts)
+      .where(eq(blogPosts.slug, slug));
+    return post;
   }
   
   async createBlogPost(insertBlogPost: InsertBlogPost): Promise<BlogPost> {
-    const id = this.blogPostIdCounter++;
-    const blogPost: BlogPost = { ...insertBlogPost, id };
-    this.blogPosts.set(id, blogPost);
+    const [blogPost] = await db
+      .insert(blogPosts)
+      .values(insertBlogPost)
+      .returning();
     return blogPost;
   }
   
   async updateBlogPost(id: number, blogPostUpdate: Partial<InsertBlogPost>): Promise<BlogPost | undefined> {
-    const blogPost = this.blogPosts.get(id);
-    if (!blogPost) return undefined;
-    
-    const updatedBlogPost = { ...blogPost, ...blogPostUpdate };
-    this.blogPosts.set(id, updatedBlogPost);
-    return updatedBlogPost;
+    const [blogPost] = await db
+      .update(blogPosts)
+      .set(blogPostUpdate)
+      .where(eq(blogPosts.id, id))
+      .returning();
+    return blogPost;
   }
   
   async deleteBlogPost(id: number): Promise<boolean> {
-    return this.blogPosts.delete(id);
+    try {
+      await db
+        .delete(blogPosts)
+        .where(eq(blogPosts.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting blog post:", error);
+      return false;
+    }
   }
   
   // Contact request methods
   async getContactRequests(): Promise<ContactRequest[]> {
-    return Array.from(this.contactRequests.values()).sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    return db
+      .select()
+      .from(contactRequests)
+      .orderBy(desc(contactRequests.createdAt));
   }
   
   async getContactRequest(id: number): Promise<ContactRequest | undefined> {
-    return this.contactRequests.get(id);
+    const [contactRequest] = await db
+      .select()
+      .from(contactRequests)
+      .where(eq(contactRequests.id, id));
+    return contactRequest;
   }
   
   async createContactRequest(insertContactRequest: InsertContactRequest): Promise<ContactRequest> {
-    const id = this.contactRequestIdCounter++;
-    const contactRequest: ContactRequest = { 
-      ...insertContactRequest, 
-      id, 
+    const contactRequestWithDate = {
+      ...insertContactRequest,
       createdAt: new Date(),
       isRead: false
     };
-    this.contactRequests.set(id, contactRequest);
+    
+    const [contactRequest] = await db
+      .insert(contactRequests)
+      .values(contactRequestWithDate)
+      .returning();
     return contactRequest;
   }
   
   async markContactRequestAsRead(id: number): Promise<ContactRequest | undefined> {
-    const contactRequest = this.contactRequests.get(id);
-    if (!contactRequest) return undefined;
-    
-    const updatedContactRequest = { ...contactRequest, isRead: true };
-    this.contactRequests.set(id, updatedContactRequest);
-    return updatedContactRequest;
+    const [contactRequest] = await db
+      .update(contactRequests)
+      .set({ isRead: true })
+      .where(eq(contactRequests.id, id))
+      .returning();
+    return contactRequest;
   }
   
   async deleteContactRequest(id: number): Promise<boolean> {
-    return this.contactRequests.delete(id);
+    try {
+      await db
+        .delete(contactRequests)
+        .where(eq(contactRequests.id, id));
+      return true;
+    } catch (error) {
+      console.error("Error deleting contact request:", error);
+      return false;
+    }
+  }
+  
+  // Subscription methods
+  async getSubscription(id: number): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.id, id));
+    return subscription;
+  }
+  
+  async getSubscriptionByStripeId(stripeSubscriptionId: string): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.stripeSubscriptionId, stripeSubscriptionId));
+    return subscription;
+  }
+  
+  async getSubscriptionsByUser(userId: number): Promise<Subscription[]> {
+    return db
+      .select()
+      .from(subscriptions)
+      .where(eq(subscriptions.userId, userId));
+  }
+  
+  async createSubscription(insertSubscription: InsertSubscription): Promise<Subscription> {
+    const [subscription] = await db
+      .insert(subscriptions)
+      .values(insertSubscription)
+      .returning();
+    return subscription;
+  }
+  
+  async updateSubscription(id: number, subscriptionUpdate: Partial<InsertSubscription>): Promise<Subscription | undefined> {
+    const [subscription] = await db
+      .update(subscriptions)
+      .set(subscriptionUpdate)
+      .where(eq(subscriptions.id, id))
+      .returning();
+    return subscription;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
