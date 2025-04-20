@@ -50,7 +50,7 @@ const DirectoryPage = () => {
     const params = new URLSearchParams();
     if (searchQuery) params.set("q", searchQuery);
     if (searchLocation) params.set("location", searchLocation);
-    if (searchCategoryId) params.set("category", searchCategoryId);
+    if (searchCategoryId && searchCategoryId !== "all") params.set("category", searchCategoryId);
     
     setLocation(`/directory?${params.toString()}`);
   };
@@ -163,7 +163,7 @@ const DirectoryPage = () => {
                         <SelectValue placeholder="All Categories" />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="">All Categories</SelectItem>
+                        <SelectItem value="all">All Categories</SelectItem>
                         {categories?.map((category) => (
                           <SelectItem key={category.id} value={category.id.toString()}>
                             {category.name}

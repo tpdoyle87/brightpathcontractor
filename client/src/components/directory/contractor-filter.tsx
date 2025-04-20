@@ -25,7 +25,7 @@ const ContractorFilter = ({
 }: ContractorFilterProps) => {
   // Handle category change
   const handleCategoryChange = (value: string) => {
-    onCategoryChange(value ? parseInt(value) : null);
+    onCategoryChange(value && value !== "all" ? parseInt(value) : null);
   };
 
   // Handle sort change
@@ -37,14 +37,14 @@ const ContractorFilter = ({
     <div className="mt-4 md:mt-0">
       <div className="flex flex-col sm:flex-row gap-2">
         <Select 
-          value={selectedCategory?.toString() || ""} 
+          value={selectedCategory?.toString() || "all"} 
           onValueChange={handleCategoryChange}
         >
           <SelectTrigger className="w-full sm:w-[200px]">
             <SelectValue placeholder="All Categories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="">All Categories</SelectItem>
+            <SelectItem value="all">All Categories</SelectItem>
             {categories.map((category) => (
               <SelectItem key={category.id} value={category.id.toString()}>
                 {category.name}
