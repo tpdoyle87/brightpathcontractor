@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -6,21 +6,54 @@ import ContractorCard from "@/components/directory/contractor-card";
 import ContractorFilter from "@/components/directory/contractor-filter";
 import { useQuery } from "@tanstack/react-query";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2 } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { 
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const DirectoryPage = () => {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const [searchParams] = useState(() => new URLSearchParams(location.split("?")[1] || ""));
   
   const [currentPage, setCurrentPage] = useState(1);
   const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
   const [sortBy, setSortBy] = useState<string>("rating");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchLocation, setSearchLocation] = useState("");
+  const [searchCategoryId, setSearchCategoryId] = useState<string>("");
   const pageSize = 6;
-
-  const searchQuery = searchParams.get("q") || "";
-  const searchLocation = searchParams.get("location") || "";
+  
+  // Initialize form values from URL parameters
+  useEffect(() => {
+    setSearchQuery(searchParams.get("q") || "");
+    setSearchLocation(searchParams.get("location") || "");
+    
+    const categoryId = searchParams.get("category");
+    if (categoryId) {
+      setSearchCategoryId(categoryId);
+      setCategoryFilter(parseInt(categoryId));
+    }
+  }, [searchParams]);
+  
+  // Handle search form submission
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    const params = new URLSearchParams();
+    if (searchQuery) params.set("q", searchQuery);
+    if (searchLocation) params.set("location", searchLocation);
+    if (searchCategoryId) params.set("category", searchCategoryId);
+    
+    setLocation(`/directory?${params.toString()}`);
+  };
 
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/search", searchQuery, searchLocation],
@@ -85,8 +118,8 @@ const DirectoryPage = () => {
         
         <main className="flex-grow py-16">
           <section id="directory" className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
-              <div>
+            <div className="mb-12">
+              <div className="mb-6">
                 <h1 className="font-heading font-bold text-3xl md:text-4xl mb-2">
                   {searchQuery || searchLocation ? "Search Results" : "Contractor Directory"}
                 </h1>
@@ -97,13 +130,73 @@ const DirectoryPage = () => {
                 </p>
               </div>
               
-              <ContractorFilter
-                categories={categories || []}
-                selectedCategory={categoryFilter}
-                sortBy={sortBy}
-                onCategoryChange={setCategoryFilter}
-                onSortChange={setSortBy}
-              />
+              {/* Search Form */}
+              <form onSubmit={handleSearch} className="w-full bg-white rounded-lg shadow-md p-6 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <label htmlFor="search" className="text-sm font-medium">Search Term</label>
+                    <Input 
+                      id="search"
+                      placeholder="What service do you need?" 
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label htmlFor="location" className="text-sm font-medium">Location</label>
+                    <Input 
+                      id="location"
+                      placeholder="City or town name" 
+                      value={searchLocation}
+                      onChange={(e) => setSearchLocation(e.target.value)}
+                    />
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label htmlFor="category" className="text-sm font-medium">Category</label>
+                    <Select 
+                      value={searchCategoryId} 
+                      onValueChange={setSearchCategoryId}
+                    >
+                      <SelectTrigger id="category">
+                        <SelectValue placeholder="All Categories" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">All Categories</SelectItem>
+                        {categories?.map((category) => (
+                          <SelectItem key={category.id} value={category.id.toString()}>
+                            {category.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                
+                <div className="mt-4 flex justify-end">
+                  <Button type="submit" className="bg-primary">
+                    <Search className="mr-2 h-4 w-4" />
+                    Search
+                  </Button>
+                </div>
+              </form>
+              
+              <div className="flex flex-col md:flex-row md:items-center justify-between">
+                <div>
+                  <p className="text-gray-600 font-medium">
+                    {filteredContractors.length} contractors found
+                  </p>
+                </div>
+                
+                <ContractorFilter
+                  categories={categories || []}
+                  selectedCategory={categoryFilter}
+                  sortBy={sortBy}
+                  onCategoryChange={setCategoryFilter}
+                  onSortChange={setSortBy}
+                />
+              </div>
             </div>
             
             {isLoading ? (
@@ -123,11 +216,15 @@ const DirectoryPage = () => {
                     <Pagination>
                       <PaginationContent>
                         <PaginationItem>
-                          <PaginationPrevious 
+                          <Button 
+                            variant="outline" 
+                            size="sm"
                             onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
                             disabled={currentPage === 1}
                             className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                          />
+                          >
+                            Previous
+                          </Button>
                         </PaginationItem>
                         
                         {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
@@ -143,11 +240,15 @@ const DirectoryPage = () => {
                         ))}
                         
                         <PaginationItem>
-                          <PaginationNext 
+                          <Button 
+                            variant="outline" 
+                            size="sm"
                             onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
                             disabled={currentPage === totalPages}
                             className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                          />
+                          >
+                            Next
+                          </Button>
                         </PaginationItem>
                       </PaginationContent>
                     </Pagination>

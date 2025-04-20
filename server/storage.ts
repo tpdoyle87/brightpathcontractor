@@ -7,7 +7,7 @@ import {
   ContactRequest, InsertContactRequest,
   Subscription, InsertSubscription
 } from "@shared/schema";
-import { eq, and, or, like, desc } from "drizzle-orm";
+import { eq, and, or, like, desc, sql } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { db } from "./db";
@@ -509,10 +509,15 @@ class DatabaseStorage implements IStorage {
         .orderBy(desc(contractors.hasActiveSubscription));
     }
     
+    // Normalize location for fuzzy matching (remove non-alphabetic characters and convert to lowercase)
+    const normalizedLocation = location.toLowerCase().replace(/[^a-z]/g, '');
+    
+    // Use SQL function to normalize city field in the same way for comparison
+    const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+    
     const locationCondition = or(
-      like(contractors.location, `%${location}%`),
-      like(contractors.city, `%${location}%`),
-      like(contractors.state, `%${location}%`)
+      normalizedCityCondition,
+      like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`)
     );
     
     return db
