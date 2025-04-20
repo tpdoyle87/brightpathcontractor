@@ -66,6 +66,17 @@ const DirectoryPage = () => {
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/search", searchQuery, searchLocation, searchCategoryId],
     enabled: !!searchQuery || !!searchLocation || (!!searchCategoryId && searchCategoryId !== "all"),
+    queryFn: async () => {
+      // Build URL with all search parameters
+      const url = new URL("/api/search", window.location.origin);
+      if (searchQuery) url.searchParams.append("q", searchQuery);
+      if (searchLocation) url.searchParams.append("location", searchLocation);
+      if (searchCategoryId && searchCategoryId !== "all") url.searchParams.append("category", searchCategoryId);
+      
+      const response = await fetch(url.toString());
+      if (!response.ok) throw new Error("Failed to search contractors");
+      return response.json();
+    }
   });
 
   const { data: allContractors, isLoading: allContractorsLoading } = useQuery<Contractor[]>({
@@ -213,10 +224,92 @@ const DirectoryPage = () => {
               </div>
             ) : paginatedContractors.length > 0 ? (
               <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {paginatedContractors.map((contractor) => (
-                    <ContractorCard key={contractor.id} contractor={contractor} />
-                  ))}
+                <div className="w-full bg-white rounded-lg shadow overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="w-1/3">Contractor</TableHead>
+                        <TableHead className="w-1/6">Category</TableHead>
+                        <TableHead className="w-1/4">Location</TableHead>
+                        <TableHead className="w-1/6">Rating</TableHead>
+                        <TableHead className="w-1/6">Contact</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {paginatedContractors.map((contractor) => {
+                        // Generate SEO-friendly URL: category-municipality/business-name-with-hyphens
+                        const category = categories?.find(c => c.id === contractor.categoryId);
+                        const categorySlug = category?.slug || 'general';
+                        const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
+                        const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+                        const contractorUrl = `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
+                        
+                        return (
+                          <TableRow key={contractor.id}>
+                            <TableCell>
+                              <div className="flex items-start space-x-3">
+                                {contractor.hasActiveSubscription && (
+                                  <Badge className="mt-1 bg-green-500" variant="secondary">
+                                    Featured
+                                  </Badge>
+                                )}
+                                <div>
+                                  <a 
+                                    href={contractorUrl} 
+                                    className="font-medium text-primary hover:underline block"
+                                  >
+                                    {contractor.name}
+                                  </a>
+                                  <p className="text-sm text-gray-500 line-clamp-2">
+                                    {contractor.description || "No description available"}
+                                  </p>
+                                </div>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {category?.name || 'General'}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-start space-x-2">
+                                <MapPin className="h-4 w-4 text-gray-400 mt-0.5" />
+                                <span>{contractor.city}{contractor.state ? `, ${contractor.state}` : ''}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center space-x-1">
+                                <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                                <span>{(contractor.rating / 10).toFixed(1)}</span>
+                                <span className="text-gray-500">({contractor.reviewCount})</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {contractor.phoneNumber && (
+                                <div className="flex items-center space-x-2">
+                                  <Phone className="h-4 w-4 text-gray-400" />
+                                  <a href={`tel:${contractor.phoneNumber}`} className="hover:underline">
+                                    {contractor.phoneNumber}
+                                  </a>
+                                </div>
+                              )}
+                              {contractor.website && (
+                                <div className="flex items-center space-x-2 mt-1">
+                                  <ExternalLink className="h-4 w-4 text-gray-400" />
+                                  <a 
+                                    href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    className="hover:underline text-sm"
+                                  >
+                                    Website
+                                  </a>
+                                </div>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
                 </div>
                 
                 {totalPages > 1 && (
