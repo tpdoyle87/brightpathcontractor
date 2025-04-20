@@ -42,11 +42,7 @@ const HomePage = () => {
           ) : (
             <>
               <CategoriesSection categories={categories || []} />
-              <section className="py-16 bg-white">
-                <div className="container mx-auto px-4">
-                  <CategoriesNearMe />
-                </div>
-              </section>
+              <CategoriesNearMe />
               <FeaturedContractors contractors={featuredContractors || []} />
               <HowItWorks />
               <Testimonials />
