@@ -142,13 +142,11 @@ const dbConnectionPromise = testDatabaseConnection();
 
 // EXTREMELY IMPORTANT: In production, we want to make sure the main thread remains active
 // We create a perpetual promise chain that never resolves
-if (process.env.NODE_ENV === 'production') {
-  // Create a keepalive promise that never resolves
-  const keepAlivePromise = new Promise(() => {
-    setInterval(() => {
-      console.log(`Database keepalive: ${new Date().toISOString()}`);
-    }, 60000);
-  });
+const keepAlivePromise = new Promise(() => {
+  setInterval(() => {
+    console.log(`Database keepalive: ${new Date().toISOString()}`);
+  }, 60000);
+});
 
 // Export the keepalive promise for production
 export const _keepAlivePromise = keepAlivePromise;
