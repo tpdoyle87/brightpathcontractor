@@ -14,6 +14,7 @@ import path from "path";
 import fs from "fs";
 import { Readable } from "stream";
 import Stripe from "stripe";
+import { sendEmail } from "./email-service";
 
 if (!process.env.STRIPE_SECRET_KEY) {
   throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
@@ -180,6 +181,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertContactRequestSchema.parse(req.body);
       const contactRequest = await storage.createContactRequest(validatedData);
+      
+      // Attempt to send notification email
+      try {
+        // Send email to admin
+        const emailSent = await sendEmail({
+          to: process.env.EMAIL_RECIPIENT || "info@brightpathcontractors.com",
+          subject: "New Business Listing Request - BrightPath Contractors",
+          html: `
+            <h2>New Business Listing Request</h2>
+            <p>A new business has requested to be listed on BrightPath Contractors.</p>
+            <h3>Business Details:</h3>
+            <ul>
+              <li><strong>Business Name:</strong> ${validatedData.businessName}</li>
+              <li><strong>Email:</strong> ${validatedData.email}</li>
+              <li><strong>Phone:</strong> ${validatedData.phoneNumber}</li>
+              <li><strong>Category:</strong> ${validatedData.category}</li>
+            </ul>
+            <h3>Message:</h3>
+            <p>${validatedData.message}</p>
+          `,
+          replyTo: validatedData.email
+        });
+        
+        // Send confirmation email to submitter
+        await sendEmail({
+          to: validatedData.email,
+          subject: "Thank you for your interest in BrightPath Contractors",
+          html: `
+            <h2>Thank You for Your Interest in BrightPath Contractors</h2>
+            <p>Dear ${validatedData.businessName},</p>
+            <p>Thank you for your interest in being listed on BrightPath Contractors. We have received your request and will review it shortly.</p>
+            <p>Our team will contact you within 1-2 business days to discuss your listing details and payment options.</p>
+            <p>If you have any questions, please don't hesitate to contact us at <a href="mailto:info@brightpathcontractors.com">info@brightpathcontractors.com</a> or call us at (479) 397-2125.</p>
+            <p>Best regards,<br>The BrightPath Contractors Team</p>
+          `
+        });
+        
+        console.log('Contact form notification emails sent successfully');
+      } catch (emailError) {
+        // Log the error but don't fail the request
+        console.error('Failed to send notification email:', emailError);
+      }
+      
       res.status(201).json(contactRequest);
     } catch (error) {
       if (error instanceof z.ZodError) {
