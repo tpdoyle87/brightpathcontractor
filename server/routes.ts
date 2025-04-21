@@ -24,9 +24,14 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Health check endpoint for deployment
+  // Health check endpoints for deployment
   app.get("/health", (req, res) => {
     res.status(200).json({ status: "ok", message: "BrightPath Contractors API is running" });
+  });
+  
+  // Additional health check endpoint compatible with Kubernetes and other platforms
+  app.get("/healthz", (req, res) => {
+    res.status(200).send("OK");
   });
   
   // Root health check that only responds to API requests, not browser requests
@@ -39,10 +44,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // If it's a health check request or has a special header
     if (
       req.headers['x-health-check'] === 'true' || 
-      !acceptHeader.includes('text/html') ||
+      (acceptHeader && !acceptHeader.includes('text/html')) ||
       userAgent.includes('GoogleHC') || // Google health checker
       userAgent.includes('kube-probe') || // Kubernetes health checker
-      userAgent.includes('ELB-HealthChecker') // AWS health checker
+      userAgent.includes('ELB-HealthChecker') || // AWS health checker
+      userAgent.includes('UptimeRobot') || // UptimeRobot health checker
+      userAgent.includes('Pingdom') // Pingdom health checker
     ) {
       return res.status(200).json({ status: "ok", message: "Health check passed" });
     }
