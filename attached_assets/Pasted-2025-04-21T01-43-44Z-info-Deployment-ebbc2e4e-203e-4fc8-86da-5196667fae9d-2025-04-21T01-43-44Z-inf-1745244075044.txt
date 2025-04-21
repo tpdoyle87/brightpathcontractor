@@ -1,0 +1,68 @@
+2025-04-21T01:43:44Z info: Deployment: ebbc2e4e-203e-4fc8-86da-5196667fae9d
+2025-04-21T01:43:44Z info: Build: 03d5a4d5-dc70-4e2a-b042-5d12399ce1eb
+2025-04-21T01:43:44Z info: Connecting to builder
+2025-04-21T01:43:47Z info: Builder connected
+2025-04-21T01:43:47Z info: Installing packages
+2025-04-21T01:43:47Z info: Starting Build
+
+> rest-express@1.0.0 build
+> vite build && esbuild server/index.ts --platform=node --packages=external --bundle --format=esm --outdir=dist
+
+
+vite v5.4.14 building for production...
+
+transforming...
+
+Browserslist: browsers data (caniuse-lite) is 6 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+
+✓ 2178 modules transformed.
+
+rendering chunks...
+
+computing gzip size...
+
+../dist/public/index.html                   2.41 kB │ gzip:   1.02 kB
+
+../dist/public/assets/index-BkcBtd1w.css   88.40 kB │ gzip:  14.19 kB
+
+../dist/public/assets/index-BbrG_6uT.js   689.27 kB │ gzip: 195.44 kB
+
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+✓ built in 5.74s
+
+
+  dist/index.js  58.8kb
+
+⚡ Done in 11ms
+
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+npm notice To update run: npm install -g npm@11.3.0
+npm notice
+
+2025-04-21T01:43:58Z info: Pushing pid1 binary layer...
+2025-04-21T01:44:00Z info: Pushing Repl layer...
+2025-04-21T01:44:00Z info: Pushing hosting layer...
+2025-04-21T01:44:00Z info: Retrieved cached nix layer
+2025-04-21T01:44:00Z info: Created hosting layer
+2025-04-21T01:44:00Z info: Created pid1 binary layer
+2025-04-21T01:44:19Z info: Created Repl layer
+2025-04-21T01:44:20Z info: Pushed image manifest
+2025-04-21T01:44:21Z info: Pushed soci index manifest
+2025-04-21T01:44:25Z info: Creating Autoscale service
+starting up user application
+> rest-express@1.0.0 start
+forwarding local port 5000 to external port 80 (mapped as 1104)
+> NODE_ENV=production node dist/index.js
+2025-04-21T01:45:40Z info: Waiting for service to be ready
+1:45:35 AM [express] serving on port 5000
+SMTP server connection verified successfully
+2025-04-21T01:45:42Z info: Deployment successful

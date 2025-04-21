@@ -5,14 +5,7 @@ import { setupAdmin } from "../scripts/setup-admin";
 
 const app = express();
 
-// CRITICAL: Health check routes MUST be defined before any other middleware
-// This ensures immediate response to health check requests for deployments
-// Immediately respond to health checks on root endpoint
-app.get("/", (req, res) => {
-  return res.status(200).json({ status: "ok" });
-});
-
-// Simple health check endpoints
+// Health check endpoints
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", message: "Health check passed" });
 });
