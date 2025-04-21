@@ -35,9 +35,37 @@ async function testDatabaseConnection() {
   try {
     const result = await pool.query('SELECT NOW()');
     console.log('Database connection successful:', result.rows[0].now);
+    
+    // Set up periodic database keepalive for production environments
+    if (process.env.NODE_ENV === 'production') {
+      // Every 5 minutes, execute a simple query to keep connection alive
+      setInterval(async () => {
+        try {
+          await pool.query('SELECT 1');
+        } catch (err) {
+          console.error('Database keepalive failed:', err);
+          // Attempt to reconnect if needed, but don't crash the server
+        }
+      }, 300000); // 5 minutes
+      
+      console.log('Database keepalive check enabled for production');
+    }
+    
     return true;
   } catch (error) {
     console.error('Database connection failed:', error);
+    
+    // Additional error logging for production
+    if (process.env.NODE_ENV === 'production') {
+      console.error('Database connection details (masked):', {
+        host: process.env.PGHOST ? 'DEFINED' : 'UNDEFINED',
+        port: process.env.PGPORT ? 'DEFINED' : 'UNDEFINED',
+        user: process.env.PGUSER ? 'DEFINED' : 'UNDEFINED',
+        database: process.env.PGDATABASE ? 'DEFINED' : 'UNDEFINED',
+        ssl: process.env.DATABASE_URL?.includes('sslmode=require') ? 'ENABLED' : 'DISABLED'
+      });
+    }
+    
     // Don't crash the server in production
     return false;
   }

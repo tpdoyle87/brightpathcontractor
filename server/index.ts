@@ -61,8 +61,46 @@ app.use((req, res, next) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
 
-      console.error("Server error:", err);
-      res.status(status).json({ message });
+      // Add more detailed error logging
+      console.error("Server error:", {
+        status,
+        message,
+        stack: err.stack,
+        url: _req.originalUrl,
+        method: _req.method,
+        timestamp: new Date().toISOString()
+      });
+      
+      // Check if it's an API request
+      if (_req.originalUrl.startsWith('/api')) {
+        res.status(status).json({ message });
+      } else {
+        // For non-API requests in production (likely static files), serve a friendly error page
+        if (process.env.NODE_ENV === 'production') {
+          res.status(status).send(`
+            <html>
+              <head>
+                <title>BrightPath Contractors - Service Temporarily Unavailable</title>
+                <style>
+                  body { font-family: sans-serif; line-height: 1.6; max-width: 650px; margin: 0 auto; padding: 20px; }
+                  h1 { color: #0d6efd; }
+                  .button { display: inline-block; background: #ffc107; color: #000; padding: 10px 20px; 
+                            text-decoration: none; border-radius: 4px; font-weight: bold; margin-top: 20px; }
+                </style>
+              </head>
+              <body>
+                <h1>Service Temporarily Unavailable</h1>
+                <p>We're sorry, but the BrightPath Contractors service is temporarily unavailable due to maintenance.</p>
+                <p>Please try again later or contact our support team if the problem persists.</p>
+                <a href="/" class="button">Try Again</a>
+              </body>
+            </html>
+          `);
+        } else {
+          // In development, respond with error details
+          res.status(status).json({ message });
+        }
+      }
       // Don't throw, just log the error to prevent server crashes
     });
 

@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -56,6 +57,67 @@ function Router() {
 }
 
 function App() {
+  const [hasError, setHasError] = useState(false);
+  const [errorInfo, setErrorInfo] = useState<{message: string} | null>(null);
+
+  useEffect(() => {
+    // Global error handler for unhandled errors
+    const errorHandler = (event: ErrorEvent) => {
+      console.error('Unhandled error:', event.error);
+      setHasError(true);
+      setErrorInfo({message: event.error?.message || 'An unexpected error occurred'});
+      event.preventDefault(); // Prevent default browser error handling
+    };
+
+    // Add global error handler
+    window.addEventListener('error', errorHandler);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener('error', errorHandler);
+    };
+  }, []);
+
+  // Reset error state
+  const resetErrorBoundary = () => {
+    setHasError(false);
+    setErrorInfo(null);
+    window.location.href = '/'; // Redirect to home page
+  };
+
+  // Error fallback UI
+  if (hasError) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-4 bg-gray-50">
+        <div className="max-w-md w-full bg-white p-8 rounded-lg shadow-md">
+          <h1 className="text-2xl font-bold text-red-600 mb-4">Something went wrong</h1>
+          <p className="text-gray-700 mb-6">
+            We're sorry, but something went wrong. Please try again or contact support if the problem persists.
+          </p>
+          {errorInfo && (
+            <div className="bg-gray-100 p-4 rounded mb-6 overflow-auto">
+              <p className="font-mono text-sm">{errorInfo.message}</p>
+            </div>
+          )}
+          <div className="flex gap-4">
+            <button
+              onClick={resetErrorBoundary}
+              className="bg-primary hover:bg-primary/90 text-white font-bold py-2 px-4 rounded"
+            >
+              Try Again
+            </button>
+            <a
+              href="/"
+              className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded"
+            >
+              Go to Homepage
+            </a>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
