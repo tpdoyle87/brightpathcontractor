@@ -194,12 +194,18 @@ const ContractorDetailPage = () => {
                         </div>
                         
                         {/* Display address information */}
-                        {contractor.location && (
-                          <div className="flex items-start mb-2">
-                            <MapPin className="h-5 w-5 text-gray-500 mr-2 mt-0.5" aria-hidden="true" />
-                            <span className="text-gray-700">{contractor.location}</span>
+                        <div className="flex items-start mb-2">
+                          <MapPin className="h-5 w-5 text-gray-500 mr-2 mt-0.5" aria-hidden="true" />
+                          <div className="text-gray-700">
+                            {contractor.location && <div>{contractor.location}</div>}
+                            <div>
+                              {contractor.city}
+                              {contractor.city && contractor.state && ", "}
+                              {contractor.state} 
+                              {contractor.zipcode && ` ${contractor.zipcode}`}
+                            </div>
                           </div>
-                        )}
+                        </div>
                         
                         {/* Display phone */}
                         {contractor.phoneNumber && (
@@ -312,7 +318,7 @@ const ContractorDetailPage = () => {
                           <p className="font-medium">
                             {contractor.location || 
                              (contractor.city && contractor.state 
-                               ? `${contractor.city}, ${contractor.state}` 
+                               ? `${contractor.city}, ${contractor.state}${contractor.zipcode ? ` ${contractor.zipcode}` : ''}` 
                                : contractor.city || "Location not available")}
                           </p>
                           {(contractor.latitude && contractor.longitude) && (

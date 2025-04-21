@@ -63,8 +63,7 @@ async function importContractors() {
       readableStream
         .pipe(csvParser({
           strict: true,
-          headers: true,
-          trim: true
+          headers: true
         }))
         .on('data', (data: any) => {
           // Debug - print the first data row
@@ -194,6 +193,7 @@ async function importContractors() {
           location,
           city,
           state,
+          zipcode,
           phoneNumber: row["Phone"] || row["phone"] || "",
           website: row["Website"] || row["website"] || "",
           googleMapsUrl: row["Google Maps URL"] || row["google_maps_url"] || "",
