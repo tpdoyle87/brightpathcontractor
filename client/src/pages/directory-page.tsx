@@ -58,7 +58,6 @@ import { Badge } from "@/components/ui/badge";
 
 const DirectoryPage = () => {
   const [location, setLocation] = useLocation();
-  const [searchParams] = useState(() => new URLSearchParams(location.split("?")[1] || ""));
   
   const [currentPage, setCurrentPage] = useState(1);
   const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
@@ -67,55 +66,69 @@ const DirectoryPage = () => {
   const [searchLocationInput, setSearchLocationInput] = useState("");
   const [searchCategoryId, setSearchCategoryId] = useState<string>("");
   const [pageSize, setPageSize] = useState<number>(25);
+  const [isSearchExecuted, setIsSearchExecuted] = useState(false);
   
   // Debounce the search location to reduce frequent API calls (1/4 second delay)
   const searchLocation = useDebounce(searchLocationInput, 250);
   
-  // Initialize form values from URL parameters
+  // Initialize form values from URL parameters on component mount
   useEffect(() => {
-    setSearchQuery(searchParams.get("q") || "");
-    setSearchLocationInput(searchParams.get("location") || "");
+    // Get URL parameters
+    const params = new URLSearchParams(window.location.search);
+    const locationParam = params.get("location");
+    const categoryParam = params.get("category");
     
-    const categoryId = searchParams.get("category");
-    if (categoryId) {
-      setSearchCategoryId(categoryId);
-      setCategoryFilter(parseInt(categoryId));
+    if (locationParam) {
+      setSearchLocationInput(locationParam);
     }
-  }, [searchParams]);
-  
-  // State to track if we should execute search (from either URL params or form submission)
-  const [shouldSearch, setShouldSearch] = useState<boolean>(false);
-  
-  // Check if we have search params from URL on initial load
-  useEffect(() => {
-    const hasSearchParams = searchLocationInput || (searchCategoryId && searchCategoryId !== "all");
-    if (hasSearchParams) {
-      setShouldSearch(true);
+    
+    if (categoryParam) {
+      setSearchCategoryId(categoryParam);
+      setCategoryFilter(parseInt(categoryParam));
     }
-  }, [searchLocationInput, searchCategoryId]);
+    
+    // If we have search parameters, mark search as ready to execute
+    if (locationParam || categoryParam) {
+      setIsSearchExecuted(true);
+    }
+  }, []);
   
   // Handle search form submission
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Update the URL with search parameters
     const params = new URLSearchParams();
     if (searchLocation) params.set("location", searchLocation);
     if (searchCategoryId && searchCategoryId !== "all") params.set("category", searchCategoryId);
     
-    setShouldSearch(true);
-    setLocation(`/directory?${params.toString()}`);
+    // Mark search as ready to execute
+    setIsSearchExecuted(true);
+    
+    // Update the URL but don't navigate away (this would cause a refresh)
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}?${params.toString()}`
+    );
   };
+
+  // Function to build the search URL
+  const buildSearchUrl = () => {
+    const url = new URL("/api/search", window.location.origin);
+    if (searchLocation) url.searchParams.append("location", searchLocation);
+    if (searchCategoryId && searchCategoryId !== "all") url.searchParams.append("category", searchCategoryId);
+    return url.toString();
+  };
+  
+  // Determine whether to use search results or show all contractors
+  const shouldShowSearchResults = isSearchExecuted && (!!searchLocation || (!!searchCategoryId && searchCategoryId !== "all"));
 
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/search", searchLocation, searchCategoryId],
-    enabled: shouldSearch && (!!searchLocation || (!!searchCategoryId && searchCategoryId !== "all")),
+    enabled: shouldShowSearchResults,
     queryFn: async () => {
-      // Build URL with all search parameters
-      const url = new URL("/api/search", window.location.origin);
-      if (searchLocation) url.searchParams.append("location", searchLocation);
-      if (searchCategoryId && searchCategoryId !== "all") url.searchParams.append("category", searchCategoryId);
-      
-      const response = await fetch(url.toString());
+      const response = await fetch(buildSearchUrl());
       if (!response.ok) throw new Error("Failed to search contractors");
       return response.json();
     }
@@ -123,7 +136,7 @@ const DirectoryPage = () => {
 
   const { data: allContractors, isLoading: allContractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors"],
-    enabled: !shouldSearch || (!searchLocation && (!searchCategoryId || searchCategoryId === "all")),
+    enabled: !shouldShowSearchResults,
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({

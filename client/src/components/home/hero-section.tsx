@@ -26,12 +26,13 @@ const HeroSection = () => {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     
-    // Build query string
+    // Build query string with search parameters
     const params = new URLSearchParams();
     if (searchLocation) params.append("location", searchLocation);
     if (searchCategoryId && searchCategoryId !== "all") params.append("category", searchCategoryId);
     
     // Navigate to directory with search parameters
+    // This will trigger directory page to automatically execute search
     navigate(`/directory?${params.toString()}`);
   };
 

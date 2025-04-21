@@ -33,6 +33,7 @@ const CategoryNearMePage = () => {
   const params = useParams<{ category: string }>();
   const [location, setLocation] = useLocation();
   const [searchLocationInput, setSearchLocationInput] = useState("");
+  const [isSearchExecuted, setIsSearchExecuted] = useState(false);
   const [isSearched, setIsSearched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(25);
@@ -58,29 +59,36 @@ const CategoryNearMePage = () => {
   
   const category = categories?.find(c => c.slug === categorySlug);
   
-  // Check if we have URL parameters from a search on the home page
+  // Initialize form values from URL parameters on component mount
   useEffect(() => {
-    // Get the search params
-    const urlParams = new URLSearchParams(window.location.search);
-    const locationParam = urlParams.get("location");
+    // Get URL parameters
+    const params = new URLSearchParams(window.location.search);
+    const locationParam = params.get("location");
     
     // If there's a location param, use it and trigger search
     if (locationParam) {
       setSearchLocationInput(locationParam);
-      setIsSearched(true);
+      setIsSearchExecuted(true);
     }
   }, []);
+  
+  // Function to build the search URL
+  const buildSearchUrl = () => {
+    const url = new URL("/api/search", window.location.origin);
+    if (searchLocation) url.searchParams.append("location", searchLocation);
+    if (category?.id) url.searchParams.append("category", category.id.toString());
+    return url.toString();
+  };
+  
+  // Determine whether to use search results based on conditions
+  const shouldShowSearchResults = isSearchExecuted && !!searchLocation && !!category?.id;
   
   // Search contractors by category and location
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/search", searchLocation, category?.id?.toString()],
-    enabled: !!searchLocation && !!category?.id && isSearched,
+    enabled: shouldShowSearchResults,
     queryFn: async () => {
-      const url = new URL("/api/search", window.location.origin);
-      if (searchLocation) url.searchParams.append("location", searchLocation);
-      if (category?.id) url.searchParams.append("category", category.id.toString());
-      
-      const response = await fetch(url.toString());
+      const response = await fetch(buildSearchUrl());
       if (!response.ok) throw new Error("Failed to search contractors");
       return response.json();
     }
@@ -91,7 +99,17 @@ const CategoryNearMePage = () => {
   // Handle search form submission
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSearched(true);
+    setIsSearchExecuted(true);
+    
+    // Update the URL but don't navigate away
+    const params = new URLSearchParams();
+    if (searchLocation) params.set("location", searchLocation);
+    
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}?${params.toString()}`
+    );
   };
   
   return (
@@ -143,7 +161,7 @@ const CategoryNearMePage = () => {
                   <div className="flex justify-center py-16">
                     <Loader2 className="h-8 w-8 animate-spin text-primary" />
                   </div>
-                ) : isSearched ? (
+                ) : isSearchExecuted ? (
                   <div>
                     <h2 className="text-2xl font-semibold mb-6">
                       {contractors && contractors.length > 0 
