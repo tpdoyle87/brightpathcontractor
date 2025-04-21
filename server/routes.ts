@@ -429,20 +429,69 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const errors: string[] = [];
       const successes: string[] = [];
       
-      // Create readable stream from the uploaded file
-      const readableStream = fs.createReadStream(filePath);
+      // Read the file content directly
+      const fileContent = fs.readFileSync(filePath, 'utf8');
       
-      // Process CSV data
-      await new Promise<void>((resolve, reject) => {
-        readableStream
-          .pipe(csvParser({
-            headers: true,
-            skipEmptyLines: true
-          }))
-          .on('data', (data) => results.push(data))
-          .on('end', () => resolve())
-          .on('error', (error) => reject(error));
+      // Log the first part of the file to identify any BOM or encoding issues
+      console.log("File content starts with:", fileContent.slice(0, 200));
+      
+      // Split the content by lines and process manually
+      const lines = fileContent.split('\n');
+      
+      // First line is the header
+      if (lines.length < 2) {
+        throw new Error("CSV file is empty or contains only headers");
+      }
+      
+      const header = lines[0].replace(/^\ufeff/, ''); // Remove BOM if present
+      const headers = header.split(',').map(h => {
+        // Remove quotes and trim whitespace
+        return h.replace(/^"/, '').replace(/"$/, '').trim();
       });
+      
+      console.log("Headers:", headers);
+      
+      // Process each line (skip the header)
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue; // Skip empty lines
+        
+        // Split the line by commas, but respect quoted values
+        let inQuote = false;
+        let currentValue = '';
+        const values: string[] = [];
+        
+        for (let j = 0; j < line.length; j++) {
+          const char = line[j];
+          
+          if (char === '"') {
+            inQuote = !inQuote;
+          } else if (char === ',' && !inQuote) {
+            values.push(currentValue);
+            currentValue = '';
+          } else {
+            currentValue += char;
+          }
+        }
+        
+        // Add the last value
+        values.push(currentValue);
+        
+        // Create an object from the headers and values
+        const row: Record<string, string> = {};
+        for (let j = 0; j < Math.min(headers.length, values.length); j++) {
+          let value = values[j];
+          // Remove surrounding quotes if present
+          if (value.startsWith('"') && value.endsWith('"')) {
+            value = value.substring(1, value.length - 1);
+          }
+          row[headers[j]] = value;
+        }
+        
+        results.push(row);
+      }
+      
+      console.log(`CSV parsing complete. Found ${results.length} rows.`);
       
       // Get general contractor category (or create if doesn't exist)
       let generalCategory = await storage.getCategoryBySlug('general-contractors');
