@@ -57,8 +57,10 @@ async function testDatabaseConnection() {
           try {
             const healthResult = await dedicatedClient.query('SELECT 1 as health_check');
             if (healthResult.rows[0].health_check === 1) {
-              // Connection is still working
-              console.log(`Database dedicated connection health check passed: ${new Date().toISOString()}`);
+              // Connection is still working - only log in production mode
+              if (process.env.NODE_ENV === 'production') {
+                console.log(`Database dedicated connection health check passed: ${new Date().toISOString()}`);
+              }
             }
           } catch (err) {
             console.error('Dedicated database connection health check failed:', err);
@@ -101,7 +103,10 @@ async function testDatabaseConnection() {
       const poolHealthCheck = setInterval(async () => {
         try {
           await pool.query('SELECT 1');
-          console.log(`Database pool health check passed: ${new Date().toISOString()}`);
+          // Only log in production mode
+          if (process.env.NODE_ENV === 'production') {
+            console.log(`Database pool health check passed: ${new Date().toISOString()}`);
+          }
         } catch (err) {
           console.error('Database pool health check failed:', err);
           // Attempt to reconnect if needed, but don't crash the server
@@ -141,7 +146,10 @@ const dbConnectionPromise = testDatabaseConnection();
 // Create a keepalive promise that never resolves
 const keepAlivePromise = new Promise(() => {
   setInterval(() => {
-    console.log(`Database keepalive: ${new Date().toISOString()}`);
+    // Only log in production mode
+    if (process.env.NODE_ENV === 'production') {
+      console.log(`Database keepalive: ${new Date().toISOString()}`);
+    }
   }, 60000);
 });
 
