@@ -35,31 +35,62 @@ process.on('uncaughtException', (error) => {
 if (process.env.NODE_ENV === 'production') {
   console.log('Starting server in PRODUCTION mode');
   
-  // In production, Node.js sometimes exits even with timers
-  // Use these techniques to keep the process alive
+  // CRITICAL: In production, we need multiple strategies to keep the Node.js process alive
+  // Strategy 1: Create a file that we can write to periodically
+  const fs = require('fs');
+  const os = require('os');
+  const path = require('path');
   
-  // 1. Keep stdin open to prevent program from exiting
+  // Create a heartbeat file to track server activity
+  const heartbeatFile = path.join(os.tmpdir(), 'server-heartbeat.txt');
+  
+  // Make sure process.env doesn't get optimized away
+  process.env.SERVER_ALIVE = 'true';
+  
+  // Function to update heartbeat file
+  const updateHeartbeat = () => {
+    try {
+      fs.writeFileSync(heartbeatFile, `Server alive at ${new Date().toISOString()}`);
+      console.log(`Heartbeat updated at ${new Date().toISOString()}`);
+    } catch (err) {
+      console.error('Error updating heartbeat file:', err);
+    }
+  }
+  
+  // Initialize heartbeat file
+  updateHeartbeat();
+  
+  // Strategy 2: Keep stdin open to prevent program from exiting
   process.stdin.resume();
+  console.log('Process stdin resumed to prevent exit');
   
-  // 2. Create a non-terminating promise to keep process running
+  // Strategy 3: Create a non-terminating promise to keep process running
   new Promise(() => {
-    console.log('Created non-terminating promise to keep process alive');
+    console.log('Created non-terminating promise to keep event loop active');
     // This promise never resolves, keeping the event loop active
   });
   
-  // 3. Create an interval that runs frequently
+  // Strategy 4: Create a very frequent interval (every 5 seconds)
+  // This is critical to keep the event loop from becoming empty
   setInterval(() => {
-    console.log(`Keep-alive interval: ${new Date().toISOString()}`);
-  }, 30000);
+    updateHeartbeat();
+  }, 5000);
   
-  // 4. Register the process with Node.js's event loop explicitly
-  // @ts-ignore - using Node.js internals
-  if (process._getActiveHandles && typeof process._getActiveHandles === 'function') {
-    console.log('Using Node.js internal active handles');
-    process.nextTick(() => {
-      console.log('Process next tick executed');
-    });
-  }
+  // Strategy 5: Create a recursive timeout as backup
+  const keepAliveTimeout = () => {
+    console.log(`Timeout keep-alive at ${new Date().toISOString()}`);
+    setTimeout(keepAliveTimeout, 15000);
+  };
+  keepAliveTimeout();
+  
+  // Strategy 6: Handle the exit event to detect issues
+  process.on('exit', (code) => {
+    console.error(`Process is about to exit with code: ${code}`);
+    // Try to write a final log before exiting
+    fs.writeFileSync(heartbeatFile, `Server EXITING at ${new Date().toISOString()} with code ${code}`);
+  });
+  
+  console.log('Multiple keep-alive strategies implemented for production');
 }
 
 const app = express();

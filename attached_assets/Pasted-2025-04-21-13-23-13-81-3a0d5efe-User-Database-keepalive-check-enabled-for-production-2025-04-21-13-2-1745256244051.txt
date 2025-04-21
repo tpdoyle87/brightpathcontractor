@@ -1,0 +1,144 @@
+2025-04-21 13:23:13.81
+3a0d5efe
+User
+Database keepalive check enabled for production
+2025-04-21 13:23:13.83
+3a0d5efe
+User
+Admin user already exists. No action needed.
+2025-04-21 13:23:13.83
+3a0d5efe
+User
+Admin setup completed
+2025-04-21 13:23:13.84
+3a0d5efe
+User
+npm notice
+2025-04-21 13:23:13.84
+3a0d5efe
+User
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+2025-04-21 13:23:13.84
+3a0d5efe
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+2025-04-21 13:23:13.84
+3a0d5efe
+User
+npm notice To update run: npm install -g npm@11.3.0
+2025-04-21 13:23:13.84
+3a0d5efe
+User
+npm notice
+2025-04-21 13:23:13.85
+3a0d5efe
+System
+command finished successfully with exit code 0
+2025-04-21 13:23:13.85
+3a0d5efe
+System
+main done, exiting
+2025-04-21 13:23:44.56
+3a0d5efe
+System
+starting up user application
+2025-04-21 13:23:44.66
+3a0d5efe
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-04-21 13:23:45.97
+3a0d5efe
+User
+> rest-express@1.0.0 start
+2025-04-21 13:23:45.97
+3a0d5efe
+User
+> NODE_ENV=production node dist/index.js
+2025-04-21 13:23:46.84
+3a0d5efe
+User
+Stripe API initialized successfully
+2025-04-21 13:23:46.84
+3a0d5efe
+User
+Checking for admin user...
+2025-04-21 13:23:46.84
+3a0d5efe
+User
+Starting server in PRODUCTION mode
+2025-04-21 13:23:46.84
+3a0d5efe
+User
+Created non-terminating promise to keep process alive
+2025-04-21 13:23:46.84
+3a0d5efe
+User
+Using Node.js internal active handles
+2025-04-21 13:23:46.86
+3a0d5efe
+User
+Setting up production keepalive mechanisms...
+2025-04-21 13:23:46.86
+3a0d5efe
+User
+NODE_ENV: production
+2025-04-21 13:23:46.86
+3a0d5efe
+User
+Process ID: 45
+2025-04-21 13:23:46.88
+3a0d5efe
+User
+5:23:46 PM [express] Production mode: Server keepalive and graceful shutdown handlers enabled
+2025-04-21 13:23:46.88
+3a0d5efe
+User
+Process next tick executed
+2025-04-21 13:23:46.88
+3a0d5efe
+User
+5:23:46 PM [express] Server running and listening on port 5000
+2025-04-21 13:23:47.01
+3a0d5efe
+User
+Database connection successful: 2025-04-21T17:23:46.994Z
+2025-04-21 13:23:47.01
+3a0d5efe
+User
+Database keepalive check enabled for production
+2025-04-21 13:23:47.01
+3a0d5efe
+User
+Admin user already exists. No action needed.
+2025-04-21 13:23:47.01
+3a0d5efe
+User
+Admin setup completed
+2025-04-21 13:23:47.02
+3a0d5efe
+User
+npm notice
+2025-04-21 13:23:47.02
+3a0d5efe
+User
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+2025-04-21 13:23:47.02
+3a0d5efe
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+2025-04-21 13:23:47.02
+3a0d5efe
+User
+npm notice To update run: npm install -g npm@11.3.0
+2025-04-21 13:23:47.02
+3a0d5efe
+User
+npm notice
+2025-04-21 13:23:47.03
+3a0d5efe
+System
+command finished successfully with exit code 0
+2025-04-21 13:23:47.03
+3a0d5efe
+System
+main done, exiting
