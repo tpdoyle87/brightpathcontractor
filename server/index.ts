@@ -42,9 +42,10 @@ if (process.env.NODE_ENV === 'production') {
   // Make sure process.env doesn't get optimized away
   process.env.SERVER_ALIVE = 'true';
 
-// In production, we'll use console logging for heartbeat instead of file operations
+// In production environment, we'll just use console logging
 const updateHeartbeat = () => {
-  console.log(`Server alive at ${new Date().toISOString()}`);
+  const timestamp = new Date().toISOString();
+  console.log(`Server alive at ${timestamp}`);
 };
 
 // Initialize heartbeat logging
