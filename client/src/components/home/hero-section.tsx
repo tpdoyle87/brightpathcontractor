@@ -44,6 +44,8 @@ const HeroSection = () => {
           style={{
             backgroundImage: "url('https://images.unsplash.com/photo-1504307651254-35680f356be2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&h=800&q=80')"
           }}
+          role="img"
+          aria-label="Construction workers on site"
         ></div>
       </div>
       <div className="relative container mx-auto px-4 py-20 md:py-32">
@@ -64,7 +66,7 @@ const HeroSection = () => {
                     >
                       <SelectTrigger id="category" className="w-full text-gray-900 border-gray-300 h-11">
                         <div className="flex items-center">
-                          <ListFilter className="mr-2 h-4 w-4 text-gray-400" />
+                          <ListFilter className="mr-2 h-4 w-4 text-gray-400" aria-hidden="true" />
                           <SelectValue placeholder="All Categories" />
                         </div>
                       </SelectTrigger>
@@ -93,14 +95,14 @@ const HeroSection = () => {
                         value={searchLocation}
                         onChange={(e) => setSearchLocation(e.target.value)}
                       />
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
               </div>
               <div className="md:col-span-2 flex items-end">
                 <Button type="submit" className="w-full h-11 bg-primary hover:bg-primary/90 text-white font-heading font-medium flex items-center justify-center">
-                  <Search className="mr-2 h-5 w-5" />
+                  <Search className="mr-2 h-5 w-5" aria-hidden="true" />
                   <span>Search</span>
                 </Button>
               </div>

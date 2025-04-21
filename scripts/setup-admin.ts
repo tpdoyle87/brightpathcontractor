@@ -17,16 +17,44 @@ export async function setupAdmin() {
   console.log('Checking for admin user...');
   
   const adminEmail = 'tpdoyle87@gmail.com';
+  const adminUsername = 'admin';
   
   try {
-    // Check if admin user exists
-    const [existingAdmin] = await db
+    // Check if admin user exists by email
+    const [existingAdminByEmail] = await db
       .select()
       .from(users)
       .where(eq(users.email, adminEmail));
     
-    if (existingAdmin) {
+    // Check if admin user exists by username
+    const [existingAdminByUsername] = await db
+      .select()
+      .from(users)
+      .where(eq(users.username, adminUsername));
+    
+    if (existingAdminByEmail || existingAdminByUsername) {
       console.log('Admin user already exists. No action needed.');
+      
+      // If admin exists with username but not the correct email, update it
+      if (existingAdminByUsername && !existingAdminByEmail) {
+        console.log('Updating admin user email...');
+        await db
+          .update(users)
+          .set({ email: adminEmail, isAdmin: true })
+          .where(eq(users.username, adminUsername));
+        console.log('Admin user email updated successfully.');
+      }
+      
+      // If admin exists with email but not admin privileges, update it
+      if (existingAdminByEmail && !existingAdminByEmail.isAdmin) {
+        console.log('Updating admin privileges...');
+        await db
+          .update(users)
+          .set({ isAdmin: true })
+          .where(eq(users.email, adminEmail));
+        console.log('Admin privileges updated successfully.');
+      }
+      
       return;
     }
     
@@ -36,7 +64,7 @@ export async function setupAdmin() {
     const hashedPassword = await hashPassword('Tyiou*18!@#');
     
     const adminUser = {
-      username: 'admin',
+      username: adminUsername,
       email: adminEmail,
       password: hashedPassword,
       isAdmin: true
