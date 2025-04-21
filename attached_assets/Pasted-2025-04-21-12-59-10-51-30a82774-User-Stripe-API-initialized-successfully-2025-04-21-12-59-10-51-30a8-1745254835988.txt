@@ -1,0 +1,136 @@
+2025-04-21 12:59:10.51
+30a82774
+User
+Stripe API initialized successfully
+2025-04-21 12:59:10.51
+30a82774
+User
+Checking for admin user...
+2025-04-21 12:59:10.56
+30a82774
+User
+4:59:10 PM [express] Server running and listening on port 5000
+2025-04-21 12:59:10.69
+30a82774
+User
+Database connection successful: 2025-04-21T16:59:10.678Z
+2025-04-21 12:59:10.69
+30a82774
+User
+Database keepalive check enabled for production
+2025-04-21 12:59:10.71
+30a82774
+User
+SMTP server connection verified successfully
+2025-04-21 12:59:10.71
+30a82774
+User
+Admin user already exists. No action needed.
+2025-04-21 12:59:10.71
+30a82774
+User
+Admin setup completed
+2025-04-21 12:59:10.73
+30a82774
+User
+npm notice
+2025-04-21 12:59:10.73
+30a82774
+User
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+2025-04-21 12:59:10.73
+30a82774
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+2025-04-21 12:59:10.73
+30a82774
+User
+npm notice To update run: npm install -g npm@11.3.0
+2025-04-21 12:59:10.73
+30a82774
+User
+npm notice
+2025-04-21 12:59:10.74
+30a82774
+System
+command finished successfully with exit code 0
+2025-04-21 12:59:10.74
+30a82774
+System
+main done, exiting
+2025-04-21 12:59:24.23
+30a82774
+System
+starting up user application
+2025-04-21 12:59:24.42
+30a82774
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-04-21 12:59:26.22
+30a82774
+User
+> rest-express@1.0.0 start
+2025-04-21 12:59:26.22
+30a82774
+User
+> NODE_ENV=production node dist/index.js
+2025-04-21 12:59:27.50
+30a82774
+User
+Stripe API initialized successfully
+2025-04-21 12:59:27.50
+30a82774
+User
+Checking for admin user...
+2025-04-21 12:59:27.54
+30a82774
+User
+4:59:27 PM [express] Server running and listening on port 5000
+2025-04-21 12:59:27.68
+30a82774
+User
+Database connection successful: 2025-04-21T16:59:27.661Z
+2025-04-21 12:59:27.68
+30a82774
+User
+Database keepalive check enabled for production
+2025-04-21 12:59:27.68
+30a82774
+User
+SMTP server connection verified successfully
+2025-04-21 12:59:27.69
+30a82774
+User
+Admin user already exists. No action needed.
+2025-04-21 12:59:27.69
+30a82774
+User
+Admin setup completed
+2025-04-21 12:59:27.70
+30a82774
+User
+npm notice
+2025-04-21 12:59:27.70
+30a82774
+User
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+2025-04-21 12:59:27.70
+30a82774
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+2025-04-21 12:59:27.70
+30a82774
+User
+npm notice To update run: npm install -g npm@11.3.0
+2025-04-21 12:59:27.70
+30a82774
+User
+npm notice
+2025-04-21 12:59:27.70
+30a82774
+System
+command finished successfully with exit code 0
+2025-04-21 12:59:27.70
+30a82774
+System
+main done, exiting

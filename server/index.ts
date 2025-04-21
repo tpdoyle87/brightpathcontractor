@@ -3,6 +3,11 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAdmin } from "../scripts/setup-admin";
 
+// Global reference to keep the process running in production
+// This MUST be declared at the top level to prevent garbage collection
+let _keepAliveTimer: NodeJS.Timeout;
+let _keepAliveServer: any;
+
 // Handle unhandled promise rejections to prevent server crashes
 process.on('unhandledRejection', (reason, promise) => {
   console.error('Unhandled Rejection at:', promise, 'reason:', reason);
@@ -134,15 +139,39 @@ app.use((req, res, next) => {
     // CRITICAL: In production, this prevents the Node.js process from exiting
     // by keeping the event loop active with this interval
     if (process.env.NODE_ENV === 'production') {
-      // Create a keep-alive interval that runs every 60 seconds
-      setInterval(() => {
-        log('Server keepalive heartbeat');
-      }, 60000);
+      // Store references globally to prevent garbage collection
+      _keepAliveServer = server;
+      
+      // Immediate log to verify this section runs
+      console.log('Setting up production keepalive mechanisms...');
+      
+      // Create a keep-alive interval that runs every 10 seconds (shorter for initial testing)
+      _keepAliveTimer = setInterval(() => {
+        log(`Server keepalive heartbeat at ${new Date().toISOString()}`);
+      }, 10000);
+      
+      // Create a reference to the timer in the global scope
+      // @ts-ignore - global reference to prevent process exit
+      global._keepAliveTimerRef = _keepAliveTimer;
+      // @ts-ignore - global reference to prevent process exit
+      global._keepAliveServerRef = server;
+      
+      // Additional timer as fallback (using different approach)
+      setTimeout(function keepAlive() {
+        log(`Secondary keepalive at ${new Date().toISOString()}`);
+        setTimeout(keepAlive, 30000);
+      }, 30000);
       
       // Trap termination signals to exit cleanly
       ['SIGINT', 'SIGTERM', 'SIGQUIT'].forEach(signal => {
         process.on(signal, () => {
           log(`Received ${signal}, shutting down gracefully`);
+          
+          // Clear the interval to allow proper shutdown
+          if (_keepAliveTimer) {
+            clearInterval(_keepAliveTimer);
+          }
+          
           server.close(() => {
             log('Server closed, exiting process');
             process.exit(0);
@@ -154,6 +183,17 @@ app.use((req, res, next) => {
             process.exit(1);
           }, 10000);
         });
+      });
+      
+      // Print environment for debugging
+      console.log(`NODE_ENV: ${process.env.NODE_ENV}`);
+      console.log(`Process ID: ${process.pid}`);
+      
+      // Add unref to any other timers in the system
+      process._getActiveHandles().forEach((handle: any) => {
+        if (handle && typeof handle.unref === 'function') {
+          handle.unref();
+        }
       });
       
       log('Production mode: Server keepalive and graceful shutdown handlers enabled');
