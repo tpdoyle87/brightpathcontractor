@@ -34,7 +34,6 @@ function Router() {
       <Route path="/blog/:slug" component={BlogPostPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/auth" component={AuthPage} />
-      <Route path="/:category([a-z\-]+)-near-me" component={CategoryNearMePage} />
       <ProtectedRoute path="/contractor-listing/payment" component={ContractorListingPayment} />
       
       {/* Admin Routes - Protected */}
@@ -46,6 +45,9 @@ function Router() {
       <ProtectedRoute path="/admin/contractors/import" component={ImportContractors} adminOnly={true} />
       <ProtectedRoute path="/admin/blog/new" component={AddEditBlog} adminOnly={true} />
       <ProtectedRoute path="/admin/blog/edit/:id" component={AddEditBlog} adminOnly={true} />
+      
+      {/* Category near me pages - must come after admin routes to avoid conflicting patterns */}
+      <Route path="/:category([a-z\-]+)-near-me" component={CategoryNearMePage} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
