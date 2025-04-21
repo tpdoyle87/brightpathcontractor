@@ -7,25 +7,9 @@ const app = express();
 
 // CRITICAL: Health check routes MUST be defined before any other middleware
 // This ensures immediate response to health check requests for deployments
-app.get("/", (req, res, next) => {
-  const userAgent = req.headers['user-agent'] || '';
-  const acceptHeader = req.headers.accept || '';
-  
-  // Health check detection - serve immediate response if detected
-  if (
-    req.headers['x-health-check'] === 'true' ||
-    userAgent.includes('GoogleHC') ||
-    userAgent.includes('kube-probe') ||
-    userAgent.includes('ELB-HealthChecker') ||
-    userAgent.includes('UptimeRobot') ||
-    userAgent.includes('Pingdom') ||
-    (acceptHeader && acceptHeader.includes('application/json') && !acceptHeader.includes('text/html'))
-  ) {
-    return res.status(200).json({ status: "ok", message: "Health check passed" });
-  }
-  
-  // For regular browser requests, continue to the next middleware
-  next();
+// Immediately respond to health checks on root endpoint
+app.get("/", (req, res) => {
+  return res.status(200).json({ status: "ok" });
 });
 
 // Simple health check endpoints
