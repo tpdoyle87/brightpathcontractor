@@ -393,18 +393,38 @@ class DatabaseStorage implements IStorage {
     }
     
     if (location && location.trim() !== '') {
-      // Normalize location for fuzzy matching (remove non-alphabetic characters and convert to lowercase)
-      const normalizedLocation = location.toLowerCase().replace(/[^a-z]/g, '');
+      // Check if input might be a zipcode
+      const zipCodePattern = /^\d{5}(-\d{4})?$/;
+      const isZipCode = zipCodePattern.test(location.trim());
       
-      // Use SQL function to normalize city field in the same way for comparison
-      const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
-      
-      whereConditions.push(
-        or(
-          normalizedCityCondition,
-          like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`)
-        )
-      );
+      if (isZipCode) {
+        // Exact match for zipcode
+        whereConditions.push(eq(contractors.zipcode, location.trim()));
+      } else {
+        // Check if it's a US state abbreviation (exact 2 character match)
+        const isStateAbbreviation = location.trim().length === 2 && /^[A-Za-z]{2}$/.test(location);
+        
+        if (isStateAbbreviation) {
+          // For state abbreviations, do a more exact match
+          whereConditions.push(eq(sql`UPPER(${contractors.state})`, location.trim().toUpperCase()));
+        } else {
+          // For cities and other location searches, do fuzzy matching
+          
+          // Normalize location for fuzzy matching (allow numbers for partial zipcode matching)
+          const normalizedLocation = location.toLowerCase().replace(/[^a-z0-9]/g, '');
+          
+          // Use SQL function to normalize city field for comparison
+          const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+          
+          whereConditions.push(
+            or(
+              normalizedCityCondition,
+              like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`),
+              like(contractors.zipcode, `${location}%`) // Partial match on zipcode (e.g. searching "328" would match "32806")
+            )
+          );
+        }
+      }
     }
     
     if (whereConditions.length === 0) {
@@ -510,16 +530,42 @@ class DatabaseStorage implements IStorage {
       return this.getContractors();
     }
     
+    // Check if input might be a zipcode
+    const zipCodePattern = /^\d{5}(-\d{4})?$/;
+    const isZipCode = zipCodePattern.test(location.trim());
+    
+    if (isZipCode) {
+      // Exact match for zipcode
+      return db
+        .select()
+        .from(contractors)
+        .where(eq(contractors.zipcode, location.trim()))
+        .orderBy(desc(contractors.hasActiveSubscription));
+    }
+    
     // Normalize location for fuzzy matching (remove non-alphabetic characters and convert to lowercase)
-    const normalizedLocation = location.toLowerCase().replace(/[^a-z]/g, '');
+    const normalizedLocation = location.toLowerCase().replace(/[^a-z0-9]/g, '');
     
-    // Use SQL function to normalize city field in the same way for comparison
-    const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+    // Check if it's a US state abbreviation (exact 2 character match)
+    const isStateAbbreviation = location.trim().length === 2 && /^[A-Za-z]{2}$/.test(location);
     
-    const locationCondition = or(
-      normalizedCityCondition,
-      like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`)
-    );
+    let locationCondition;
+    
+    if (isStateAbbreviation) {
+      // For state abbreviations, do a more exact match
+      locationCondition = eq(sql`UPPER(${contractors.state})`, location.trim().toUpperCase());
+    } else {
+      // For cities and other location searches, do fuzzy matching
+      
+      // Use SQL function to normalize city field for comparison
+      const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+      
+      locationCondition = or(
+        normalizedCityCondition,
+        like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`),
+        like(contractors.zipcode, `${location}%`) // Partial match on zipcode (e.g. searching "328" would match "32806")
+      );
+    }
     
     return db
       .select()
@@ -539,16 +585,45 @@ class DatabaseStorage implements IStorage {
         .orderBy(desc(contractors.hasActiveSubscription));
     }
     
-    // Normalize location for fuzzy matching (remove non-alphabetic characters and convert to lowercase)
-    const normalizedLocation = location.toLowerCase().replace(/[^a-z]/g, '');
+    // Check if input might be a zipcode
+    const zipCodePattern = /^\d{5}(-\d{4})?$/;
+    const isZipCode = zipCodePattern.test(location.trim());
     
-    // Use SQL function to normalize city field in the same way for comparison
-    const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+    if (isZipCode) {
+      // Exact match for zipcode
+      return db
+        .select()
+        .from(contractors)
+        .where(and(
+          categoryCondition,
+          eq(contractors.zipcode, location.trim())
+        ))
+        .orderBy(desc(contractors.hasActiveSubscription));
+    }
     
-    const locationCondition = or(
-      normalizedCityCondition,
-      like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`)
-    );
+    // Normalize location for fuzzy matching
+    const normalizedLocation = location.toLowerCase().replace(/[^a-z0-9]/g, '');
+    
+    // Check if it's a US state abbreviation (exact 2 character match)
+    const isStateAbbreviation = location.trim().length === 2 && /^[A-Za-z]{2}$/.test(location);
+    
+    let locationCondition;
+    
+    if (isStateAbbreviation) {
+      // For state abbreviations, do a more exact match
+      locationCondition = eq(sql`UPPER(${contractors.state})`, location.trim().toUpperCase());
+    } else {
+      // For cities and other location searches, do fuzzy matching
+      
+      // Use SQL function to normalize city field for comparison
+      const normalizedCityCondition = sql`LOWER(REPLACE(${contractors.city}, ' ', '')) LIKE ${'%' + normalizedLocation + '%'}`;
+      
+      locationCondition = or(
+        normalizedCityCondition,
+        like(sql`LOWER(${contractors.state})`, `%${location.toLowerCase()}%`),
+        like(contractors.zipcode, `${location}%`) // Partial match on zipcode
+      );
+    }
     
     return db
       .select()
