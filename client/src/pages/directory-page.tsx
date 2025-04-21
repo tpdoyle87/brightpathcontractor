@@ -66,7 +66,7 @@ const DirectoryPage = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLocationInput, setSearchLocationInput] = useState("");
   const [searchCategoryId, setSearchCategoryId] = useState<string>("");
-  const pageSize = 6;
+  const [pageSize, setPageSize] = useState<number>(25);
   
   // Debounce the search location to reduce frequent API calls (1/4 second delay)
   const searchLocation = useDebounce(searchLocationInput, 250);
@@ -399,49 +399,75 @@ const DirectoryPage = () => {
                   })}
                 </div>
                 
-                {totalPages > 1 && (
-                  <div className="mt-10 flex justify-center">
-                    <Pagination>
-                      <PaginationContent>
-                        <PaginationItem>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                            disabled={currentPage === 1}
-                            className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                          >
-                            Previous
-                          </Button>
-                        </PaginationItem>
-                        
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                          <PaginationItem key={page}>
-                            <PaginationLink
-                              onClick={() => setCurrentPage(page)}
-                              isActive={page === currentPage}
-                              className="cursor-pointer"
-                            >
-                              {page}
-                            </PaginationLink>
-                          </PaginationItem>
-                        ))}
-                        
-                        <PaginationItem>
-                          <Button 
-                            variant="outline" 
-                            size="sm"
-                            onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                            disabled={currentPage === totalPages}
-                            className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                          >
-                            Next
-                          </Button>
-                        </PaginationItem>
-                      </PaginationContent>
-                    </Pagination>
+                <div className="mt-10">
+                  <div className="flex justify-center items-center mb-4">
+                    <div className="flex items-center space-x-2">
+                      <span className="text-sm text-gray-500">Show:</span>
+                      <Select 
+                        value={pageSize.toString()} 
+                        onValueChange={(value) => {
+                          setPageSize(parseInt(value));
+                          setCurrentPage(1); // Reset to first page when changing page size
+                        }}
+                      >
+                        <SelectTrigger className="h-8 w-20">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="10">10</SelectItem>
+                          <SelectItem value="25">25</SelectItem>
+                          <SelectItem value="50">50</SelectItem>
+                          <SelectItem value="100">100</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <span className="text-sm text-gray-500">per page</span>
+                    </div>
                   </div>
-                )}
+                  
+                  {totalPages > 1 && (
+                    <div className="flex justify-center">
+                      <Pagination>
+                        <PaginationContent>
+                          <PaginationItem>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                              disabled={currentPage === 1}
+                              className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                            >
+                              Previous
+                            </Button>
+                          </PaginationItem>
+                          
+                          {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                            <PaginationItem key={page}>
+                              <PaginationLink
+                                onClick={() => setCurrentPage(page)}
+                                isActive={page === currentPage}
+                                className="cursor-pointer"
+                              >
+                                {page}
+                              </PaginationLink>
+                            </PaginationItem>
+                          ))}
+                          
+                          <PaginationItem>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                              disabled={currentPage === totalPages}
+                              className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                            >
+                              Next
+                            </Button>
+                          </PaginationItem>
+                        </PaginationContent>
+                      </Pagination>
+                    </div>
+                  )}
+                </div>
               </>
             ) : (
               <div className="text-center py-16">
