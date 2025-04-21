@@ -72,20 +72,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // This must run before all other middleware to ensure it catches health checks
   app.use(healthCheckMiddleware);
 
-  // Simple health check middleware that runs first
-  app.get('/', (req, res, next) => {
-    // Check if it's a health check request
-    const isHealthCheck = req.query.health === 'check' || 
-                         req.headers['x-health-check'] ||
-                         req.method === 'HEAD';
-
-    if (isHealthCheck || process.env.NODE_ENV === 'production') {
-      // Log and respond to health checks
-      console.log(`Health check at ${new Date().toISOString()}`);
+  // Always respond quickly to root path requests in production
+  app.get('/', (req, res) => {
+    // Log minimally and respond immediately for health checks
+    if (process.env.NODE_ENV === 'production') {
       return res.status(200).send('OK');
     }
-
-    // For regular requests, continue to next handler
     next();
   });
 

@@ -45,7 +45,7 @@ if (process.env.NODE_ENV === 'production') {
   // Function to update heartbeat file
   const updateHeartbeat = () => {
     try {
-      fs.writeFileSync(heartbeatFile, `Server alive at ${new Date().toISOString()}`);
+      await fs.promises.writeFile(heartbeatFile, `Server alive at ${new Date().toISOString()}`);
       console.log(`Heartbeat updated at ${new Date().toISOString()}`);
     } catch (err) {
       console.error('Error updating heartbeat file:', err);
