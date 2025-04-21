@@ -3,10 +3,23 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAdmin } from "../scripts/setup-admin";
 
+// Handle unhandled promise rejections to prevent server crashes
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('Unhandled Rejection at:', promise, 'reason:', reason);
+  // In production, we should log these errors but not crash the server
+});
+
+// Handle uncaught exceptions
+process.on('uncaughtException', (error) => {
+  console.error('Uncaught Exception:', error);
+  // In production, we should log these errors but not crash the server
+});
+
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Request logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -37,45 +50,49 @@ app.use((req, res, next) => {
   next();
 });
 
+// Start the server
 (async () => {
-  const server = await registerRoutes(app);
+  try {
+    // Set up routes
+    const server = await registerRoutes(app);
 
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
+    // Global error handler - must be after routes are registered
+    app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+      const status = err.status || err.statusCode || 500;
+      const message = err.message || "Internal Server Error";
 
-    res.status(status).json({ message });
-    throw err;
-  });
+      console.error("Server error:", err);
+      res.status(status).json({ message });
+      // Don't throw, just log the error to prevent server crashes
+    });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
-  if (app.get("env") === "development") {
-    await setupVite(app, server);
-  } else {
-    serveStatic(app);
+    // Set up Vite (in development) or static serving (in production)
+    if (app.get("env") === "development") {
+      await setupVite(app, server);
+    } else {
+      serveStatic(app);
+    }
+
+    // Start listening on the port
+    const port = 5000;
+    server.listen({
+      port,
+      host: "0.0.0.0",
+      reusePort: true,
+    }, () => {
+      log(`Server running and listening on port ${port}`);
+      
+      // Run admin setup after server is already listening
+      setTimeout(async () => {
+        try {
+          await setupAdmin();
+          log('Admin user check completed');
+        } catch (error) {
+          log('Failed to set up admin user: ' + error);
+        }
+      }, 3000);
+    });
+  } catch (error) {
+    console.error('Server startup error:', error);
   }
-
-  // ALWAYS serve the app on port 5000
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = 5000;
-  server.listen({
-    port,
-    host: "0.0.0.0",
-    reusePort: true,
-  }, () => {
-    log(`serving on port ${port}`);
-    
-    // Run admin setup after server is already listening
-    setTimeout(async () => {
-      try {
-        await setupAdmin();
-        log('Admin user check completed');
-      } catch (error) {
-        log('Failed to set up admin user: ' + error);
-      }
-    }, 3000);
-  });
 })();
