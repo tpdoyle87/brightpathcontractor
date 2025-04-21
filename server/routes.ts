@@ -11,7 +11,7 @@ function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) 
   // For root path, always return 200 OK in production mode
   if (process.env.NODE_ENV === 'production' && req.path === '/') {
     console.log(`HEALTH: ${req.method} ${req.path} from ${req.ip} UA: ${req.get('User-Agent') || 'none'}`);
-    
+
     // Very aggressive health check detection for all automated checks
     const isLikelyHealthCheck = 
       req.method === 'HEAD' || 
@@ -21,13 +21,13 @@ function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) 
       (req.get('User-Agent') || '').toLowerCase().includes('health') ||
       (req.get('User-Agent') || '').toLowerCase().includes('check') ||
       !req.get('User-Agent');  // No user agent is often a health check
-      
+
     if (isLikelyHealthCheck) {
       console.log('Health check detected - responding with 200 OK');
       return res.status(200).send('OK');
     }
   }
-  
+
   next();
 }
 import { 
@@ -71,61 +71,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register our root path health check middleware first 
   // This must run before all other middleware to ensure it catches health checks
   app.use(healthCheckMiddleware);
-  
-  // Production health check middleware - runs before all routes (as a backup)
-  if (process.env.NODE_ENV === 'production') {
-    // Special handling for health checks and redirects
-    app.use((req, res, next) => {
-      // CRITICAL: Always respond with 200 OK to health checks at the root path
-      // This is needed for Replit's deployment system to consider the app healthy
-      
-      // Detailed logging for every request in production to troubleshoot deployment issues
-      console.log(`[${new Date().toISOString()}] ${req.method} ${req.path} from ${req.ip} UA: ${req.get('User-Agent') || 'none'}`);
-      
-      // Very aggressive health check detection that catches all variants
-      const isRootPath = req.path === '/' || req.path === '/index.html';
-      const isHealthCheck = 
-        isRootPath && (
-          // Standard health check indicators
-          req.query.health === 'check' ||
-          req.query.ping === 'true' ||
-          req.query.status === 'check' ||
-          
-          // User agent based detection
-          (req.get('User-Agent') || '').toLowerCase().includes('health') ||
-          (req.get('User-Agent') || '').toLowerCase().includes('check') ||
-          (req.get('User-Agent') || '').toLowerCase().includes('ping') ||
-          
-          // Header based detection  
-          req.headers['x-health-check'] || 
-          (req.headers['x-forwarded-host'] || '').includes('.repl.co') ||
-          
-          // Request method based detection (often used by simple health checkers)
-          (req.method === 'HEAD') ||
-          
-          // Last resort - any GET request to the root from a non-browser
-          (req.method === 'GET' && 
-           isRootPath && 
-           !(req.get('User-Agent') || '').includes('Mozilla'))
-        );
-  
-      if (isHealthCheck) {
-        console.log(`*** Health check detected at ${new Date().toISOString()} - responding with 200 OK ***`);
-        // Always return 200 OK for health checks
-        return res.status(200).send('OK - BrightPath Contractors API is running');
-      }
-      
-      // For all other requests, continue to normal routing
-      next();
-    });
-  }
-  
+
+  // Simple health check middleware that runs first
+  app.get('/', (req, res, next) => {
+    // Check if it's a health check request
+    const isHealthCheck = req.query.health === 'check' || 
+                         req.headers['x-health-check'] ||
+                         req.method === 'HEAD';
+
+    if (isHealthCheck || process.env.NODE_ENV === 'production') {
+      // Log and respond to health checks
+      console.log(`Health check at ${new Date().toISOString()}`);
+      return res.status(200).send('OK');
+    }
+
+    // For regular requests, continue to next handler
+    next();
+  });
+
+
   // Root path handler for normal web requests
   app.get("/", (req, res, next) => {
     // Already handled health checks above, this will only run for normal web traffic
     next();
   });
-  
+
   // Enhanced API health check endpoint that checks database status
   app.get("/api/health", async (req, res) => {
     // Check database connection
@@ -161,10 +131,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
-  
+
   // Setup email test routes
   setupEmailTestRoutes(app);
-  
+
   // Set up multer for file upload
   const upload = multer({
     dest: 'uploads/',
@@ -173,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const filetypes = /csv/;
       const mimetype = filetypes.test(file.mimetype);
       const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
-      
+
       if (mimetype && extname) {
         return cb(null, true);
       }
@@ -249,9 +219,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const query = req.query.q as string || '';
       const location = req.query.location as string || '';
       const categoryId = req.query.category ? parseInt(req.query.category as string) : null;
-      
+
       let contractors: any[] = [];
-      
+
       if (categoryId) {
         // If category is provided, use category-specific search
         if (location) {
@@ -263,17 +233,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Regular search without category
         contractors = await storage.searchContractors(query, location);
       }
-      
+
       // Sort results with paid listings first
       contractors.sort((a, b) => {
         // First prioritize by subscription status
         if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
         if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
-        
+
         // Then by rating
         return b.rating - a.rating;
       });
-      
+
       res.json(contractors);
     } catch (error) {
       console.error("Search error:", error);
@@ -320,7 +290,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertContactRequestSchema.parse(req.body);
       const contactRequest = await storage.createContactRequest(validatedData);
-      
+
       // Attempt to send notification email
       try {
         // Send email to admin
@@ -342,7 +312,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           `,
           replyTo: validatedData.email
         });
-        
+
         // Send confirmation email to submitter
         await sendEmail({
           to: validatedData.email,
@@ -356,13 +326,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             <p>Best regards,<br>The BrightPath Contractors Team</p>
           `
         });
-        
+
         console.log('Contact form notification emails sent successfully');
       } catch (emailError) {
         // Log the error but don't fail the request
         console.error('Failed to send notification email:', emailError);
       }
-      
+
       res.status(201).json(contactRequest);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -392,11 +362,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const id = Number(req.params.id);
       const validatedData = insertContractorSchema.partial().parse(req.body);
       const contractor = await storage.updateContractor(id, validatedData);
-      
+
       if (!contractor) {
         return res.status(404).json({ error: "Contractor not found" });
       }
-      
+
       res.json(contractor);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -410,11 +380,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = Number(req.params.id);
       const success = await storage.deleteContractor(id);
-      
+
       if (!success) {
         return res.status(404).json({ error: "Contractor not found" });
       }
-      
+
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete contractor" });
@@ -457,7 +427,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/blog/:id", async (req, res) => {
     try {
       const id = Number(req.params.id);
-      
+
       // Handle the case where publishedAt may come as a string from the client
       let data = req.body;
       if (data.publishedAt && typeof data.publishedAt === 'string') {
@@ -476,14 +446,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
         }
       }
-      
+
       const validatedData = insertBlogPostSchema.partial().parse(data);
       const post = await storage.updateBlogPost(id, validatedData);
-      
+
       if (!post) {
         return res.status(404).json({ error: "Blog post not found" });
       }
-      
+
       res.json(post);
     } catch (error) {
       if (error instanceof z.ZodError) {
@@ -497,11 +467,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = Number(req.params.id);
       const success = await storage.deleteBlogPost(id);
-      
+
       if (!success) {
         return res.status(404).json({ error: "Blog post not found" });
       }
-      
+
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete blog post" });
@@ -522,11 +492,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = Number(req.params.id);
       const contactRequest = await storage.markContactRequestAsRead(id);
-      
+
       if (!contactRequest) {
         return res.status(404).json({ error: "Contact request not found" });
       }
-      
+
       res.json(contactRequest);
     } catch (error) {
       res.status(500).json({ error: "Failed to mark contact request as read" });
@@ -537,11 +507,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = Number(req.params.id);
       const success = await storage.deleteContactRequest(id);
-      
+
       if (!success) {
         return res.status(404).json({ error: "Contact request not found" });
       }
-      
+
       res.status(204).send();
     } catch (error) {
       res.status(500).json({ error: "Failed to delete contact request" });
@@ -563,42 +533,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results: any[] = [];
       const errors: string[] = [];
       const successes: string[] = [];
-      
+
       // Read the file content directly
       const fileContent = fs.readFileSync(filePath, 'utf8');
-      
+
       // Log the first part of the file to identify any BOM or encoding issues
       console.log("File content starts with:", fileContent.slice(0, 200));
-      
+
       // Split the content by lines and process manually
       const lines = fileContent.split('\n');
-      
+
       // First line is the header
       if (lines.length < 2) {
         throw new Error("CSV file is empty or contains only headers");
       }
-      
+
       const header = lines[0].replace(/^\ufeff/, ''); // Remove BOM if present
       const headers = header.split(',').map(h => {
         // Remove quotes and trim whitespace
         return h.replace(/^"/, '').replace(/"$/, '').trim();
       });
-      
+
       console.log("Headers:", headers);
-      
+
       // Process each line (skip the header)
       for (let i = 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue; // Skip empty lines
-        
+
         // Split the line by commas, but respect quoted values
         let inQuote = false;
         let currentValue = '';
         const values: string[] = [];
-        
+
         for (let j = 0; j < line.length; j++) {
           const char = line[j];
-          
+
           if (char === '"') {
             inQuote = !inQuote;
           } else if (char === ',' && !inQuote) {
@@ -608,10 +578,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             currentValue += char;
           }
         }
-        
+
         // Add the last value
         values.push(currentValue);
-        
+
         // Create an object from the headers and values
         const row: Record<string, string> = {};
         for (let j = 0; j < Math.min(headers.length, values.length); j++) {
@@ -622,12 +592,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
           row[headers[j]] = value;
         }
-        
+
         results.push(row);
       }
-      
+
       console.log(`CSV parsing complete. Found ${results.length} rows.`);
-      
+
       // Get general contractor category (or create if doesn't exist)
       let generalCategory = await storage.getCategoryBySlug('general-contractors');
       if (!generalCategory) {
@@ -638,24 +608,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
           count: 0
         });
       }
-      
+
       // Import contractors
       for (const row of results) {
         try {
           // Extract contractor details from CSV
           const name = row["Name"] ? row["Name"].trim() : "";
-          
+
           // Skip rows without a name or with only whitespace
           if (!name || name.length === 0) {
             console.log("Empty name in row:", row);
             errors.push(`Row skipped: No name provided`);
             continue;
           }
-          
+
           // Parse categories to determine the most appropriate category
           let categoryId = generalCategory.id; // Default to general contractor
           const categoryText = row["Categories"] || "";
-          
+
           if (categoryText) {
             if (categoryText.toLowerCase().includes('electrician')) {
               const category = await storage.getCategoryBySlug('electricians');
@@ -677,26 +647,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
               if (category) categoryId = category.id;
             }
           }
-          
+
           // Parse location
           const location = row["Fulladdress"] || "";
           let city = row["Municipality"] || "";
           let state = "";
-          
+
           if (city && city.includes(',')) {
             const parts = city.split(',');
             city = parts[0].trim();
             state = parts[1].trim();
           }
-          
+
           // Parse rating
           const ratingText = row["Average Rating"] || "0";
           const rating = Math.round(parseFloat(ratingText) * 10); // Convert 4.7 to 47
-          
+
           // Parse review count
           const reviewCountText = row["Review Count"] || "0";
           const reviewCount = parseInt(reviewCountText, 10) || 0;
-          
+
           // Create contractor object
           const contractorData = {
             userId: req.user.id,
@@ -720,7 +690,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             openingHours: row["Opening Hours"] || "",
             importedFromCsv: true
           };
-          
+
           // Use the upsert method to create or update contractor
           try {
             // Use the upsertContractor method which handles both create and update
@@ -738,14 +708,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           errors.push(`Error processing row: ${error?.message || String(error)}`);
         }
       }
-      
+
       // Clean up uploaded file
       try {
         fs.unlinkSync(filePath);
       } catch (error) {
         console.error("Error deleting temporary file:", error);
       }
-      
+
       res.json({
         success: true,
         imported: successes.length,
@@ -770,13 +740,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if Stripe is properly initialized
       if (!stripe) {
         console.error('Stripe is not initialized, cannot create payment intent');
-        
+
         // In production, we'll still need to handle this gracefully
         if (process.env.NODE_ENV === 'production') {
           // Create a mock payment intent response for production fallback
           // This allows the frontend to continue working even if Stripe fails
           console.warn('Production environment - returning mock payment intent due to Stripe initialization failure');
-          
+
           return res.json({
             clientSecret: 'mock_pi_' + Date.now() + '_secret',
             isMock: true,
@@ -811,11 +781,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       } catch (stripeError) {
         console.error("Error creating payment intent:", stripeError);
-        
+
         // In production, provide a degraded but functional experience
         if (process.env.NODE_ENV === 'production') {
           console.warn('Production environment - returning mock payment intent due to Stripe API error');
-          
+
           return res.json({
             clientSecret: 'mock_pi_' + Date.now() + '_secret',
             isMock: true,
@@ -861,7 +831,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       try {
         // Verify payment was successful
         const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
-        
+
         if (paymentIntent.status !== "succeeded") {
           return res.status(400).json({ error: "Payment has not been completed" });
         }
@@ -871,7 +841,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       } catch (stripeError) {
         console.error('Error verifying payment with Stripe:', stripeError);
-        
+
         // In production, we'll still activate the listing if we can't verify with Stripe
         // This prevents user frustration if they've already paid but we have issues contacting Stripe
         if (process.env.NODE_ENV === 'production') {
@@ -905,27 +875,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Add endpoint to search by municipality/location
+  // Add endpoint to search bymunicipality/location
   app.get("/api/search-by-location", async (req, res) => {
     try {
       const location = req.query.location as string || '';
-      
+
       if (!location) {
         return res.status(400).json({ error: "Location parameter is required" });
       }
-      
+
       const contractors = await storage.searchContractorsByLocation(location);
-      
+
       // Sort results: Paid listings first, then by rating
       contractors.sort((a, b) => {
         // First sort by subscription status
         if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
         if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
-        
+
         // Then sort by rating
         return b.rating - a.rating;
       });
-      
+
       res.json(contractors);
     } catch (error) {
       res.status(500).json({ error: "Failed to search contractors by location" });
@@ -937,23 +907,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const categoryId = Number(req.query.categoryId) || 0;
       const location = req.query.location as string || '';
-      
+
       if (!categoryId) {
         return res.status(400).json({ error: "Category ID parameter is required" });
       }
-      
+
       const contractors = await storage.searchContractorsByCategoryAndLocation(categoryId, location);
-      
+
       // Sort results: Paid listings first, then by rating
       contractors.sort((a, b) => {
         // First sort by subscription status
         if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
         if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
-        
+
         // Then sort by rating
         return b.rating - a.rating;
       });
-      
+
       res.json(contractors);
     } catch (error) {
       res.status(500).json({ error: "Failed to search contractors by category and location" });

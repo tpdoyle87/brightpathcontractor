@@ -35,14 +35,9 @@ process.on('uncaughtException', (error) => {
 if (process.env.NODE_ENV === 'production') {
   console.log('Starting server in PRODUCTION mode');
   
-  // CRITICAL: In production, we need multiple strategies to keep the Node.js process alive
-  // Strategy 1: Create a file that we can write to periodically
-  const fs = require('fs');
-  const os = require('os');
-  const path = require('path');
-  
-  // Create a heartbeat file to track server activity
-  const heartbeatFile = path.join(os.tmpdir(), 'server-heartbeat.txt');
+  // CRITICAL: In production, we need to keep the Node.js process alive
+  // Use console logging instead of file writes for heartbeat
+  console.log('Production mode: Starting heartbeat monitoring');
   
   // Make sure process.env doesn't get optimized away
   process.env.SERVER_ALIVE = 'true';
