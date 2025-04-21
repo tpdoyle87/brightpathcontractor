@@ -643,11 +643,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const location = row["Fulladdress"] || "";
           let city = row["Municipality"] || "";
           let state = "";
+          let zipcode = "";
 
           if (city && city.includes(',')) {
             const parts = city.split(',');
             city = parts[0].trim();
-            state = parts[1].trim();
+            
+            // Parse state and zipcode
+            const stateZip = parts[1].trim();
+            if (stateZip) {
+              // Extract state and zipcode (e.g., "FL 32832" -> state="FL", zipcode="32832")
+              const stateZipMatch = stateZip.match(/^([A-Z]{2})\s+(\d{5}(?:-\d{4})?)$/);
+              if (stateZipMatch) {
+                state = stateZipMatch[1];
+                zipcode = stateZipMatch[2];
+              } else {
+                // If it doesn't match the pattern exactly, try to extract what we can
+                const zipMatch = stateZip.match(/(\d{5}(?:-\d{4})?)/);
+                if (zipMatch) {
+                  zipcode = zipMatch[1];
+                  // Remove the zipcode from the state string
+                  state = stateZip.replace(zipcode, "").trim();
+                } else {
+                  state = stateZip; // Just use the whole thing as state if no zipcode found
+                }
+              }
+            }
           }
 
           // Parse rating
@@ -667,6 +688,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             location,
             city,
             state,
+            zipcode,
             phoneNumber: row["Phone"] || "",
             website: row["Website"] || "",
             googleMapsUrl: row["Google Maps URL"] || "",
