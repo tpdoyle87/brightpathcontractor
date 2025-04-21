@@ -565,6 +565,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             } else if (categoryText.toLowerCase().includes('landscap')) {
               const category = await storage.getCategoryBySlug('landscapers');
               if (category) categoryId = category.id;
+            } else if (categoryText.toLowerCase().includes('concrete') || categoryText.toLowerCase().includes('cement')) {
+              const category = await storage.getCategoryBySlug('concrete');
+              if (category) categoryId = category.id;
             }
           }
           

@@ -95,7 +95,12 @@ const Footer = () => {
               </li>
               <li>
                 <Link href="/hvac-technicians-near-me" className="text-gray-400 hover:text-white transition-colors">
-                  HVAC Technicians
+                  HVAC (Heating, Air Conditioning)
+                </Link>
+              </li>
+              <li>
+                <Link href="/concrete-near-me" className="text-gray-400 hover:text-white transition-colors">
+                  Concrete
                 </Link>
               </li>
             </ul>
