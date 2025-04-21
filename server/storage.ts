@@ -436,6 +436,28 @@ class DatabaseStorage implements IStorage {
     return contractor;
   }
   
+  async upsertContractor(contractorData: InsertContractor): Promise<Contractor> {
+    // First check if this contractor name exists
+    const nameToCheck = contractorData.name;
+    
+    const [existingContractor] = await db
+      .select()
+      .from(contractors)
+      .where(eq(contractors.name, nameToCheck));
+    
+    if (existingContractor) {
+      // Update existing contractor
+      const result = await this.updateContractor(existingContractor.id, contractorData);
+      if (!result) {
+        throw new Error(`Failed to update contractor with ID ${existingContractor.id}`);
+      }
+      return result;
+    } else {
+      // Insert new contractor
+      return this.createContractor(contractorData);
+    }
+  }
+  
   async updateContractor(id: number, contractorUpdate: Partial<InsertContractor>): Promise<Contractor | undefined> {
     const existingContractor = await this.getContractor(id);
     if (!existingContractor) return undefined;

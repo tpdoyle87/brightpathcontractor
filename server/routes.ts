@@ -528,29 +528,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
             importedFromCsv: true
           };
           
-          // Try to create or update contractor
+          // Use the upsert method to create or update contractor
           try {
-            // First check if contractor with this name already exists
-            const existingContractors = await storage.searchContractors(name);
-            const existingContractor = existingContractors.find(c => c.name === name);
-            
-            if (existingContractor) {
-              // Update instead of create
-              await storage.updateContractor(existingContractor.id, contractorData as any);
-              successes.push(`Updated "${name}" successfully`);
+            // Use the upsertContractor method which handles both create and update
+            const contractor = await storage.upsertContractor(contractorData as any);
+            if (contractor) {
+              successes.push(`Imported/Updated "${name}" successfully`);
             } else {
-              // Create new contractor
-              await storage.createContractor(contractorData as any);
-              successes.push(`Imported "${name}" successfully`);
+              throw new Error("Failed to import contractor");
             }
-          } catch (error) {
+          } catch (error: any) {
             console.error("Import error for contractor:", name, error);
-            // If error is due to unique constraint violation, log it as a skipped record
-            if (String(error).includes('unique constraint')) {
-              errors.push(`Skipped "${name}": Contractor with this name already exists`);
-            } else {
-              errors.push(`Error importing "${name}": ${error?.message || String(error)}`);
-            }
+            errors.push(`Error importing "${name}": ${error?.message || String(error)}`);
           }
         } catch (error: any) {
           errors.push(`Error processing row: ${error?.message || String(error)}`);
