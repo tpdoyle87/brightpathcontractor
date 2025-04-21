@@ -1,8 +1,0 @@
-# Replit Deployment Configuration
-run = "NODE_ENV=production node server/index.js"
-healthcheckPath = "/.well-known/health"
-entrypoint = "server/index.ts"
-
-[env]
-NODE_ENV = "production"
-PORT = "8080"
