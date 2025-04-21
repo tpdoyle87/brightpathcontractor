@@ -17,7 +17,11 @@ if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
 }
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
-const ListingPaymentForm = () => {
+interface ListingPaymentFormProps {
+  mockPayment: {isMock: boolean, mockMessage: string} | null;
+}
+
+const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) => {
   const stripe = useStripe();
   const elements = useElements();
   const { toast } = useToast();
@@ -26,9 +30,50 @@ const ListingPaymentForm = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, navigate] = useLocation();
 
+  const handleMockPayment = async () => {
+    setIsProcessing(true);
+    
+    try {
+      // In mock payment mode, we'll just directly activate the listing
+      // The payment ID will be our mock string which the server handles specially
+      await apiRequest("POST", "/api/contractors/activate-listing", {
+        paymentIntentId: 'mock_pi_' + Date.now(),
+      });
+      
+      setSucceeded(true);
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      toast({
+        title: "Listing Activated",
+        description: "Your listing has been activated in maintenance mode and is now visible to users!",
+      });
+      
+      // Redirect to dashboard after 3 seconds
+      setTimeout(() => {
+        navigate("/dashboard");
+      }, 3000);
+      
+    } catch (err: any) {
+      setErrorMessage(err.message || "An unexpected error occurred");
+      toast({
+        title: "Error",
+        description: err.message || "An unexpected error occurred",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    // If we're in mock payment mode, use the simplified flow
+    if (mockPayment?.isMock) {
+      await handleMockPayment();
+      return;
+    }
+
+    // Normal Stripe payment flow
     if (!stripe || !elements) {
       return;
     }
@@ -141,6 +186,8 @@ const ContractorListingPayment = () => {
   const { toast } = useToast();
   const [, navigate] = useLocation();
 
+  const [mockPayment, setMockPayment] = useState<{isMock: boolean, mockMessage: string} | null>(null);
+
   useEffect(() => {
     if (!isLoading && !user) {
       navigate("/auth");
@@ -163,7 +210,26 @@ const ContractorListingPayment = () => {
         setIsCreatingIntent(true);
         const res = await apiRequest("POST", "/api/create-listing-payment", { amount: 19900 }); // $199.00
         const data = await res.json();
-        setClientSecret(data.clientSecret);
+        
+        // Check if this is a mock payment intent (in production when Stripe is unavailable)
+        if (data.isMock) {
+          setMockPayment({
+            isMock: true,
+            mockMessage: data.mockMessage || "Payment service is in maintenance mode"
+          });
+          
+          // Still set client secret for the UI flow to continue
+          setClientSecret(data.clientSecret);
+          
+          // Show notification about maintenance mode
+          toast({
+            title: "Maintenance Mode",
+            description: data.mockMessage || "Payment service is in maintenance mode. Your listing will still be activated.",
+          });
+        } else {
+          // Normal flow - real Stripe payment intent
+          setClientSecret(data.clientSecret);
+        }
       } catch (error: any) {
         toast({
           title: "Error",
@@ -226,7 +292,7 @@ const ContractorListingPayment = () => {
             </CardHeader>
             <CardContent>
               <Elements stripe={stripePromise} options={{ clientSecret }}>
-                <ListingPaymentForm />
+                <ListingPaymentForm mockPayment={mockPayment} />
               </Elements>
             </CardContent>
           </Card>
