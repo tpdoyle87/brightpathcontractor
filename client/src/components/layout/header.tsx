@@ -35,35 +35,41 @@ const Header = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between py-4">
           <div className="flex items-center space-x-2">
-            <Link href="/">
-              <div className="font-heading font-bold text-2xl text-primary flex items-center cursor-pointer">
-                <HardHat className="text-yellow-500 mr-2" />
-                <span>BrightPath</span>
-              </div>
+            <Link href="/" className="font-heading font-bold text-2xl text-primary flex items-center" aria-label="BrightPath Contractors Home">
+              <HardHat className="text-yellow-500 mr-2" aria-hidden="true" />
+              <span>BrightPath</span>
             </Link>
           </div>
           
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex space-x-8">
-            <Link href="/">
-              <div className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
-                Home
-              </div>
+          <nav className="hidden md:flex space-x-8" aria-label="Main Navigation">
+            <Link 
+              href="/" 
+              className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              aria-current={isActive("/") ? "page" : undefined}
+            >
+              Home
             </Link>
-            <Link href="/directory">
-              <div className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
-                Directory
-              </div>
+            <Link 
+              href="/directory" 
+              className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              aria-current={isActive("/directory") ? "page" : undefined}
+            >
+              Directory
             </Link>
-            <Link href="/blog">
-              <div className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
-                Blog
-              </div>
+            <Link 
+              href="/blog" 
+              className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              aria-current={isActive("/blog") ? "page" : undefined}
+            >
+              Blog
             </Link>
-            <Link href="/contact">
-              <div className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}>
-                Contact
-              </div>
+            <Link 
+              href="/contact" 
+              className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              aria-current={isActive("/contact") ? "page" : undefined}
+            >
+              Contact
             </Link>
           </nav>
           
@@ -71,8 +77,8 @@ const Header = () => {
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-                    <User className="h-5 w-5" />
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full" aria-label="User menu">
+                    <User className="h-5 w-5" aria-hidden="true" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -82,8 +88,8 @@ const Header = () => {
                   <DropdownMenuSeparator />
                   {user.isAdmin && (
                     <DropdownMenuItem asChild>
-                      <Link href="/admin">
-                        <div className="w-full cursor-pointer">Dashboard</div>
+                      <Link href="/admin" className="w-full cursor-pointer">
+                        Dashboard
                       </Link>
                     </DropdownMenuItem>
                   )}
@@ -93,22 +99,22 @@ const Header = () => {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link href="/auth">
-                <div className="hidden md:block">
+              <div className="hidden md:block">
+                <Link href="/auth">
                   <Button variant="ghost">
                     Log in
                   </Button>
-                </div>
-              </Link>
+                </Link>
+              </div>
             )}
             
-            <Link href={user ? "/contractor-listing/payment" : "/auth"}>
-              <div className="hidden md:block">
+            <div className="hidden md:block">
+              <Link href={user ? "/contractor-listing/payment" : "/auth"}>
                 <Button variant="default" className="bg-yellow-500 hover:bg-yellow-600">
                   List Your Business
                 </Button>
-              </div>
-            </Link>
+              </Link>
+            </div>
             
             <button 
               className="md:hidden text-gray-700 hover:text-primary"
@@ -116,9 +122,9 @@ const Header = () => {
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? (
-                <X className="h-6 w-6" />
+                <X className="h-6 w-6" aria-hidden="true" />
               ) : (
-                <Menu className="h-6 w-6" />
+                <Menu className="h-6 w-6" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -126,59 +132,57 @@ const Header = () => {
         
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
-          <nav className="md:hidden flex flex-col space-y-3 py-4 border-t">
-            <Link href="/">
-              <div 
-                className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Home
-              </div>
+          <nav className="md:hidden flex flex-col space-y-3 py-4 border-t" aria-label="Mobile Navigation">
+            <Link 
+              href="/" 
+              className={`font-heading font-medium ${isActive("/") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              onClick={() => setMobileMenuOpen(false)}
+              aria-current={isActive("/") ? "page" : undefined}
+            >
+              Home
             </Link>
-            <Link href="/directory">
-              <div 
-                className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Directory
-              </div>
+            <Link 
+              href="/directory" 
+              className={`font-heading font-medium ${isActive("/directory") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              onClick={() => setMobileMenuOpen(false)}
+              aria-current={isActive("/directory") ? "page" : undefined}
+            >
+              Directory
             </Link>
-            <Link href="/blog">
-              <div 
-                className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Blog
-              </div>
+            <Link 
+              href="/blog" 
+              className={`font-heading font-medium ${isActive("/blog") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              onClick={() => setMobileMenuOpen(false)}
+              aria-current={isActive("/blog") ? "page" : undefined}
+            >
+              Blog
             </Link>
-            <Link href="/contact">
-              <div 
-                className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors cursor-pointer`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Contact
-              </div>
+            <Link 
+              href="/contact" 
+              className={`font-heading font-medium ${isActive("/contact") ? "text-primary" : "hover:text-primary"} transition-colors`}
+              onClick={() => setMobileMenuOpen(false)}
+              aria-current={isActive("/contact") ? "page" : undefined}
+            >
+              Contact
             </Link>
             
             {!user ? (
-              <Link href="/auth">
-                <div 
-                  className="font-heading font-medium hover:text-primary transition-colors cursor-pointer"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Log in / Register
-                </div>
+              <Link 
+                href="/auth" 
+                className="font-heading font-medium hover:text-primary transition-colors"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Log in / Register
               </Link>
             ) : (
               <>
                 {user.isAdmin && (
-                  <Link href="/admin">
-                    <div 
-                      className="font-heading font-medium hover:text-primary transition-colors cursor-pointer"
-                      onClick={() => setMobileMenuOpen(false)}
-                    >
-                      Admin Dashboard
-                    </div>
+                  <Link 
+                    href="/admin" 
+                    className="font-heading font-medium hover:text-primary transition-colors"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Admin Dashboard
                   </Link>
                 )}
                 <button 
@@ -194,13 +198,12 @@ const Header = () => {
               </>
             )}
             
-            <Link href={user ? "/contractor-listing/payment" : "/auth"}>
-              <div 
-                className="inline-block px-4 py-2 rounded-md bg-yellow-500 text-white font-heading font-medium hover:bg-yellow-600 transition-colors cursor-pointer"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                List Your Business
-              </div>
+            <Link 
+              href={user ? "/contractor-listing/payment" : "/auth"} 
+              className="inline-block px-4 py-2 rounded-md bg-yellow-500 text-white font-heading font-medium hover:bg-yellow-600 transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              List Your Business
             </Link>
           </nav>
         )}
