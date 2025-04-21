@@ -41,6 +41,11 @@ try {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Root path handler for deployment health checks
+  app.get("/", (req, res) => {
+    res.status(200).json({ status: "ok" });
+  });
+
   // Standard API health check endpoint
   app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "ok" });

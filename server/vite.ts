@@ -79,7 +79,9 @@ export function serveStatic(app: Express) {
   app.use(express.static(distPath));
 
   // fall through to index.html if the file doesn't exist
-  app.use("*", (_req, res) => {
+  app.use("*", (req, res) => {
+    // Skip if this is the root path (already handled by health check)
+    if (req.path === "/") return;
     res.sendFile(path.resolve(distPath, "index.html"));
   });
 }
