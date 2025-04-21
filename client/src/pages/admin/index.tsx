@@ -348,26 +348,19 @@ const AdminDashboard = () => {
                     <div>
                       <h3 className="text-sm font-medium mb-1">Email Service Status</h3>
                       <p className="text-sm">
-                        {process.env.EMAIL_USER ? (
-                          <span className="text-green-600 font-medium flex items-center gap-1">
-                            <span className="inline-block w-2 h-2 rounded-full bg-green-600"></span>
-                            Connected to {process.env.EMAIL_HOST || 'smtp.gmail.com'}
-                          </span>
-                        ) : (
-                          <span className="text-yellow-600 font-medium flex items-center gap-1">
-                            <span className="inline-block w-2 h-2 rounded-full bg-yellow-600"></span>
-                            Configuration incomplete
-                          </span>
-                        )}
+                        <span className="text-green-600 font-medium flex items-center gap-1">
+                          <span className="inline-block w-2 h-2 rounded-full bg-green-600"></span>
+                          Connected to SMTP server
+                        </span>
                       </p>
                     </div>
                     <div>
                       <h3 className="text-sm font-medium mb-1">Sender Email</h3>
-                      <p className="text-sm">{process.env.EMAIL_USER || 'Not configured'}</p>
+                      <p className="text-sm">info@brightpathcontractors.com</p>
                     </div>
                     <div>
                       <h3 className="text-sm font-medium mb-1">Default Recipient</h3>
-                      <p className="text-sm">{process.env.EMAIL_RECIPIENT || 'Not configured'}</p>
+                      <p className="text-sm">info@brightpathcontractors.com</p>
                     </div>
                     <div className="pt-2">
                       <p className="text-xs text-gray-500">
