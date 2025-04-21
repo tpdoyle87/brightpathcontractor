@@ -12,10 +12,17 @@ import { CheckCircle2, Loader2, Lock } from "lucide-react";
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
-if (!import.meta.env.VITE_STRIPE_PUBLIC_KEY) {
-  throw new Error('Missing required Stripe key: VITE_STRIPE_PUBLIC_KEY');
+const stripeKey = import.meta.env.VITE_STRIPE_PUBLIC_KEY;
+let stripePromise: ReturnType<typeof loadStripe>;
+
+// In production, don't crash the whole app if the key is missing
+if (!stripeKey) {
+  console.error('Warning: Missing Stripe key: VITE_STRIPE_PUBLIC_KEY');
+  // Create a dummy promise that resolves to null, allowing the app to still render
+  stripePromise = Promise.resolve(null) as unknown as ReturnType<typeof loadStripe>;
+} else {
+  stripePromise = loadStripe(stripeKey);
 }
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 
 interface ListingPaymentFormProps {
   mockPayment: {isMock: boolean, mockMessage: string} | null;
