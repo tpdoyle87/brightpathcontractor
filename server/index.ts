@@ -63,6 +63,11 @@ app.use((req, res, next) => {
     await setupVite(app, server);
   } else {
     serveStatic(app);
+    
+    // Ensure we have a fallback route for any unmapped routes in production
+    app.get('*', (req, res) => {
+      res.sendFile('index.html', { root: './dist/public' });
+    });
   }
 
   // ALWAYS serve the app on port 5000
