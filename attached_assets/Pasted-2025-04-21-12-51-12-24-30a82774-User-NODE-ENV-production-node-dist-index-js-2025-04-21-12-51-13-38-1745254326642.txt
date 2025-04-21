@@ -1,0 +1,181 @@
+2025-04-21 12:51:12.24
+30a82774
+User
+> NODE_ENV=production node dist/index.js
+2025-04-21 12:51:13.38
+30a82774
+User
+Stripe API initialized successfully
+2025-04-21 12:51:13.38
+30a82774
+User
+Checking for admin user...
+2025-04-21 12:51:13.42
+30a82774
+User
+4:51:13 PM [express] Server running and listening on port 5000
+2025-04-21 12:51:13.53
+30a82774
+User
+Database connection successful: 2025-04-21T16:51:13.524Z
+2025-04-21 12:51:13.53
+30a82774
+User
+Database keepalive check enabled for production
+2025-04-21 12:51:13.56
+30a82774
+User
+SMTP server connection verified successfully
+2025-04-21 12:51:13.58
+30a82774
+User
+Admin user already exists. No action needed.
+2025-04-21 12:51:13.58
+30a82774
+User
+Admin setup completed
+2025-04-21 12:51:13.59
+30a82774
+User
+npm notice
+2025-04-21 12:51:13.59
+30a82774
+User
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+2025-04-21 12:51:13.59
+30a82774
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+2025-04-21 12:51:13.59
+30a82774
+User
+npm notice To update run: npm install -g npm@11.3.0
+2025-04-21 12:51:13.59
+30a82774
+User
+npm notice
+2025-04-21 12:51:13.60
+30a82774
+System
+command finished successfully with exit code 0
+2025-04-21 12:51:13.60
+30a82774
+System
+main done, exiting
+2025-04-21 12:51:24.95
+30a82774
+System
+starting up user application
+2025-04-21 12:51:25.22
+30a82774
+System
+forwarding local port 5000 to external port 80 (mapped as 1104)
+2025-04-21 12:51:26.85
+30a82774
+User
+> rest-express@1.0.0 start
+2025-04-21 12:51:26.85
+30a82774
+User
+> NODE_ENV=production node dist/index.js
+2025-04-21 12:51:28.09
+30a82774
+User
+Stripe API initialized successfully
+2025-04-21 12:51:28.09
+30a82774
+User
+Checking for admin user...
+2025-04-21 12:51:28.14
+30a82774
+User
+4:51:28 PM [express] Server running and listening on port 5000
+2025-04-21 12:51:28.27
+30a82774
+User
+Database connection successful: 2025-04-21T16:51:28.262Z
+2025-04-21 12:51:28.27
+30a82774
+User
+Database keepalive check enabled for production
+2025-04-21 12:51:28.27
+30a82774
+User
+Admin user already exists. No action needed.
+2025-04-21 12:51:28.27
+30a82774
+User
+Admin setup completed
+2025-04-21 12:51:28.29
+30a82774
+User
+npm notice
+2025-04-21 12:51:28.29
+30a82774
+User
+npm notice New major version of npm available! 10.8.2 -> 11.3.0
+2025-04-21 12:51:28.29
+30a82774
+User
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.3.0
+2025-04-21 12:51:28.29
+30a82774
+User
+npm notice To update run: npm install -g npm@11.3.0
+2025-04-21 12:51:28.29
+30a82774
+User
+npm notice
+2025-04-21 12:51:28.29
+30a82774
+System
+command finished successfully with exit code 0
+2025-04-21 12:51:28.29
+30a82774
+System
+main done, exiting
+
+Wrap
+
+Colors
+Database connected
+7 tables
+29.37MB/10GB
+Schema	Name	Type	Owner	Size	Description
+public	blog_posts	table	neondb_owner	48 kB	
+public	blog_posts_id_seq	sequence	neondb_owner	8192 bytes	
+public	categories	table	neondb_owner	48 kB	
+public	categories_id_seq	sequence	neondb_owner	8192 bytes	
+public	contact_requests	table	neondb_owner	16 kB	
+New: Database Studio
+Click "See my data" to launch the new Database editor. Modify, query, and visualize your data in an easy-to-use interface.
+Docs
+Powered by
+Commit
+Improved contractor profiles
+Added ARIA attributes to improve accessibility for links and icons on contractor detail pages, including Google Maps links, phone numbers, and website addresses. Specifically updated client/src/pages/contractor-detail-page.tsx.
+
+TP
+
+tpdoyle87
+tpdoyle87
+committed
+13 hours ago
+1 parent 
+Filter changed files
+Showing 1 changed file.
+
+
+Unified
+
+Split
+contractor-detail-page.tsx
+client/src/pages
+Modified
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+}
+

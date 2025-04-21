@@ -50,7 +50,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Start the server
+// Start the server and keep it running in production
 (async () => {
   try {
     // Set up routes
@@ -124,12 +124,40 @@ app.use((req, res, next) => {
       setTimeout(async () => {
         try {
           await setupAdmin();
-          log('Admin user check completed');
+          log('Admin setup completed');
         } catch (error) {
           log('Failed to set up admin user: ' + error);
         }
       }, 3000);
     });
+
+    // CRITICAL: In production, this prevents the Node.js process from exiting
+    // by keeping the event loop active with this interval
+    if (process.env.NODE_ENV === 'production') {
+      // Create a keep-alive interval that runs every 60 seconds
+      setInterval(() => {
+        log('Server keepalive heartbeat');
+      }, 60000);
+      
+      // Trap termination signals to exit cleanly
+      ['SIGINT', 'SIGTERM', 'SIGQUIT'].forEach(signal => {
+        process.on(signal, () => {
+          log(`Received ${signal}, shutting down gracefully`);
+          server.close(() => {
+            log('Server closed, exiting process');
+            process.exit(0);
+          });
+          
+          // Force exit after 10 seconds if server doesn't close properly
+          setTimeout(() => {
+            log('Forcing exit after timeout');
+            process.exit(1);
+          }, 10000);
+        });
+      });
+      
+      log('Production mode: Server keepalive and graceful shutdown handlers enabled');
+    }
   } catch (error) {
     console.error('Server startup error:', error);
   }
