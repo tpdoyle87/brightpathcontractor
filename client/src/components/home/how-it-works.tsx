@@ -16,10 +16,10 @@ const HowItWorks = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div className="text-center">
             <div className="relative">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6" aria-hidden="true">
                 <Search className="h-6 w-6 text-primary" />
               </div>
-              <div className="hidden md:block absolute top-8 right-0 w-24 border-t-2 border-dashed border-gray-300"></div>
+              <div className="hidden md:block absolute top-8 right-0 w-24 border-t-2 border-dashed border-gray-300" aria-hidden="true"></div>
             </div>
             <h3 className="font-heading font-semibold text-xl mb-3">1. Search & Discover</h3>
             <p className="text-gray-600">
@@ -29,10 +29,10 @@ const HowItWorks = () => {
           
           <div className="text-center">
             <div className="relative">
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6" aria-hidden="true">
                 <UserCheck className="h-6 w-6 text-primary" />
               </div>
-              <div className="hidden md:block absolute top-8 right-0 w-24 border-t-2 border-dashed border-gray-300"></div>
+              <div className="hidden md:block absolute top-8 right-0 w-24 border-t-2 border-dashed border-gray-300" aria-hidden="true"></div>
             </div>
             <h3 className="font-heading font-semibold text-xl mb-3">2. Compare & Contact</h3>
             <p className="text-gray-600">
@@ -42,7 +42,7 @@ const HowItWorks = () => {
           
           <div className="text-center">
             <div>
-              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6" aria-hidden="true">
                 <ClipboardCheck className="h-6 w-6 text-primary" />
               </div>
             </div>
@@ -59,11 +59,9 @@ const HowItWorks = () => {
             <p className="text-gray-600">Join our directory to reach new customers and grow your business</p>
           </div>
           <Link href="/contact">
-            <a>
-              <Button className="bg-yellow-500 hover:bg-yellow-600 whitespace-nowrap">
-                List Your Business
-              </Button>
-            </a>
+            <Button className="bg-yellow-500 hover:bg-yellow-600 whitespace-nowrap">
+              List Your Business
+            </Button>
           </Link>
         </div>
       </div>
