@@ -73,7 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use(healthCheckMiddleware);
 
   // Always respond quickly to root path requests in production
-  app.get('/', (req, res) => {
+  app.get('/', (req, res, next) => {
     // Log minimally and respond immediately for health checks
     if (process.env.NODE_ENV === 'production') {
       return res.status(200).send('OK');
