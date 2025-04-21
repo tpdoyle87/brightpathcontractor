@@ -124,7 +124,7 @@ const ContractorDetailPage = () => {
           <h1 className="text-2xl font-bold">Contractor not found</h1>
           <p className="mt-2 text-gray-600">The contractor you're looking for doesn't exist.</p>
           <Button className="mt-4" asChild>
-            <a href="/">Go Home</a>
+            <a href="/" aria-label="Return to the homepage">Go Home</a>
           </Button>
         </div>
       </div>
@@ -186,6 +186,7 @@ const ContractorDetailPage = () => {
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-sm text-blue-600 hover:underline ml-2"
+                              aria-label={`View ${contractor.name} on Google Maps`}
                             >
                               View on Google Maps
                             </a>
@@ -195,7 +196,7 @@ const ContractorDetailPage = () => {
                         {/* Display address information */}
                         {contractor.location && (
                           <div className="flex items-start mb-2">
-                            <MapPin className="h-5 w-5 text-gray-500 mr-2 mt-0.5" />
+                            <MapPin className="h-5 w-5 text-gray-500 mr-2 mt-0.5" aria-hidden="true" />
                             <span className="text-gray-700">{contractor.location}</span>
                           </div>
                         )}
@@ -203,8 +204,12 @@ const ContractorDetailPage = () => {
                         {/* Display phone */}
                         {contractor.phoneNumber && (
                           <div className="flex items-center mb-2">
-                            <Phone className="h-5 w-5 text-gray-500 mr-2" />
-                            <a href={`tel:${contractor.phoneNumber}`} className="text-primary hover:underline">
+                            <Phone className="h-5 w-5 text-gray-500 mr-2" aria-hidden="true" />
+                            <a 
+                              href={`tel:${contractor.phoneNumber}`} 
+                              className="text-primary hover:underline"
+                              aria-label={`Call ${contractor.name} at ${contractor.phoneNumber}`}
+                            >
                               {contractor.phoneNumber}
                             </a>
                           </div>
@@ -213,12 +218,13 @@ const ContractorDetailPage = () => {
                         {/* Display website */}
                         {contractor.website && (
                           <div className="flex items-center mb-2">
-                            <ExternalLink className="h-5 w-5 text-gray-500 mr-2" />
+                            <ExternalLink className="h-5 w-5 text-gray-500 mr-2" aria-hidden="true" />
                             <a 
                               href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-primary hover:underline"
+                              aria-label={`Visit ${contractor.name}'s website at ${contractor.website.replace(/^https?:\/\//i, '')}`}
                             >
                               {contractor.website.replace(/^https?:\/\//i, '')}
                             </a>
@@ -316,8 +322,9 @@ const ContractorDetailPage = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="inline-flex items-center text-sm text-primary hover:underline"
+                                aria-label={`Get directions to ${contractor.name} at ${contractor.location || contractor.city}`}
                               >
-                                <MapPin className="h-3 w-3 mr-1" />
+                                <MapPin className="h-3 w-3 mr-1" aria-hidden="true" />
                                 Get Directions
                               </a>
                             </div>
@@ -399,7 +406,7 @@ const ContractorDetailPage = () => {
                 <h1 className="text-2xl font-bold">Contractor not found</h1>
                 <p className="mt-2 text-gray-600">The contractor you're looking for doesn't exist.</p>
                 <Button className="mt-4" asChild>
-                  <a href="/directory">Browse Directory</a>
+                  <a href="/directory" aria-label="Browse the contractor directory">Browse Directory</a>
                 </Button>
               </div>
             )}
