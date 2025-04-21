@@ -47,10 +47,8 @@ const BlogCard = ({ post }: BlogCardProps) => {
         </div>
       </div>
       <div className="px-6 pb-6 pt-2">
-        <Link href={`/blog/${post.slug}`}>
-          <a className="text-primary font-medium hover:text-primary/80 transition-colors">
-            Read Article →
-          </a>
+        <Link href={`/blog/${post.slug}`} className="text-primary font-medium hover:text-primary/80 transition-colors">
+          Read Article →
         </Link>
       </div>
     </div>

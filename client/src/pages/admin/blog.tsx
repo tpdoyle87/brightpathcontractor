@@ -245,16 +245,12 @@ const AdminBlog = () => {
                       </TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
-                          <Button variant="ghost" size="icon" asChild>
-                            <Link href={`/blog/${post.slug}`} target="_blank">
-                              <FileText className="h-4 w-4" />
-                            </Link>
-                          </Button>
-                          <Button variant="ghost" size="icon" asChild>
-                            <Link href={`/admin/blog/edit/${post.id}`}>
-                              <Edit className="h-4 w-4" />
-                            </Link>
-                          </Button>
+                          <Link href={`/blog/${post.slug}`} target="_blank" className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-accent">
+                            <FileText className="h-4 w-4" />
+                          </Link>
+                          <Link href={`/admin/blog/edit/${post.id}`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-accent">
+                            <Edit className="h-4 w-4" />
+                          </Link>
                           <Button 
                             variant="ghost" 
                             size="icon" 
