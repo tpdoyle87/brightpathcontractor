@@ -5,6 +5,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { BlogPost } from "@shared/schema";
 import { Link, useLocation } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import AdminSidebar from "@/components/admin/admin-sidebar";
 import {
   Table,
   TableBody,
@@ -39,64 +40,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 
-const Sidebar = ({ activePage = "dashboard" }: { activePage?: string }) => {
-  const { logoutMutation } = useAuth();
-  const [, navigate] = useLocation();
 
-  const handleLogout = () => {
-    logoutMutation.mutate(undefined, {
-      onSuccess: () => {
-        navigate("/auth");
-      }
-    });
-  };
-
-  return (
-    <div className="bg-white border-r border-gray-200 w-64 p-4 hidden md:block">
-      <div className="mb-8">
-        <h1 className="text-xl font-heading font-bold text-primary mb-2">Admin Dashboard</h1>
-        <p className="text-sm text-gray-500">Manage your website content</p>
-      </div>
-      
-      <nav className="space-y-1">
-        <Link href="/admin">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'dashboard' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
-            <LayoutDashboard className="h-4 w-4 mr-3" />
-            <span>Dashboard</span>
-          </a>
-        </Link>
-        <Link href="/admin/contractors">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'contractors' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
-            <Users className="h-4 w-4 mr-3" />
-            <span>Contractors</span>
-          </a>
-        </Link>
-        <Link href="/admin/blog">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'blog' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
-            <FileText className="h-4 w-4 mr-3" />
-            <span>Blog Posts</span>
-          </a>
-        </Link>
-      </nav>
-      
-      <div className="absolute bottom-4 left-4 right-4">
-        <Button 
-          variant="outline" 
-          className="w-full flex items-center" 
-          onClick={handleLogout}
-          disabled={logoutMutation.isPending}
-        >
-          {logoutMutation.isPending ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-          ) : (
-            <LogOut className="h-4 w-4 mr-2" />
-          )}
-          <span>Log Out</span>
-        </Button>
-      </div>
-    </div>
-  );
-};
 
 const AdminBlog = () => {
   const { user, isLoading: authLoading } = useAuth();
@@ -181,7 +125,7 @@ const AdminBlog = () => {
       </Helmet>
       
       <div className="min-h-screen bg-gray-100 flex">
-        <Sidebar activePage="blog" />
+        <AdminSidebar activePage="blog" />
         
         <div className="flex-1 p-6 overflow-auto">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
@@ -191,12 +135,10 @@ const AdminBlog = () => {
             </div>
             
             <div className="mt-4 md:mt-0">
-              <Button asChild>
-                <Link href="/admin/blog/new">
-                  <Plus className="h-4 w-4 mr-2" />
-                  <span>Create Post</span>
-                </Link>
-              </Button>
+              <Link href="/admin/blog/new" className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
+                <Plus className="h-4 w-4 mr-2" />
+                <span>Create Post</span>
+              </Link>
             </div>
           </div>
           
