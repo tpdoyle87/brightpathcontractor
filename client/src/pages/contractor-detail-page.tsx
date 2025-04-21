@@ -79,18 +79,18 @@ const ContractorDetailPage = () => {
   }, [allContractors, categories, params]);
   
   // Fetch the specific contractor once we have the ID
-  const { data: contractor, isLoading: contractorLoading } = useQuery<Contractor>({
+  const { data: contractor, isLoading: contractorLoading } = useQuery<Contractor, Error, Contractor>({
     queryKey: ["/api/contractors", contractorId],
     enabled: !!contractorId,
-    onSettled: (data: Contractor | undefined, error: Error | null) => {
-      if (data) {
-        console.log("Loaded contractor details:", data);
-        console.log("Has phone number:", !!data.phoneNumber);
-        console.log("Has website:", !!data.website);
-      }
-      if (error) {
-        console.error("Error loading contractor details:", error);
-      }
+    // Use individual found contractor from the all contractors list instead of fetching again
+    initialData: contractorId && allContractors ? 
+      allContractors.find(c => c.id === contractorId) || undefined : 
+      undefined,
+    onSuccess: (data) => {
+      console.log("Successfully loaded contractor data:", data);
+    },
+    onError: (error) => {
+      console.error("Error loading contractor data:", error);
     }
   });
   
