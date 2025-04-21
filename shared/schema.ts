@@ -6,9 +6,9 @@ import { relations } from "drizzle-orm";
 // User schema for authentication
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
+  username: text("username").unique(),
   password: text("password").notNull(),
-  email: text("email"),
+  email: text("email").notNull().unique(),
   isAdmin: boolean("is_admin").default(false).notNull(),
   isContractor: boolean("is_contractor").default(false).notNull(),
   hasActiveSubscription: boolean("has_active_subscription").default(false).notNull(),
@@ -19,9 +19,9 @@ export const users = pgTable("users", {
 });
 
 export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
   email: true,
+  password: true,
+  username: true,
 });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;
