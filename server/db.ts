@@ -152,6 +152,9 @@ if (process.env.NODE_ENV === 'production') {
   });
   
   // Append this to the exported objects to prevent it from being optimized away
-  // Export the keepalive promise
-  export const _keepAlivePromise = keepAlivePromise;
+  // Store the keepalive promise but don't export it
+  const _keepAlivePromise = keepAlivePromise;
 }
+
+// Export the keepalive promise separately
+export { _keepAlivePromise };
