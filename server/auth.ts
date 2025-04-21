@@ -60,8 +60,17 @@ export function setupAuth(app: Express) {
       usernameField: 'email',
       passwordField: 'password'
     }, async (email, password, done) => {
+      console.log(`Attempting login for email: ${email}`);
       const user = await storage.getUserByEmail(email);
-      if (!user || !(await comparePasswords(password, user.password))) {
+      if (!user) {
+        console.log(`No user found with email: ${email}`);
+        return done(null, false);
+      }
+      
+      const passwordMatch = await comparePasswords(password, user.password);
+      console.log(`Password match result: ${passwordMatch}`);
+      
+      if (!passwordMatch) {
         return done(null, false);
       } else {
         return done(null, user);
