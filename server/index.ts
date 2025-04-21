@@ -43,11 +43,14 @@ if (process.env.NODE_ENV === 'production') {
   process.env.SERVER_ALIVE = 'true';
 
 import fs from 'fs/promises';
+import path from 'path';
+
+const heartbeatFile = path.join(process.cwd(), 'heartbeat.txt');
   
   // Function to update heartbeat file
   const updateHeartbeat = async () => {
     try {
-      await fs.writeFile('heartbeat.txt', `Server alive at ${new Date().toISOString()}`);
+      await fs.writeFile(heartbeatFile, `Server alive at ${new Date().toISOString()}`);
       console.log(`Heartbeat updated at ${new Date().toISOString()}`);
     } catch (err) {
       console.error('Error updating heartbeat file:', err);
