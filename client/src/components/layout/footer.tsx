@@ -3,11 +3,7 @@ import {
   HardHat, 
   MapPin, 
   Phone, 
-  Mail,
-  Facebook,
-  Twitter,
-  Instagram,
-  Linkedin
+  Mail
 } from "lucide-react";
 
 const Footer = () => {
@@ -20,23 +16,9 @@ const Footer = () => {
               <HardHat className="text-yellow-500 mr-2" />
               <span>BrightPath</span>
             </div>
-            <p className="text-gray-400 mb-4">
+            <p className="text-gray-400">
               Find the perfect local contractor for your home improvement and construction needs.
             </p>
-            <div className="flex space-x-4">
-              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Follow us on Facebook">
-                <Facebook size={20} aria-hidden="true" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Follow us on Twitter">
-                <Twitter size={20} aria-hidden="true" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Follow us on Instagram">
-                <Instagram size={20} aria-hidden="true" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Connect with us on LinkedIn">
-                <Linkedin size={20} aria-hidden="true" />
-              </a>
-            </div>
           </div>
           
           <div>
