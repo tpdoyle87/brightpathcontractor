@@ -45,6 +45,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/health", (req, res) => {
     res.status(200).json({ status: "ok" });
   });
+  
+  // Deployment health check endpoint - always returns success
+  app.get("/.well-known/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
+  });
 
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
