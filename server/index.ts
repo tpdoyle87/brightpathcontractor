@@ -43,7 +43,7 @@ if (process.env.NODE_ENV === 'production') {
   process.env.SERVER_ALIVE = 'true';
   
   // Function to update heartbeat file
-  const updateHeartbeat = () => {
+  const updateHeartbeat = async () => {
     try {
       await fs.promises.writeFile(heartbeatFile, `Server alive at ${new Date().toISOString()}`);
       console.log(`Heartbeat updated at ${new Date().toISOString()}`);
