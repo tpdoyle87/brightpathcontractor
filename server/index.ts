@@ -49,14 +49,6 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  // Set up admin user if it doesn't already exist
-  try {
-    await setupAdmin();
-    log('Admin user check completed');
-  } catch (error) {
-    log('Failed to set up admin user: ' + error);
-  }
-  
   const server = await registerRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -86,5 +78,16 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // After server is listening, run the admin setup as a background task
+    // so it doesn't block health checks or initial page loads
+    setTimeout(async () => {
+      try {
+        await setupAdmin();
+        log('Admin user check completed');
+      } catch (error) {
+        log('Failed to set up admin user: ' + error);
+      }
+    }, 2000); // Wait 2 seconds after server start to run admin setup
   });
 })();
