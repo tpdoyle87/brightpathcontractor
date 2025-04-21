@@ -41,9 +41,19 @@ import {
 } from "@/components/ui/card";
 import { format } from "date-fns";
 
-// Extend schema with validation
+// Define a special type for the form to handle the date as a string 
+// which will be converted to a Date when submitting
 const formSchema = insertBlogPostSchema.extend({
-  // Additional validation if needed
+  publishedAt: z.string().refine(value => {
+    try {
+      new Date(value);
+      return true;
+    } catch {
+      return false;
+    }
+  }, {
+    message: "Invalid date format"
+  })
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -182,11 +192,14 @@ const AddEditBlog = () => {
 
   // Create mutation
   const createMutation = useMutation({
-    mutationFn: async (data: InsertBlogPost) => {
-      const res = await apiRequest("POST", "/api/admin/blog", {
+    mutationFn: async (data: FormValues) => {
+      // Convert form data to match the InsertBlogPost type expected by the API
+      const apiData = {
         ...data,
         publishedAt: new Date(data.publishedAt)
-      });
+      };
+      
+      const res = await apiRequest("POST", "/api/admin/blog", apiData);
       return await res.json();
     },
     onSuccess: () => {
@@ -208,11 +221,14 @@ const AddEditBlog = () => {
 
   // Update mutation
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertBlogPost> }) => {
-      const res = await apiRequest("PUT", `/api/admin/blog/${id}`, {
+    mutationFn: async ({ id, data }: { id: number; data: FormValues }) => {
+      // Convert form data to match the InsertBlogPost type expected by the API
+      const apiData = {
         ...data,
-        publishedAt: new Date(data.publishedAt as string)
-      });
+        publishedAt: new Date(data.publishedAt)
+      };
+      
+      const res = await apiRequest("PUT", `/api/admin/blog/${id}`, apiData);
       return await res.json();
     },
     onSuccess: () => {
