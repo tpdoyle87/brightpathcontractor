@@ -35,24 +35,24 @@ async function testDatabaseConnection() {
   try {
     const result = await pool.query('SELECT NOW()');
     console.log('Database connection successful:', result.rows[0].now);
-    
+
     // Set up enhanced keepalive mechanisms for production environments
     if (process.env.NODE_ENV === 'production') {
       // CRITICAL FIX: This mechanism prevents the Node.js process from exiting
-      
+
       // 1. Keep a dedicated database client connection open that never closes
       // This creates a permanent socket connection that Node.js will maintain
       try {
         const dedicatedClient = await pool.connect();
-        
+
         // Store reference to prevent garbage collection
         // @ts-ignore
         global._dedicatedDbClient = dedicatedClient;
-        
+
         console.log('Established dedicated database connection to prevent server shutdown');
-        
+
         // Never release this client - this is intentional to keep Node.js alive
-        
+
         // Set up a recurring health check on the dedicated connection
         // Much more frequent health check (every 10 seconds)
         const healthCheckInterval = setInterval(async () => {
@@ -64,7 +64,7 @@ async function testDatabaseConnection() {
             }
           } catch (err) {
             console.error('Dedicated database connection health check failed:', err);
-            
+
             // If the dedicated connection fails, try to establish a new one
             try {
               // First clean up any existing connections
@@ -76,28 +76,28 @@ async function testDatabaseConnection() {
                   // Ignore release errors
                 }
               }
-              
+
               // Establish a new connection
               const newDedicatedClient = await pool.connect();
-              
+
               // Update the global reference
               // @ts-ignore
               global._dedicatedDbClient = newDedicatedClient;
-              
+
               console.log('Re-established dedicated database connection');
             } catch (reconnectErr) {
               console.error('Failed to re-establish dedicated database connection:', reconnectErr);
             }
           }
         }, 10000); // Every 10 seconds
-        
+
         // Store the interval reference to prevent garbage collection
         // @ts-ignore
         global._dbHealthCheckInterval = healthCheckInterval;
       } catch (err) {
         console.error('Failed to establish dedicated database connection:', err);
       }
-      
+
       // 2. Standard pool health check (keeps running but more infrequent)
       // Every 5 minutes, execute a simple query to keep connection alive
       const poolHealthCheck = setInterval(async () => {
@@ -109,18 +109,18 @@ async function testDatabaseConnection() {
           // Attempt to reconnect if needed, but don't crash the server
         }
       }, 300000); // 5 minutes
-      
+
       // Store the interval reference to prevent garbage collection
       // @ts-ignore
       global._poolHealthCheckInterval = poolHealthCheck;
-      
+
       console.log('Database keepalive check enabled for production');
     }
-    
+
     return true;
   } catch (error) {
     console.error('Database connection failed:', error);
-    
+
     // Additional error logging for production
     if (process.env.NODE_ENV === 'production') {
       console.error('Database connection details (masked):', {
@@ -131,7 +131,7 @@ async function testDatabaseConnection() {
         ssl: process.env.DATABASE_URL?.includes('sslmode=require') ? 'ENABLED' : 'DISABLED'
       });
     }
-    
+
     // Don't crash the server in production
     return false;
   }
@@ -143,16 +143,6 @@ const dbConnectionPromise = testDatabaseConnection();
 // EXTREMELY IMPORTANT: In production, we want to make sure the main thread remains active
 // We create a perpetual promise chain that never resolves
 if (process.env.NODE_ENV === 'production') {
-  // This creates an endless Promise chain that keeps the Node.js event loop busy
-  const keepAlivePromise = new Promise(resolve => {
-    // This interval never resolves the promise
-    setInterval(() => {
-      console.log(`DB module keepalive: ${new Date().toISOString()}`);
-    }, 60000); // Every minute
-  });
-  
-  });
-
   // Create a keepalive promise that never resolves
   const keepAlivePromise = new Promise(() => {
     setInterval(() => {
