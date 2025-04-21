@@ -35,12 +35,13 @@ import { Loader2, HardHat } from "lucide-react";
 
 // Extend the insert schema with validation rules
 const loginSchema = insertUserSchema.extend({
-  username: z.string().min(1, { message: "Username is required" }),
+  email: z.string().email({ message: "Please enter a valid email address" }),
   password: z.string().min(1, { message: "Password is required" }),
 });
 
 const registerSchema = insertUserSchema.extend({
-  username: z.string().min(3, { message: "Username must be at least 3 characters" }),
+  email: z.string().email({ message: "Please enter a valid email address" }),
+  username: z.string().min(3, { message: "Username must be at least 3 characters" }).optional(),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
   confirmPassword: z.string().min(1, { message: "Confirm your password" }),
 }).refine(data => data.password === data.confirmPassword, {
@@ -58,7 +59,7 @@ const AuthPage = () => {
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      email: "",
       password: "",
     },
   });
@@ -66,6 +67,7 @@ const AuthPage = () => {
   const registerForm = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      email: "",
       username: "",
       password: "",
       confirmPassword: "",
@@ -151,12 +153,12 @@ const AuthPage = () => {
                         <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
                           <FormField
                             control={loginForm.control}
-                            name="username"
+                            name="email"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Username</FormLabel>
+                                <FormLabel>Email</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Your username" {...field} />
+                                  <Input type="email" placeholder="Your email address" {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -206,10 +208,23 @@ const AuthPage = () => {
                         <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
                           <FormField
                             control={registerForm.control}
+                            name="email"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel>Email</FormLabel>
+                                <FormControl>
+                                  <Input type="email" placeholder="Your email address" {...field} />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                          <FormField
+                            control={registerForm.control}
                             name="username"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel>Username</FormLabel>
+                                <FormLabel>Username (optional)</FormLabel>
                                 <FormControl>
                                   <Input placeholder="Choose a username" {...field} />
                                 </FormControl>
