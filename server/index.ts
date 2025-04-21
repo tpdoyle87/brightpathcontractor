@@ -53,17 +53,10 @@ app.use((req, res, next) => {
 // Start the server
 (async () => {
   try {
-    // Set up API routes first
+    // Set up routes
     const server = await registerRoutes(app);
 
-    // Set up Vite (in development) or static serving (in production)
-    if (app.get("env") === "development") {
-      await setupVite(app, server);
-    } else {
-      serveStatic(app);
-    }
-
-    // Global error handler must be last
+    // Global error handler - must be after routes are registered
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
@@ -73,6 +66,13 @@ app.use((req, res, next) => {
       // Don't throw, just log the error to prevent server crashes
     });
 
+    // Set up Vite (in development) or static serving (in production)
+    if (app.get("env") === "development") {
+      await setupVite(app, server);
+    } else {
+      serveStatic(app);
+    }
+
     // Start listening on the port
     const port = 5000;
     server.listen({
@@ -81,7 +81,7 @@ app.use((req, res, next) => {
       reusePort: true,
     }, () => {
       log(`Server running and listening on port ${port}`);
-
+      
       // Run admin setup after server is already listening
       setTimeout(async () => {
         try {
