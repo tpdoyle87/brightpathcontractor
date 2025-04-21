@@ -824,6 +824,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // This is a fallback handler for the root URL in production only
+  // It ensures the frontend is served even with unusual routing configurations
+  if (process.env.NODE_ENV === 'production') {
+    // Generic catch-all route handler to ensure frontend routes work
+    app.use((req, res, next) => {
+      // Skip API routes and static files
+      if (req.path.startsWith('/api/') || req.path.includes('.')) {
+        return next();
+      }
+      
+      // Send the index.html file for all frontend routes
+      try {
+        const indexPath = path.join(process.cwd(), 'server', 'public', 'index.html');
+        if (fs.existsSync(indexPath)) {
+          return res.sendFile(indexPath);
+        }
+      } catch (error) {
+        console.error('Error serving index.html:', error);
+      }
+      
+      // Continue to next handler if we couldn't serve index.html
+      next();
+    });
+  }
+
   const httpServer = createServer(app);
   return httpServer;
 }
