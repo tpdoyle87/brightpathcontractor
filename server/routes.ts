@@ -435,7 +435,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Process CSV data
       await new Promise<void>((resolve, reject) => {
         readableStream
-          .pipe(csvParser())
+          .pipe(csvParser({
+            headers: true,
+            skipEmptyLines: true
+          }))
           .on('data', (data) => results.push(data))
           .on('end', () => resolve())
           .on('error', (error) => reject(error));
@@ -456,8 +459,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const row of results) {
         try {
           // Extract contractor details from CSV
-          const name = row["Name"] || "";
-          if (!name) {
+          const name = row["Name"] ? row["Name"].trim() : "";
+          
+          // Skip rows without a name or with only whitespace
+          if (!name || name.length === 0) {
+            console.log("Empty name in row:", row);
             errors.push(`Row skipped: No name provided`);
             continue;
           }
