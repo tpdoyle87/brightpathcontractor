@@ -1,0 +1,140 @@
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Stripe API initialized successfully
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Checking for admin user...
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Starting server in PRODUCTION mode
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Production mode: Starting heartbeat monitoring
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Server alive at 2025-04-21T20:55:43.337Z
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Process stdin resumed to prevent exit
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Created non-terminating promise to keep event loop active
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Timeout keep-alive at 2025-04-21T20:55:43.338Z
+2025-04-21 16:55:43.33
+ad5011d7
+User
+Multiple keep-alive strategies implemented for production
+2025-04-21 16:55:43.35
+ad5011d7
+User
+Setting up production keepalive mechanisms...
+2025-04-21 16:55:43.35
+ad5011d7
+User
+NODE_ENV: production
+2025-04-21 16:55:43.35
+ad5011d7
+User
+Process ID: 184
+2025-04-21 16:55:43.37
+ad5011d7
+User
+8:55:43 PM [express] Production mode: Server keepalive and graceful shutdown handlers enabled
+2025-04-21 16:55:43.37
+ad5011d7
+User
+8:55:43 PM [express] Server running and listening on port 5000
+2025-04-21 16:55:43.41
+ad5011d7
+User
+HEALTH: GET / from 127.0.0.1 UA: Go-http-client/1.1
+2025-04-21 16:55:43.48
+ad5011d7
+User
+Database connection successful: 2025-04-21T20:55:43.476Z
+2025-04-21 16:55:43.48
+ad5011d7
+User
+Established dedicated database connection to prevent server shutdown
+2025-04-21 16:55:43.48
+ad5011d7
+User
+Database keepalive check enabled for production
+2025-04-21 16:55:43.51
+ad5011d7
+User
+SMTP server connection verified successfully
+2025-04-21 16:55:43.52
+ad5011d7
+User
+Admin user already exists. No action needed.
+2025-04-21 16:55:43.52
+ad5011d7
+User
+Admin setup completed
+2025-04-21 16:55:43.52
+ad5011d7
+User
+Process is about to exit with code: 0
+2025-04-21 16:55:43.52
+ad5011d7
+User
+Admin setup failed: ReferenceError: fs is not defined
+2025-04-21 16:55:43.52
+ad5011d7
+User
+at process. (file:///home/runner/workspace/dist/index.js:1883:5)
+2025-04-21 16:55:43.52
+ad5011d7
+User
+at process.emit (node:events:518:28)
+2025-04-21 16:55:43.52
+ad5011d7
+User
+at process.exit (node:internal/process/per_thread:185:15)
+2025-04-21 16:55:43.52
+ad5011d7
+User
+at file:///home/runner/workspace/dist/index.js:1843:13
+2025-04-21 16:55:43.52
+ad5011d7
+User
+at process.processTicksAndRejections (node:internal/process/task_queues:95:5)
+2025-04-21 16:55:43.53
+ad5011d7
+System
+command finished with error [sh -c NODE_ENV=production node dist/index.js]: exit status 1
+2025-04-21 16:55:44.79
+82e3a45d
+User
+8:55:44 PM [express] Server keepalive heartbeat at 2025-04-21T20:55:44.795Z
+2025-04-21 16:55:46.21
+82e3a45d
+User
+Server alive at 2025-04-21T20:55:46.215Z
+2025-04-21 16:55:51.21
+82e3a45d
+User
+Server alive at 2025-04-21T20:55:51.216Z
+2025-04-21 16:55:54.50
+82e3a45d
+User
+Timeout keep-alive at 2025-04-21T20:55:54.500Z
+2025-04-21 16:55:54.85
+82e3a45d
+User
+8:55:54 PM [express] Server keepalive heartbeat at 2025-04-21T20:55:54.796Z
+2025-04-21 16:55:56.21
+82e3a45d
+User
+Server alive at 2025-04-21T20:55:56.219Z
