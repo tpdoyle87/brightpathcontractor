@@ -420,6 +420,38 @@ const ContractorDetailPage = () => {
                             <span className="text-gray-600 ml-1">({contractor.reviewCount || 0})</span>
                           </span>
                         </div>
+                        
+                        {contractor.phoneNumber && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-500">Phone</span>
+                            <span className="font-medium">
+                              <a 
+                                href={`tel:${contractor.phoneNumber}`} 
+                                className="text-primary hover:underline flex items-center"
+                              >
+                                <Phone className="h-3 w-3 mr-1" />
+                                {contractor.phoneNumber}
+                              </a>
+                            </span>
+                          </div>
+                        )}
+                        
+                        {contractor.website && (
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-500">Website</span>
+                            <span className="font-medium">
+                              <a 
+                                href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline flex items-center"
+                              >
+                                <ExternalLink className="h-3 w-3 mr-1" />
+                                {new URL(contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`).hostname.replace('www.', '')}
+                              </a>
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </CardContent>
                   </Card>
