@@ -150,8 +150,6 @@ if (process.env.NODE_ENV === 'production') {
     }, 60000);
   });
 
-  });
-
 // Export the keepalive promise for production
 export const _keepAlivePromise = keepAlivePromise;
 }

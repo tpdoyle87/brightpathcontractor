@@ -4,6 +4,8 @@ import {
   MapPin, 
   Phone, 
   Mail
+  //Twitter,
+  //Instagram
 } from "lucide-react";
 
 const Footer = () => {
@@ -20,7 +22,7 @@ const Footer = () => {
               Find the perfect local contractor for your home improvement and construction needs.
             </p>
           </div>
-          
+
           <div>
             <h3 className="font-heading font-semibold text-lg mb-4">Quick Links</h3>
             <ul className="space-y-2">
@@ -51,7 +53,7 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          
+
           <div>
             <h3 className="font-heading font-semibold text-lg mb-4">Popular Categories</h3>
             <ul className="space-y-2">
@@ -87,7 +89,7 @@ const Footer = () => {
               </li>
             </ul>
           </div>
-          
+
           <div>
             <h3 className="font-heading font-semibold text-lg mb-4">Contact Us</h3>
             <ul className="space-y-3">
@@ -108,7 +110,7 @@ const Footer = () => {
             </ul>
           </div>
         </div>
-        
+
         <div className="mt-12 pt-8 border-t border-gray-800 flex flex-col md:flex-row justify-between items-center">
           <p className="text-gray-400 text-sm mb-4 md:mb-0">
             &copy; {new Date().getFullYear()} BrightPath Contractors. All rights reserved.
