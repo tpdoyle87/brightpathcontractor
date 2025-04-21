@@ -4,34 +4,6 @@ import { setupVite, serveStatic, log } from "./vite";
 import { setupAdmin } from "../scripts/setup-admin";
 
 const app = express();
-
-// CRITICAL: Special handler for root path health checks
-// This ensures Replit autoscale deployment health checks work properly
-app.get("/", (req, res, next) => {
-  const userAgent = req.headers['user-agent'] || '';
-  
-  // If this looks like a health check request
-  if (userAgent.includes('HealthCheck') || 
-      userAgent.includes('kube-probe') || 
-      req.headers['x-health-check']) {
-    // Respond with a simple 200 OK and small text response
-    return res.status(200).send("OK");
-  }
-  
-  // Otherwise, proceed with normal handling (serving the React app)
-  next();
-});
-
-// Additional health check endpoints
-app.get("/health", (req, res) => {
-  res.status(200).json({ status: "ok", message: "Health check passed" });
-});
-
-app.get("/healthz", (req, res) => {
-  res.status(200).send("OK");
-});
-
-// Standard middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -96,8 +68,7 @@ app.use((req, res, next) => {
   }, () => {
     log(`serving on port ${port}`);
     
-    // After server is listening, run the admin setup as a background task
-    // so it doesn't block health checks or initial page loads
+    // Run admin setup after server is already listening
     setTimeout(async () => {
       try {
         await setupAdmin();
@@ -105,6 +76,6 @@ app.use((req, res, next) => {
       } catch (error) {
         log('Failed to set up admin user: ' + error);
       }
-    }, 2000); // Wait 2 seconds after server start to run admin setup
+    }, 3000);
   });
 })();

@@ -24,9 +24,9 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Register the dedicated endpoint in the deployment health check configuration
-  app.get("/.well-known/health", (req, res) => {
-    res.status(200).json({ status: "ok", message: "Health check passed" });
+  // Standard health check endpoint that can be used if needed
+  app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "ok" });
   });
 
   // sets up /api/register, /api/login, /api/logout, /api/user
