@@ -528,16 +528,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
             importedFromCsv: true
           };
           
-          // Try to create contractor (will fail if name already exists due to unique constraint)
+          // Try to create or update contractor
           try {
-            await storage.createContractor(contractorData as any);
-            successes.push(`Imported "${name}" successfully`);
+            // First check if contractor with this name already exists
+            const existingContractors = await storage.searchContractors(name);
+            const existingContractor = existingContractors.find(c => c.name === name);
+            
+            if (existingContractor) {
+              // Update instead of create
+              await storage.updateContractor(existingContractor.id, contractorData as any);
+              successes.push(`Updated "${name}" successfully`);
+            } else {
+              // Create new contractor
+              await storage.createContractor(contractorData as any);
+              successes.push(`Imported "${name}" successfully`);
+            }
           } catch (error) {
+            console.error("Import error for contractor:", name, error);
             // If error is due to unique constraint violation, log it as a skipped record
             if (String(error).includes('unique constraint')) {
               errors.push(`Skipped "${name}": Contractor with this name already exists`);
             } else {
-              throw error; // Rethrow other errors
+              errors.push(`Error importing "${name}": ${error?.message || String(error)}`);
             }
           }
         } catch (error: any) {
