@@ -271,12 +271,10 @@ const AdminBlog = () => {
               <p className="text-gray-500 mb-4">
                 {searchTerm ? "No blog posts match your search." : "No blog posts available."}
               </p>
-              <Button asChild>
-                <Link href="/admin/blog/new">
-                  <Plus className="h-4 w-4 mr-2" />
-                  <span>Create Your First Blog Post</span>
-                </Link>
-              </Button>
+              <Link href="/admin/blog/new" className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90">
+                <Plus className="h-4 w-4 mr-2" />
+                <span>Create Your First Blog Post</span>
+              </Link>
             </div>
           )}
         </div>
