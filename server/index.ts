@@ -5,7 +5,24 @@ import { setupAdmin } from "../scripts/setup-admin";
 
 const app = express();
 
-// Health check endpoints
+// CRITICAL: Special handler for root path health checks
+// This ensures Replit autoscale deployment health checks work properly
+app.get("/", (req, res, next) => {
+  const userAgent = req.headers['user-agent'] || '';
+  
+  // If this looks like a health check request
+  if (userAgent.includes('HealthCheck') || 
+      userAgent.includes('kube-probe') || 
+      req.headers['x-health-check']) {
+    // Respond with a simple 200 OK and small text response
+    return res.status(200).send("OK");
+  }
+  
+  // Otherwise, proceed with normal handling (serving the React app)
+  next();
+});
+
+// Additional health check endpoints
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok", message: "Health check passed" });
 });
