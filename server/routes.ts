@@ -1,9 +1,35 @@
-import type { Express, Request, Response } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { pool } from "./db";
 import { setupAuth } from "./auth";
 import { setupEmailTestRoutes } from "./email-test";
+import { log } from "./vite";
+
+// Custom middleware function for handling health checks
+function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) {
+  // For root path, always return 200 OK in production mode
+  if (process.env.NODE_ENV === 'production' && req.path === '/') {
+    console.log(`HEALTH: ${req.method} ${req.path} from ${req.ip} UA: ${req.get('User-Agent') || 'none'}`);
+    
+    // Very aggressive health check detection for all automated checks
+    const isLikelyHealthCheck = 
+      req.method === 'HEAD' || 
+      req.query.health !== undefined ||
+      req.query.ping !== undefined ||
+      (req.get('User-Agent') || '').toLowerCase().includes('bot') ||
+      (req.get('User-Agent') || '').toLowerCase().includes('health') ||
+      (req.get('User-Agent') || '').toLowerCase().includes('check') ||
+      !req.get('User-Agent');  // No user agent is often a health check
+      
+    if (isLikelyHealthCheck) {
+      console.log('Health check detected - responding with 200 OK');
+      return res.status(200).send('OK');
+    }
+  }
+  
+  next();
+}
 import { 
   insertContractorSchema,
   insertBlogPostSchema,
@@ -42,7 +68,11 @@ try {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Production health check middleware - runs before all routes
+  // Register our root path health check middleware first 
+  // This must run before all other middleware to ensure it catches health checks
+  app.use(healthCheckMiddleware);
+  
+  // Production health check middleware - runs before all routes (as a backup)
   if (process.env.NODE_ENV === 'production') {
     // Special handling for health checks and redirects
     app.use((req, res, next) => {

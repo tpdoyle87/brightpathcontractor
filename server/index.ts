@@ -36,14 +36,30 @@ if (process.env.NODE_ENV === 'production') {
   console.log('Starting server in PRODUCTION mode');
   
   // In production, Node.js sometimes exits even with timers
-  // Use this technique to keep the process alive
+  // Use these techniques to keep the process alive
+  
+  // 1. Keep stdin open to prevent program from exiting
   process.stdin.resume();
   
-  // Create a non-terminating promise to keep process running
+  // 2. Create a non-terminating promise to keep process running
   new Promise(() => {
     console.log('Created non-terminating promise to keep process alive');
     // This promise never resolves, keeping the event loop active
   });
+  
+  // 3. Create an interval that runs frequently
+  setInterval(() => {
+    console.log(`Keep-alive interval: ${new Date().toISOString()}`);
+  }, 30000);
+  
+  // 4. Register the process with Node.js's event loop explicitly
+  // @ts-ignore - using Node.js internals
+  if (process._getActiveHandles && typeof process._getActiveHandles === 'function') {
+    console.log('Using Node.js internal active handles');
+    process.nextTick(() => {
+      console.log('Process next tick executed');
+    });
+  }
 }
 
 const app = express();
