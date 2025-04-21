@@ -24,40 +24,8 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Health check endpoints for deployment
-  app.get("/health", (req, res) => {
-    res.status(200).json({ status: "ok", message: "BrightPath Contractors API is running" });
-  });
-  
-  // Additional health check endpoint compatible with Kubernetes and other platforms
-  app.get("/healthz", (req, res) => {
-    res.status(200).send("OK");
-  });
-  
-  // Root health check that only responds to API requests, not browser requests
-  app.get("/", (req, res, next) => {
-    // Check if it's a health check request (not a browser)
-    // Health checks typically don't include Accept: text/html
-    const acceptHeader = req.headers.accept || '';
-    const userAgent = req.headers['user-agent'] || '';
-    
-    // If it's a health check request or has a special header
-    if (
-      req.headers['x-health-check'] === 'true' || 
-      (acceptHeader && !acceptHeader.includes('text/html')) ||
-      userAgent.includes('GoogleHC') || // Google health checker
-      userAgent.includes('kube-probe') || // Kubernetes health checker
-      userAgent.includes('ELB-HealthChecker') || // AWS health checker
-      userAgent.includes('UptimeRobot') || // UptimeRobot health checker
-      userAgent.includes('Pingdom') // Pingdom health checker
-    ) {
-      return res.status(200).json({ status: "ok", message: "Health check passed" });
-    }
-    
-    // For regular browser requests, continue to the next middleware
-    // which will serve the React app
-    next();
-  });
+  // Health check routes are now handled at the application level in server/index.ts
+  // This ensures they respond instantly, before any other middleware
 
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
