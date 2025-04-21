@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import { Contractor, BlogPost, ContactRequest, Category } from "@shared/schema";
 import { Link, useLocation } from "wouter";
+import AdminSidebar from "@/components/admin/admin-sidebar";
 import { 
   Card, 
   CardContent, 
@@ -148,7 +149,7 @@ const AdminDashboard = () => {
       </Helmet>
       
       <div className="min-h-screen bg-gray-100 flex">
-        <Sidebar activePage="dashboard" />
+        <AdminSidebar activePage="dashboard" />
         
         <div className="flex-1 p-6 overflow-auto">
           <div className="mb-8">
