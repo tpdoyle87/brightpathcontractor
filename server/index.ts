@@ -42,13 +42,12 @@ if (process.env.NODE_ENV === 'production') {
   // Make sure process.env doesn't get optimized away
   process.env.SERVER_ALIVE = 'true';
 
-// Import fs module
-import * as fs from 'fs';
+import fs from 'fs/promises';
   
   // Function to update heartbeat file
   const updateHeartbeat = async () => {
     try {
-      await fs.promises.writeFile('heartbeat.txt', `Server alive at ${new Date().toISOString()}`);
+      await fs.writeFile('heartbeat.txt', `Server alive at ${new Date().toISOString()}`);
       console.log(`Heartbeat updated at ${new Date().toISOString()}`);
     } catch (err) {
       console.error('Error updating heartbeat file:', err);
