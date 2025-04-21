@@ -83,6 +83,7 @@ export const insertContractorSchema = createInsertSchema(contractors).pick({
   location: true,
   city: true,
   state: true,
+  zipcode: true,
   phoneNumber: true,
   email: true,
   website: true,
