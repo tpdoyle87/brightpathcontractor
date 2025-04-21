@@ -1,6 +1,15 @@
 import type { Express } from "express";
 import { transporter, sendEmail } from "./email-service";
 
+interface ConfigStatus {
+  configured: boolean;
+  host: string | null;
+  port: string | null;
+  user: string | null;
+  secure: boolean;
+  errors: string[];
+}
+
 export function setupEmailTestRoutes(app: Express) {
   // Route to check SMTP configuration
   app.get("/api/admin/email/config", async (req, res) => {
@@ -10,7 +19,7 @@ export function setupEmailTestRoutes(app: Express) {
       }
       
       // Check if SMTP is properly configured
-      const configStatus = {
+      const configStatus: ConfigStatus = {
         configured: Boolean(process.env.EMAIL_HOST && 
                            process.env.EMAIL_PORT && 
                            process.env.EMAIL_USER && 
@@ -25,7 +34,7 @@ export function setupEmailTestRoutes(app: Express) {
       };
       
       if (!configStatus.configured) {
-        const missingVars = [];
+        const missingVars: string[] = [];
         if (!process.env.EMAIL_HOST) missingVars.push('EMAIL_HOST');
         if (!process.env.EMAIL_PORT) missingVars.push('EMAIL_PORT');
         if (!process.env.EMAIL_USER) missingVars.push('EMAIL_USER');
@@ -51,7 +60,8 @@ export function setupEmailTestRoutes(app: Express) {
       try {
         await transporter.verify();
         res.json({ success: true, message: "SMTP connection verified successfully" });
-      } catch (error) {
+      } catch (err) {
+        const error = err as Error;
         console.error("SMTP verification error:", error);
         res.status(500).json({ 
           success: false, 
@@ -98,7 +108,8 @@ export function setupEmailTestRoutes(app: Express) {
             message: "Failed to send test email. Check server logs for details." 
           });
         }
-      } catch (error) {
+      } catch (err) {
+        const error = err as Error;
         console.error("Test email error:", error);
         res.status(500).json({ 
           success: false, 
@@ -147,7 +158,8 @@ export function setupEmailTestRoutes(app: Express) {
           success: true, 
           message: "SMTP configuration updated successfully and connection verified" 
         });
-      } catch (error) {
+      } catch (err) {
+        const error = err as Error;
         console.error("SMTP verification error after update:", error);
         res.status(500).json({ 
           success: false, 

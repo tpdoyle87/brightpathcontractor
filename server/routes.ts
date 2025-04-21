@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
+import { setupEmailTestRoutes } from "./email-test";
 import { 
   insertContractorSchema,
   insertBlogPostSchema,
@@ -25,6 +26,9 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 export async function registerRoutes(app: Express): Promise<Server> {
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
+  
+  // Setup email test routes
+  setupEmailTestRoutes(app);
   
   // Set up multer for file upload
   const upload = multer({
