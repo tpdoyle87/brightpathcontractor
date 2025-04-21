@@ -86,8 +86,7 @@ const ContactPage = () => {
                     </div>
                     <h3 className="font-heading font-medium text-lg mb-2">Our Location</h3>
                     <p className="text-gray-600">
-                      123 Construction Ave,<br/>
-                      Portland, OR 97205
+                      Orlando, FL
                     </p>
                   </CardContent>
                 </Card>
@@ -99,7 +98,7 @@ const ContactPage = () => {
                     </div>
                     <h3 className="font-heading font-medium text-lg mb-2">Phone Number</h3>
                     <p className="text-gray-600">
-                      (555) 123-4567<br/>
+                      (479) 397-2125<br/>
                       Mon-Fri 9AM-5PM
                     </p>
                   </CardContent>
@@ -112,8 +111,7 @@ const ContactPage = () => {
                     </div>
                     <h3 className="font-heading font-medium text-lg mb-2">Email Address</h3>
                     <p className="text-gray-600">
-                      info@brightpathcontractors.com<br/>
-                      support@brightpathcontractors.com
+                      info@brightpathcontractors.com
                     </p>
                   </CardContent>
                 </Card>
