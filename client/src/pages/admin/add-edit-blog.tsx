@@ -88,7 +88,7 @@ const Sidebar = ({ activePage = "dashboard" }: { activePage?: string }) => {
         </Link>
       </nav>
       
-      <div className="absolute bottom-4 left-4 right-4">
+      <div className="mt-8">
         <Button 
           variant="outline" 
           className="w-full flex items-center" 
@@ -400,7 +400,7 @@ const AddEditBlog = () => {
                                 <Input 
                                   type="date" 
                                   className="pl-10"
-                                  value={field.value ? format(new Date(field.value), "yyyy-MM-dd") : ""}
+                                  value={field.value ? new Date(field.value).toISOString().split('T')[0] : ""}
                                   onChange={(e) => {
                                     const date = e.target.value ? new Date(e.target.value) : new Date();
                                     field.onChange(date.toISOString());
