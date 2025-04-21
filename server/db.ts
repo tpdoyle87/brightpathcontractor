@@ -151,10 +151,15 @@ if (process.env.NODE_ENV === 'production') {
     }, 60000); // Every minute
   });
   
-  // Append this to the exported objects to prevent it from being optimized away
-  // Store the keepalive promise but don't export it
-  const _keepAlivePromise = keepAlivePromise;
-}
+  });
 
-// Export the keepalive promise separately
-export { _keepAlivePromise };
+  // Create a keepalive promise that never resolves
+  const keepAlivePromise = new Promise(() => {
+    setInterval(() => {
+      console.log(`Database keepalive: ${new Date().toISOString()}`);
+    }, 60000);
+  });
+
+  // Export the keepalive promise
+  export const _keepAlivePromise = keepAlivePromise;
+}
