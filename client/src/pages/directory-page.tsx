@@ -83,6 +83,17 @@ const DirectoryPage = () => {
     }
   }, [searchParams]);
   
+  // State to track if we should execute search (from either URL params or form submission)
+  const [shouldSearch, setShouldSearch] = useState<boolean>(false);
+  
+  // Check if we have search params from URL on initial load
+  useEffect(() => {
+    const hasSearchParams = searchLocationInput || (searchCategoryId && searchCategoryId !== "all");
+    if (hasSearchParams) {
+      setShouldSearch(true);
+    }
+  }, [searchLocationInput, searchCategoryId]);
+  
   // Handle search form submission
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -91,12 +102,13 @@ const DirectoryPage = () => {
     if (searchLocation) params.set("location", searchLocation);
     if (searchCategoryId && searchCategoryId !== "all") params.set("category", searchCategoryId);
     
+    setShouldSearch(true);
     setLocation(`/directory?${params.toString()}`);
   };
 
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/search", searchLocation, searchCategoryId],
-    enabled: !!searchLocation || (!!searchCategoryId && searchCategoryId !== "all"),
+    enabled: shouldSearch && (!!searchLocation || (!!searchCategoryId && searchCategoryId !== "all")),
     queryFn: async () => {
       // Build URL with all search parameters
       const url = new URL("/api/search", window.location.origin);
@@ -111,7 +123,7 @@ const DirectoryPage = () => {
 
   const { data: allContractors, isLoading: allContractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors"],
-    enabled: !searchLocation && (!searchCategoryId || searchCategoryId === "all"),
+    enabled: !shouldSearch || (!searchLocation && (!searchCategoryId || searchCategoryId === "all")),
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({

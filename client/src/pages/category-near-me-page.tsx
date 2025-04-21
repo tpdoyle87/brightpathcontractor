@@ -58,6 +58,19 @@ const CategoryNearMePage = () => {
   
   const category = categories?.find(c => c.slug === categorySlug);
   
+  // Check if we have URL parameters from a search on the home page
+  useEffect(() => {
+    // Get the search params
+    const urlParams = new URLSearchParams(window.location.search);
+    const locationParam = urlParams.get("location");
+    
+    // If there's a location param, use it and trigger search
+    if (locationParam) {
+      setSearchLocationInput(locationParam);
+      setIsSearched(true);
+    }
+  }, []);
+  
   // Search contractors by category and location
   const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/search", searchLocation, category?.id?.toString()],
