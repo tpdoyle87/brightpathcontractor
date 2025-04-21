@@ -79,25 +79,24 @@ const ContractorDetailPage = () => {
   }, [allContractors, categories, params]);
   
   // Fetch the specific contractor once we have the ID
-  const { data: contractor, isLoading: contractorLoading } = useQuery<Contractor, Error, Contractor>({
+  const { data: contractor, isLoading: contractorLoading } = useQuery({
     queryKey: ["/api/contractors", contractorId],
     enabled: !!contractorId,
     // Use individual found contractor from the all contractors list instead of fetching again
     initialData: contractorId && allContractors ? 
       allContractors.find(c => c.id === contractorId) || undefined : 
-      undefined,
-    onSuccess: (data) => {
-      console.log("Successfully loaded contractor data:", data);
-    },
-    onError: (error) => {
-      console.error("Error loading contractor data:", error);
-    }
+      undefined
   });
   
   const isLoading = contractorsLoading || categoriesLoading || contractorLoading;
   
+  type HoursItem = {
+    day: string;
+    hours: string;
+  };
+  
   // Format hours for display
-  const formatHours = (hoursString: string | null) => {
+  const formatHours = (hoursString: string | null): HoursItem[] => {
     if (!hoursString) return [];
     
     try {
@@ -105,11 +104,10 @@ const ContractorDetailPage = () => {
       return hoursString
         .split(', ')
         .map(dayHours => {
-          const [day, hours] = dayHours.split(': ');
-          return { 
-            day, 
-            hours: hours.replace(/[\[\]]/g, '') 
-          };
+          const parts = dayHours.split(': ');
+          const day = parts[0] || '';
+          const hours = parts.length > 1 ? parts[1].replace(/[\[\]]/g, '') : '';
+          return { day, hours };
         });
     } catch (error) {
       return [];
@@ -282,7 +280,7 @@ const ContractorDetailPage = () => {
                       <div className="mt-6">
                         <h2 className="text-xl font-semibold mb-3">Services & Amenities</h2>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                          {contractor.amenities.split(',').map((amenity, index) => (
+                          {contractor.amenities.split(',').map((amenity: string, index: number) => (
                             <div key={index} className="flex items-center">
                               <Check className="h-4 w-4 text-green-500 mr-2" />
                               <span>{amenity.trim()}</span>
@@ -378,7 +376,7 @@ const ContractorDetailPage = () => {
                           </div>
                           
                           <div className="pl-7">
-                            {formatHours(contractor.openingHours).map((item, index) => (
+                            {formatHours(contractor.openingHours).map((item: HoursItem, index: number) => (
                               <div key={index} className="flex justify-between text-sm py-1">
                                 <span className="font-medium w-24">{item.day}</span>
                                 <span className="text-gray-600">{item.hours}</span>
@@ -390,71 +388,7 @@ const ContractorDetailPage = () => {
                     </CardContent>
                   </Card>
                   
-                  <Card>
-                    <CardHeader>
-                      <CardTitle>Listing Details</CardTitle>
-                      <CardDescription>Information about this listing</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-500">Listed Under</span>
-                          <span className="font-medium">{category?.name || 'General Contractors'}</span>
-                        </div>
-                        
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-500">Verified Business</span>
-                          <span className="font-medium">{contractor.isVerified ? 'Yes' : 'No'}</span>
-                        </div>
-                        
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-500">Featured Listing</span>
-                          <span className="font-medium">{contractor.hasActiveSubscription ? 'Yes' : 'No'}</span>
-                        </div>
-                        
-                        <div className="flex justify-between text-sm">
-                          <span className="text-gray-500">Rating</span>
-                          <span className="font-medium flex items-center">
-                            <Star className="h-3 w-3 text-yellow-400 fill-yellow-400 mr-1" />
-                            {Number(contractor.rating) ? (Number(contractor.rating) / 10).toFixed(1) : "0.0"} 
-                            <span className="text-gray-600 ml-1">({contractor.reviewCount || 0})</span>
-                          </span>
-                        </div>
-                        
-                        {contractor.phoneNumber && (
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-500">Phone</span>
-                            <span className="font-medium">
-                              <a 
-                                href={`tel:${contractor.phoneNumber}`} 
-                                className="text-primary hover:underline flex items-center"
-                              >
-                                <Phone className="h-3 w-3 mr-1" />
-                                {contractor.phoneNumber}
-                              </a>
-                            </span>
-                          </div>
-                        )}
-                        
-                        {contractor.website && (
-                          <div className="flex justify-between text-sm">
-                            <span className="text-gray-500">Website</span>
-                            <span className="font-medium">
-                              <a 
-                                href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary hover:underline flex items-center"
-                              >
-                                <ExternalLink className="h-3 w-3 mr-1" />
-                                {new URL(contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`).hostname.replace('www.', '')}
-                              </a>
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+
                 </div>
               </div>
             ) : (
