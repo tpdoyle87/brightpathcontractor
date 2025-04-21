@@ -1,5 +1,5 @@
-import type { Express } from "express";
-import { transporter, sendEmail } from "./email-service";
+import { Express, Request, Response } from 'express';
+import { transporter, sendEmail } from './email-service';
 
 interface ConfigStatus {
   configured: boolean;
@@ -11,165 +11,113 @@ interface ConfigStatus {
 }
 
 export function setupEmailTestRoutes(app: Express) {
-  // Route to check SMTP configuration
-  app.get("/api/admin/email/config", async (req, res) => {
+  // Route to test email configuration
+  app.get('/api/admin/email/config', async (req, res) => {
     try {
+      // Check if the user is authenticated and is an admin
       if (!req.isAuthenticated() || !req.user.isAdmin) {
-        return res.status(403).json({ error: "Unauthorized" });
+        return res.status(403).json({ error: 'Unauthorized access' });
       }
       
-      // Check if SMTP is properly configured
       const configStatus: ConfigStatus = {
-        configured: Boolean(process.env.EMAIL_HOST && 
-                           process.env.EMAIL_PORT && 
-                           process.env.EMAIL_USER && 
-                           process.env.EMAIL_PASS),
-        host: process.env.EMAIL_HOST || null,
-        port: process.env.EMAIL_PORT || null,
-        user: process.env.EMAIL_USER ? 
-              `${process.env.EMAIL_USER.slice(0, 3)}...${process.env.EMAIL_USER.split('@')[1] || ''}` : 
-              null,
+        configured: Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS),
+        host: process.env.EMAIL_HOST || 'smtp.gmail.com',
+        port: process.env.EMAIL_PORT || '587',
+        user: process.env.EMAIL_USER || null,
         secure: process.env.EMAIL_SECURE === 'true',
         errors: []
       };
       
-      if (!configStatus.configured) {
-        const missingVars: string[] = [];
-        if (!process.env.EMAIL_HOST) missingVars.push('EMAIL_HOST');
-        if (!process.env.EMAIL_PORT) missingVars.push('EMAIL_PORT');
-        if (!process.env.EMAIL_USER) missingVars.push('EMAIL_USER');
-        if (!process.env.EMAIL_PASS) missingVars.push('EMAIL_PASS');
-        
-        configStatus.errors.push(`Missing required environment variables: ${missingVars.join(', ')}`);
-      }
+      // Add missing variables to errors
+      if (!process.env.EMAIL_USER) configStatus.errors.push('EMAIL_USER is missing');
+      if (!process.env.EMAIL_PASS) configStatus.errors.push('EMAIL_PASS is missing');
       
-      res.json(configStatus);
+      return res.json(configStatus);
     } catch (error) {
-      console.error("Error checking email config:", error);
-      res.status(500).json({ error: "Failed to check email configuration" });
+      console.error('Error checking email configuration:', error);
+      return res.status(500).json({ error: 'Failed to check email configuration' });
     }
   });
-  
+
   // Route to verify SMTP connection
-  app.post("/api/admin/email/verify", async (req, res) => {
+  app.post('/api/admin/email/verify', async (req, res) => {
     try {
+      // Check if the user is authenticated and is an admin
       if (!req.isAuthenticated() || !req.user.isAdmin) {
-        return res.status(403).json({ error: "Unauthorized" });
+        return res.status(403).json({ error: 'Unauthorized access' });
       }
       
-      try {
-        await transporter.verify();
-        res.json({ success: true, message: "SMTP connection verified successfully" });
-      } catch (err) {
-        const error = err as Error;
-        console.error("SMTP verification error:", error);
-        res.status(500).json({ 
+      if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+        return res.status(400).json({ 
           success: false, 
-          message: "Failed to verify SMTP connection", 
-          error: error.message 
+          message: 'Email configuration is incomplete' 
         });
       }
+      
+      // For Gmail, ensure we have defaults set
+      if (process.env.EMAIL_USER.endsWith('@gmail.com') && !process.env.EMAIL_HOST) {
+        process.env.EMAIL_HOST = 'smtp.gmail.com';
+        process.env.EMAIL_PORT = '587';
+        process.env.EMAIL_SECURE = 'false';
+      }
+      
+      // Verify connection to SMTP server
+      await transporter.verify();
+      
+      return res.json({ success: true });
     } catch (error) {
-      console.error("Error verifying email:", error);
-      res.status(500).json({ error: "Failed to verify email configuration" });
+      console.error('Error verifying SMTP connection:', error);
+      return res.status(500).json({ 
+        success: false, 
+        message: error instanceof Error ? error.message : 'Unknown error' 
+      });
     }
   });
-  
+
   // Route to send a test email
-  app.post("/api/admin/email/test", async (req, res) => {
+  app.post('/api/admin/email/test', async (req, res) => {
     try {
+      // Check if the user is authenticated and is an admin
       if (!req.isAuthenticated() || !req.user.isAdmin) {
-        return res.status(403).json({ error: "Unauthorized" });
+        return res.status(403).json({ error: 'Unauthorized access' });
       }
       
       const { to } = req.body;
+      
       if (!to) {
-        return res.status(400).json({ error: "Recipient email is required" });
+        return res.status(400).json({ error: 'Recipient email is required' });
       }
       
-      try {
-        const result = await sendEmail({
-          to,
-          subject: "BrightPath Contractors - Test Email",
-          html: `
-            <h2>SMTP Configuration Test</h2>
-            <p>This is a test email from BrightPath Contractors to verify that your SMTP configuration is working correctly.</p>
-            <p>If you received this email, your email service is properly configured!</p>
-            <hr>
-            <p><small>Sent: ${new Date().toISOString()}</small></p>
-          `
-        });
-        
-        if (result) {
-          res.json({ success: true, message: "Test email sent successfully" });
-        } else {
-          res.status(500).json({ 
-            success: false, 
-            message: "Failed to send test email. Check server logs for details." 
-          });
-        }
-      } catch (err) {
-        const error = err as Error;
-        console.error("Test email error:", error);
-        res.status(500).json({ 
-          success: false, 
-          message: "Failed to send test email", 
-          error: error.message 
-        });
+      const success = await sendEmail({
+        to,
+        subject: 'BrightPath Contractors - Email Test',
+        html: `
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #ddd; border-radius: 5px;">
+            <h1 style="color: #f59e0b; margin-bottom: 20px;">Email Test Successful</h1>
+            <p>This email confirms that your email service is configured correctly.</p>
+            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+            <p>
+              <strong>System Information:</strong><br>
+              Sent from: ${process.env.EMAIL_USER}<br>
+              Server: ${process.env.EMAIL_HOST || 'smtp.gmail.com'}<br>
+              Time: ${new Date().toLocaleString()}
+            </p>
+            <p style="color: #666; font-size: 12px; margin-top: 30px;">
+              This is an automated email sent from BrightPath Contractors.
+              If you did not request this test, please disregard this message.
+            </p>
+          </div>
+        `
+      });
+      
+      if (success) {
+        return res.json({ success: true });
+      } else {
+        return res.status(500).json({ error: 'Failed to send email' });
       }
     } catch (error) {
-      console.error("Error sending test email:", error);
-      res.status(500).json({ error: "Failed to send test email" });
-    }
-  });
-  
-  // Route to update email configuration
-  app.post("/api/admin/email/config", async (req, res) => {
-    try {
-      if (!req.isAuthenticated() || !req.user.isAdmin) {
-        return res.status(403).json({ error: "Unauthorized" });
-      }
-      
-      const { host, port, user, pass, secure } = req.body;
-      
-      if (!host || !port || !user || !pass) {
-        return res.status(400).json({ 
-          error: "Missing required configuration parameters",
-          missingFields: [
-            !host ? 'host' : null,
-            !port ? 'port' : null,
-            !user ? 'user' : null,
-            !pass ? 'pass' : null
-          ].filter(Boolean)
-        });
-      }
-      
-      // Update environment variables
-      process.env.EMAIL_HOST = host;
-      process.env.EMAIL_PORT = port.toString();
-      process.env.EMAIL_USER = user;
-      process.env.EMAIL_PASS = pass;
-      process.env.EMAIL_SECURE = secure ? 'true' : 'false';
-      
-      // Create a new transporter with updated config
-      try {
-        await transporter.verify();
-        res.json({ 
-          success: true, 
-          message: "SMTP configuration updated successfully and connection verified" 
-        });
-      } catch (err) {
-        const error = err as Error;
-        console.error("SMTP verification error after update:", error);
-        res.status(500).json({ 
-          success: false, 
-          message: "SMTP configuration updated but connection verification failed", 
-          error: error.message 
-        });
-      }
-    } catch (error) {
-      console.error("Error updating email config:", error);
-      res.status(500).json({ error: "Failed to update email configuration" });
+      console.error('Error sending test email:', error);
+      return res.status(500).json({ error: 'Failed to send test email' });
     }
   });
 }

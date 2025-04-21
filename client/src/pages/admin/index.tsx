@@ -29,9 +29,11 @@ import {
   Plus,
   Edit,
   Trash2,
-  Loader2
+  Loader2,
+  Settings
 } from "lucide-react";
 import { format } from "date-fns";
+import { EmailTestForm } from "@/components/admin/email-test-form";
 
 const Sidebar = ({ activePage = "dashboard" }: { activePage?: string }) => {
   const { logoutMutation } = useAuth();
@@ -232,7 +234,7 @@ const AdminDashboard = () => {
             </Card>
           </div>
           
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <Card>
               <CardHeader>
                 <div className="flex items-center justify-between">
@@ -324,6 +326,59 @@ const AdminDashboard = () => {
                 )}
               </CardContent>
             </Card>
+          </div>
+          
+          {/* Email Testing Section */}
+          <div className="mb-8">
+            <h2 className="text-xl font-heading font-semibold mb-4 flex items-center gap-2">
+              <Settings className="h-5 w-5 text-primary" />
+              System Settings
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <EmailTestForm />
+              </div>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Email Configuration</CardTitle>
+                  <CardDescription>Current email service settings</CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <h3 className="text-sm font-medium mb-1">Email Service Status</h3>
+                      <p className="text-sm">
+                        {process.env.EMAIL_USER ? (
+                          <span className="text-green-600 font-medium flex items-center gap-1">
+                            <span className="inline-block w-2 h-2 rounded-full bg-green-600"></span>
+                            Connected to {process.env.EMAIL_HOST || 'smtp.gmail.com'}
+                          </span>
+                        ) : (
+                          <span className="text-yellow-600 font-medium flex items-center gap-1">
+                            <span className="inline-block w-2 h-2 rounded-full bg-yellow-600"></span>
+                            Configuration incomplete
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-medium mb-1">Sender Email</h3>
+                      <p className="text-sm">{process.env.EMAIL_USER || 'Not configured'}</p>
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-medium mb-1">Default Recipient</h3>
+                      <p className="text-sm">{process.env.EMAIL_RECIPIENT || 'Not configured'}</p>
+                    </div>
+                    <div className="pt-2">
+                      <p className="text-xs text-gray-500">
+                        Email configuration is managed through environment variables.
+                        Use the test form to verify your settings.
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
