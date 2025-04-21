@@ -1,3 +1,4 @@
+
 import { Pool, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-serverless';
 import ws from "ws";
@@ -41,7 +42,6 @@ async function testDatabaseConnection() {
       // CRITICAL FIX: This mechanism prevents the Node.js process from exiting
 
       // 1. Keep a dedicated database client connection open that never closes
-      // This creates a permanent socket connection that Node.js will maintain
       try {
         const dedicatedClient = await pool.connect();
 
@@ -50,8 +50,6 @@ async function testDatabaseConnection() {
         global._dedicatedDbClient = dedicatedClient;
 
         console.log('Established dedicated database connection to prevent server shutdown');
-
-        // Never release this client - this is intentional to keep Node.js alive
 
         // Set up a recurring health check on the dedicated connection
         // Much more frequent health check (every 10 seconds)
@@ -140,8 +138,7 @@ async function testDatabaseConnection() {
 // Run the test immediately without awaiting
 const dbConnectionPromise = testDatabaseConnection();
 
-// EXTREMELY IMPORTANT: In production, we want to make sure the main thread remains active
-// We create a perpetual promise chain that never resolves
+// Create a keepalive promise that never resolves
 const keepAlivePromise = new Promise(() => {
   setInterval(() => {
     console.log(`Database keepalive: ${new Date().toISOString()}`);
@@ -150,4 +147,3 @@ const keepAlivePromise = new Promise(() => {
 
 // Export the keepalive promise for production
 export const _keepAlivePromise = keepAlivePromise;
-}
