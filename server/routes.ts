@@ -24,39 +24,9 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Health check endpoints for deployment
-  app.get("/", (req, res) => {
-    const acceptHeader = req.headers.accept || '';
-    
-    // Send HTML for browser requests
-    if (acceptHeader.includes('text/html')) {
-      res.status(200).send(`
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <title>BrightPath Contractors API</title>
-            <style>
-              body { font-family: Arial, sans-serif; margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f5f5f5; }
-              .container { text-align: center; padding: 2rem; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-              h1 { color: #2563EB; }
-              p { margin: 1rem 0; }
-              .status { display: inline-block; padding: 0.5rem 1rem; background: #dcfce7; color: #166534; border-radius: 9999px; font-weight: 500; }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <h1>BrightPath Contractors</h1>
-              <p>API Status: <span class="status">Running</span></p>
-              <p>This is the API server for BrightPath Contractors.</p>
-              <p>Visit <a href="/directory">/directory</a> to browse the contractor directory.</p>
-            </div>
-          </body>
-        </html>
-      `);
-    } else {
-      // Send JSON for API requests
-      res.status(200).json({ status: "ok", message: "BrightPath Contractors API is running" });
-    }
+  // Health check endpoint for deployment (at /health instead of /)
+  app.get("/health", (req, res) => {
+    res.status(200).json({ status: "ok", message: "BrightPath Contractors API is running" });
   });
 
   // sets up /api/register, /api/login, /api/logout, /api/user

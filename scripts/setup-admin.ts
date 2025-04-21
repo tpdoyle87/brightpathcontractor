@@ -1,16 +1,12 @@
 import { db } from '../server/db';
 import { storage } from '../server/storage';
-import { scrypt, randomBytes } from 'crypto';
-import { promisify } from 'util';
+import bcrypt from 'bcrypt';
 import { users } from '../shared/schema';
 import { eq } from 'drizzle-orm';
 
-const scryptAsync = promisify(scrypt);
-
 async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-  return `${buf.toString("hex")}.${salt}`;
+  // Use bcrypt for consistent hashing with auth.ts
+  return bcrypt.hash(password, 10);
 }
 
 export async function setupAdmin() {
@@ -53,6 +49,26 @@ export async function setupAdmin() {
           .set({ isAdmin: true })
           .where(eq(users.email, adminEmail));
         console.log('Admin privileges updated successfully.');
+      }
+      
+      // Reset admin password to make sure it works with current auth
+      if (process.env.RESET_ADMIN_PASSWORD === 'true') {
+        console.log('Resetting admin password...');
+        const hashedPassword = await hashPassword('Tyiou*18!@#');
+        
+        if (existingAdminByEmail) {
+          await db
+            .update(users)
+            .set({ password: hashedPassword })
+            .where(eq(users.email, adminEmail));
+        } else if (existingAdminByUsername) {
+          await db
+            .update(users)
+            .set({ password: hashedPassword })
+            .where(eq(users.username, adminUsername));
+        }
+        
+        console.log('Admin password reset successfully.');
       }
       
       return;
