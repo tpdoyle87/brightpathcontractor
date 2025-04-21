@@ -77,8 +77,8 @@ updateHeartbeat();
   // Strategy 6: Handle the exit event to detect issues
   process.on('exit', (code) => {
     console.error(`Process is about to exit with code: ${code}`);
-    // Try to write a final log before exiting
-    fs.writeFileSync(heartbeatFile, `Server EXITING at ${new Date().toISOString()} with code ${code}`);
+    // Only log the exit, don't try to write to filesystem in production
+    console.log(`Server EXITING at ${new Date().toISOString()} with code ${code}`);
   });
   
   console.log('Multiple keep-alive strategies implemented for production');
