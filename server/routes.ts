@@ -289,7 +289,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Blog posts
   app.post("/api/admin/blog", async (req, res) => {
     try {
-      const validatedData = insertBlogPostSchema.parse(req.body);
+      // Handle the case where publishedAt may come as a string from the client
+      let data = req.body;
+      if (data.publishedAt && typeof data.publishedAt === 'string') {
+        try {
+          // Convert string to Date object
+          data = {
+            ...data,
+            publishedAt: new Date(data.publishedAt)
+          };
+        } catch (e) {
+          return res.status(400).json({ 
+            error: [{ 
+              path: ["publishedAt"],
+              message: "Invalid date format. Please provide a valid date." 
+            }]
+          });
+        }
+      }
+
+      const validatedData = insertBlogPostSchema.parse(data);
       const post = await storage.createBlogPost(validatedData);
       res.status(201).json(post);
     } catch (error) {
@@ -303,7 +322,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/blog/:id", async (req, res) => {
     try {
       const id = Number(req.params.id);
-      const validatedData = insertBlogPostSchema.partial().parse(req.body);
+      
+      // Handle the case where publishedAt may come as a string from the client
+      let data = req.body;
+      if (data.publishedAt && typeof data.publishedAt === 'string') {
+        try {
+          // Convert string to Date object
+          data = {
+            ...data,
+            publishedAt: new Date(data.publishedAt)
+          };
+        } catch (e) {
+          return res.status(400).json({ 
+            error: [{ 
+              path: ["publishedAt"],
+              message: "Invalid date format. Please provide a valid date." 
+            }]
+          });
+        }
+      }
+      
+      const validatedData = insertBlogPostSchema.partial().parse(data);
       const post = await storage.updateBlogPost(id, validatedData);
       
       if (!post) {
