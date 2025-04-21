@@ -56,6 +56,7 @@ export const contractors = pgTable("contractors", {
   location: text("location"),
   city: text("city"),
   state: text("state"),
+  zipcode: text("zipcode"),
   phoneNumber: text("phone_number"),
   email: text("email"),
   website: text("website"),
