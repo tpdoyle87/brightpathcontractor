@@ -152,6 +152,6 @@ if (process.env.NODE_ENV === 'production') {
   });
   
   // Append this to the exported objects to prevent it from being optimized away
-  // @ts-ignore
-  exports._keepAlivePromise = keepAlivePromise;
+  // Export the keepalive promise
+  export const _keepAlivePromise = keepAlivePromise;
 }
