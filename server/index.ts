@@ -3,6 +3,17 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAdmin } from "../scripts/setup-admin";
 
+// Add global type declarations
+declare global {
+  namespace NodeJS {
+    interface Global {
+      PORT: number;
+      _keepAliveTimerRef: NodeJS.Timeout;
+      _keepAliveServerRef: any;
+    }
+  }
+}
+
 // Global reference to keep the process running in production
 // This MUST be declared at the top level to prevent garbage collection
 let _keepAliveTimer: NodeJS.Timeout;
@@ -19,6 +30,21 @@ process.on('uncaughtException', (error) => {
   console.error('Uncaught Exception:', error);
   // In production, we should log these errors but not crash the server
 });
+
+// Production-specific checks and optimizations
+if (process.env.NODE_ENV === 'production') {
+  console.log('Starting server in PRODUCTION mode');
+  
+  // In production, Node.js sometimes exits even with timers
+  // Use this technique to keep the process alive
+  process.stdin.resume();
+  
+  // Create a non-terminating promise to keep process running
+  new Promise(() => {
+    console.log('Created non-terminating promise to keep process alive');
+    // This promise never resolves, keeping the event loop active
+  });
+}
 
 const app = express();
 app.use(express.json());
@@ -116,25 +142,52 @@ app.use((req, res, next) => {
       serveStatic(app);
     }
 
-    // Start listening on the port
-    const port = 5000;
-    server.listen({
-      port,
-      host: "0.0.0.0",
-      reusePort: true,
-    }, () => {
-      log(`Server running and listening on port ${port}`);
-      
-      // Run admin setup after server is already listening
-      setTimeout(async () => {
-        try {
-          await setupAdmin();
-          log('Admin setup completed');
-        } catch (error) {
-          log('Failed to set up admin user: ' + error);
+    // Start listening on the port, with fallback options
+    // Try preferred port first, then fall back to alternate ports
+    const preferredPort = process.env.PORT ? parseInt(process.env.PORT) : 5000;
+    const alternatePorts = [5001, 5002, 5003, 3000, 3001, 8080, 8081];
+    
+    // Function to attempt binding to a port
+    // Try to start the server with port fallbacks
+    const startServer = (port: number, attempt = 0) => {
+      server.on('error', (error: NodeJS.ErrnoException) => {
+        if (error.code === 'EADDRINUSE' && attempt < alternatePorts.length) {
+          // Current port is in use, try the next one
+          const nextPort = alternatePorts[attempt];
+          log(`Port ${port} is in use, trying port ${nextPort}...`);
+          setTimeout(() => {
+            startServer(nextPort, attempt + 1);
+          }, 100);
+        } else {
+          // Either we've tried all ports or it's another kind of error
+          console.error('Server error:', error);
         }
-      }, 3000);
-    });
+      });
+      
+      server.listen({
+        port,
+        host: "0.0.0.0",
+      }, () => {
+        log(`Server running and listening on port ${port}`);
+        
+        // Store the port for external reference
+        // @ts-ignore - global port reference
+        global.PORT = port;
+      
+        // Run admin setup after server is already listening
+        setTimeout(async () => {
+          try {
+            await setupAdmin();
+            log('Admin setup completed');
+          } catch (error) {
+            log('Failed to set up admin user: ' + error);
+          }
+        }, 3000);
+      });
+    };
+
+    // Start the server with the preferred port
+    startServer(preferredPort);
 
     // CRITICAL: In production, this prevents the Node.js process from exiting
     // by keeping the event loop active with this interval
@@ -189,12 +242,7 @@ app.use((req, res, next) => {
       console.log(`NODE_ENV: ${process.env.NODE_ENV}`);
       console.log(`Process ID: ${process.pid}`);
       
-      // Add unref to any other timers in the system
-      process._getActiveHandles().forEach((handle: any) => {
-        if (handle && typeof handle.unref === 'function') {
-          handle.unref();
-        }
-      });
+      // No need to access internal Node.js APIs that might not be available in all environments
       
       log('Production mode: Server keepalive and graceful shutdown handlers enabled');
     }

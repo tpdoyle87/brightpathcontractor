@@ -42,14 +42,57 @@ try {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Root health check endpoint for Replit deployment
+  // Production health check middleware - runs before all routes
+  if (process.env.NODE_ENV === 'production') {
+    // Special handling for health checks and redirects
+    app.use((req, res, next) => {
+      // CRITICAL: Always respond with 200 OK to health checks at the root path
+      // This is needed for Replit's deployment system to consider the app healthy
+      
+      // Detailed logging for every request in production to troubleshoot deployment issues
+      console.log(`[${new Date().toISOString()}] ${req.method} ${req.path} from ${req.ip} UA: ${req.get('User-Agent') || 'none'}`);
+      
+      // Very aggressive health check detection that catches all variants
+      const isRootPath = req.path === '/' || req.path === '/index.html';
+      const isHealthCheck = 
+        isRootPath && (
+          // Standard health check indicators
+          req.query.health === 'check' ||
+          req.query.ping === 'true' ||
+          req.query.status === 'check' ||
+          
+          // User agent based detection
+          (req.get('User-Agent') || '').toLowerCase().includes('health') ||
+          (req.get('User-Agent') || '').toLowerCase().includes('check') ||
+          (req.get('User-Agent') || '').toLowerCase().includes('ping') ||
+          
+          // Header based detection  
+          req.headers['x-health-check'] || 
+          (req.headers['x-forwarded-host'] || '').includes('.repl.co') ||
+          
+          // Request method based detection (often used by simple health checkers)
+          (req.method === 'HEAD') ||
+          
+          // Last resort - any GET request to the root from a non-browser
+          (req.method === 'GET' && 
+           isRootPath && 
+           !(req.get('User-Agent') || '').includes('Mozilla'))
+        );
+  
+      if (isHealthCheck) {
+        console.log(`*** Health check detected at ${new Date().toISOString()} - responding with 200 OK ***`);
+        // Always return 200 OK for health checks
+        return res.status(200).send('OK - BrightPath Contractors API is running');
+      }
+      
+      // For all other requests, continue to normal routing
+      next();
+    });
+  }
+  
+  // Root path handler for normal web requests
   app.get("/", (req, res, next) => {
-    // If it's a health check from deployment system, respond with 200
-    const userAgent = req.get('User-Agent') || '';
-    if (userAgent.includes('deployment-health-check') || req.query.health === 'check') {
-      return res.status(200).send('OK');
-    }
-    // Otherwise, continue to the next handler (which will serve the frontend)
+    // Already handled health checks above, this will only run for normal web traffic
     next();
   });
   
