@@ -74,27 +74,27 @@ const Footer = () => {
             <h3 className="font-heading font-semibold text-lg mb-4">Popular Categories</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/directory?category=general-contractors" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/general-contractors-near-me" className="text-gray-400 hover:text-white transition-colors">
                   General Contractors
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=electricians" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/electricians-near-me" className="text-gray-400 hover:text-white transition-colors">
                   Electricians
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=plumbers" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/plumbers-near-me" className="text-gray-400 hover:text-white transition-colors">
                   Plumbers
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=painters" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/painters-near-me" className="text-gray-400 hover:text-white transition-colors">
                   Painters
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=hvac-technicians" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/hvac-technicians-near-me" className="text-gray-400 hover:text-white transition-colors">
                   HVAC Technicians
                 </Link>
               </li>
