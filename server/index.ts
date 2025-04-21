@@ -42,23 +42,13 @@ if (process.env.NODE_ENV === 'production') {
   // Make sure process.env doesn't get optimized away
   process.env.SERVER_ALIVE = 'true';
 
-import fs from 'fs/promises';
-import path from 'path';
+// In production, we'll use console logging for heartbeat instead of file operations
+const updateHeartbeat = () => {
+  console.log(`Server alive at ${new Date().toISOString()}`);
+};
 
-const heartbeatFile = path.join(process.cwd(), 'heartbeat.txt');
-  
-  // Function to update heartbeat file
-  const updateHeartbeat = async () => {
-    try {
-      await fs.writeFile(heartbeatFile, `Server alive at ${new Date().toISOString()}`);
-      console.log(`Heartbeat updated at ${new Date().toISOString()}`);
-    } catch (err) {
-      console.error('Error updating heartbeat file:', err);
-    }
-  }
-  
-  // Initialize heartbeat file
-  updateHeartbeat();
+// Initialize heartbeat logging
+updateHeartbeat();
   
   // Strategy 2: Keep stdin open to prevent program from exiting
   process.stdin.resume();
