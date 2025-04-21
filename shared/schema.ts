@@ -1,7 +1,7 @@
-import { pgTable, text, serial, integer, boolean, timestamp, json, doublePrecision } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, json, jsonb, doublePrecision } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 
 // User schema for authentication
 export const users = pgTable("users", {
@@ -61,6 +61,14 @@ export const contractors = pgTable("contractors", {
   email: text("email"),
   website: text("website"),
   googleMapsUrl: text("google_maps_url"),
+  // Social media fields
+  facebookUrl: text("facebook_url"),
+  twitterUrl: text("twitter_url"),
+  instagramUrl: text("instagram_url"),
+  youtubeUrl: text("youtube_url"),
+  tiktokUrl: text("tiktok_url"),
+  socialMediaLinks: jsonb("social_media_links").default(sql`'[]'::jsonb`), // For additional platforms
+  // Geographic coordinates
   latitude: doublePrecision("latitude"),
   longitude: doublePrecision("longitude"),
   rating: integer("rating").default(0).notNull(),
@@ -88,6 +96,14 @@ export const insertContractorSchema = createInsertSchema(contractors).pick({
   email: true,
   website: true,
   googleMapsUrl: true,
+  // Social media fields
+  facebookUrl: true,
+  twitterUrl: true,
+  instagramUrl: true,
+  youtubeUrl: true,
+  tiktokUrl: true,
+  socialMediaLinks: true,
+  // Geographic and other fields
   latitude: true,
   longitude: true,
   rating: true,
