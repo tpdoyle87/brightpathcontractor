@@ -24,11 +24,6 @@ if (!process.env.STRIPE_SECRET_KEY) {
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Health check endpoint for deployments
-  app.get("/", (req, res) => {
-    res.status(200).send('BrightPath Contractors API is running');
-  });
-
   // sets up /api/register, /api/login, /api/logout, /api/user
   setupAuth(app);
   
