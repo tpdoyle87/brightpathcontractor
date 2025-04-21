@@ -24,17 +24,17 @@ const Footer = () => {
               Find the perfect local contractor for your home improvement and construction needs.
             </p>
             <div className="flex space-x-4">
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                <Facebook size={20} />
+              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Follow us on Facebook">
+                <Facebook size={20} aria-hidden="true" />
               </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                <Twitter size={20} />
+              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Follow us on Twitter">
+                <Twitter size={20} aria-hidden="true" />
               </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                <Instagram size={20} />
+              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Follow us on Instagram">
+                <Instagram size={20} aria-hidden="true" />
               </a>
-              <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                <Linkedin size={20} />
+              <a href="#" className="text-gray-400 hover:text-white transition-colors" aria-label="Connect with us on LinkedIn">
+                <Linkedin size={20} aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -43,28 +43,28 @@ const Footer = () => {
             <h3 className="font-heading font-semibold text-lg mb-4">Quick Links</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/">
-                  <a className="text-gray-400 hover:text-white transition-colors">Home</a>
+                <Link href="/" className="text-gray-400 hover:text-white transition-colors">
+                  Home
                 </Link>
               </li>
               <li>
-                <Link href="/directory">
-                  <a className="text-gray-400 hover:text-white transition-colors">Directory</a>
+                <Link href="/directory" className="text-gray-400 hover:text-white transition-colors">
+                  Directory
                 </Link>
               </li>
               <li>
-                <Link href="/blog">
-                  <a className="text-gray-400 hover:text-white transition-colors">Blog</a>
+                <Link href="/blog" className="text-gray-400 hover:text-white transition-colors">
+                  Blog
                 </Link>
               </li>
               <li>
-                <Link href="/contact">
-                  <a className="text-gray-400 hover:text-white transition-colors">Contact</a>
+                <Link href="/contact" className="text-gray-400 hover:text-white transition-colors">
+                  Contact
                 </Link>
               </li>
               <li>
-                <Link href="/auth">
-                  <a className="text-gray-400 hover:text-white transition-colors">Login / Register</a>
+                <Link href="/auth" className="text-gray-400 hover:text-white transition-colors">
+                  Login / Register
                 </Link>
               </li>
             </ul>
@@ -74,28 +74,28 @@ const Footer = () => {
             <h3 className="font-heading font-semibold text-lg mb-4">Popular Categories</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/directory?category=general-contractors">
-                  <a className="text-gray-400 hover:text-white transition-colors">General Contractors</a>
+                <Link href="/directory?category=general-contractors" className="text-gray-400 hover:text-white transition-colors">
+                  General Contractors
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=electricians">
-                  <a className="text-gray-400 hover:text-white transition-colors">Electricians</a>
+                <Link href="/directory?category=electricians" className="text-gray-400 hover:text-white transition-colors">
+                  Electricians
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=plumbers">
-                  <a className="text-gray-400 hover:text-white transition-colors">Plumbers</a>
+                <Link href="/directory?category=plumbers" className="text-gray-400 hover:text-white transition-colors">
+                  Plumbers
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=painters">
-                  <a className="text-gray-400 hover:text-white transition-colors">Painters</a>
+                <Link href="/directory?category=painters" className="text-gray-400 hover:text-white transition-colors">
+                  Painters
                 </Link>
               </li>
               <li>
-                <Link href="/directory?category=hvac-technicians">
-                  <a className="text-gray-400 hover:text-white transition-colors">HVAC Technicians</a>
+                <Link href="/directory?category=hvac-technicians" className="text-gray-400 hover:text-white transition-colors">
+                  HVAC Technicians
                 </Link>
               </li>
             </ul>
@@ -105,17 +105,17 @@ const Footer = () => {
             <h3 className="font-heading font-semibold text-lg mb-4">Contact Us</h3>
             <ul className="space-y-3">
               <li className="flex items-start">
-                <MapPin className="mt-1 mr-3 text-gray-400 h-5 w-5 shrink-0" />
+                <MapPin className="mt-1 mr-3 text-gray-400 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span className="text-gray-400">
                   Orlando, FL
                 </span>
               </li>
               <li className="flex items-center">
-                <Phone className="mr-3 text-gray-400 h-5 w-5 shrink-0" />
+                <Phone className="mr-3 text-gray-400 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span className="text-gray-400">(479) 397-2125</span>
               </li>
               <li className="flex items-center">
-                <Mail className="mr-3 text-gray-400 h-5 w-5 shrink-0" />
+                <Mail className="mr-3 text-gray-400 h-5 w-5 shrink-0" aria-hidden="true" />
                 <span className="text-gray-400">info@brightpathcontractors.com</span>
               </li>
             </ul>
@@ -127,9 +127,9 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} BrightPath Contractors. All rights reserved.
           </p>
           <div className="flex space-x-6">
-            <a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Privacy Policy</a>
-            <a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Terms of Service</a>
-            <a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">Cookie Policy</a>
+            <a href="/privacy-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Privacy Policy">Privacy Policy</a>
+            <a href="/terms-of-service" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Terms of Service">Terms of Service</a>
+            <a href="/cookie-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Cookie Policy">Cookie Policy</a>
           </div>
         </div>
       </div>

@@ -62,15 +62,17 @@ const ContractorCard = ({ contractor }: ContractorCardProps) => {
             <span className="mx-2 text-gray-300">•</span>
             {contractor.isVerified && (
               <span className="text-xs text-green-600 font-medium flex items-center">
-                <CheckCircle className="mr-1 h-3 w-3" />
+                <CheckCircle className="mr-1 h-3 w-3" aria-hidden="true" />
                 Verified
               </span>
             )}
           </div>
-          <Link href={`/contractor/${contractor.id}`}>
-            <a className="text-primary font-medium text-sm hover:text-primary/80 transition-colors">
-              View Details
-            </a>
+          <Link 
+            href={`/contractor/${contractor.id}`}
+            className="text-primary font-medium text-sm hover:text-primary/80 transition-colors"
+            aria-label={`View details for ${contractor.name}`}
+          >
+            View Details
           </Link>
         </div>
       </div>

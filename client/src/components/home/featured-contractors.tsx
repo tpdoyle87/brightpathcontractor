@@ -156,10 +156,12 @@ const FeaturedContractors = ({ contractors }: FeaturedContractorsProps) => {
                             {contractor.name.split(' ').map(n => n[0]).join('')}
                           </div>
                         </div>
-                        <Link href={`/contractor/${contractor.id}`}>
-                          <a className="text-primary font-medium text-sm hover:text-primary/80 transition-colors">
-                            View Profile
-                          </a>
+                        <Link 
+                          href={`/contractor/${contractor.id}`} 
+                          className="text-primary font-medium text-sm hover:text-primary/80 transition-colors"
+                          aria-label={`View ${contractor.name}'s profile`}
+                        >
+                          View Profile
                         </Link>
                       </div>
                     </div>
@@ -175,12 +177,10 @@ const FeaturedContractors = ({ contractors }: FeaturedContractorsProps) => {
         )}
         
         <div className="text-center mt-12">
-          <Link href="/directory">
-            <a>
-              <Button>
-                Browse All Contractors
-              </Button>
-            </a>
+          <Link href="/directory" className="inline-block">
+            <Button>
+              Browse All Contractors
+            </Button>
           </Link>
         </div>
       </div>
