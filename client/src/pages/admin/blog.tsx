@@ -58,6 +58,9 @@ const AdminBlog = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [deletePostId, setDeletePostId] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [showScheduleDialog, setShowScheduleDialog] = useState(false);
+  const [schedulePostId, setSchedulePostId] = useState<number | null>(null);
+  const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
   const [activeTab, setActiveTab] = useState("all");
 
   // Redirect if not admin
@@ -107,6 +110,10 @@ const AdminBlog = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
       toast({
         title: "Blog post deleted",
         description: "The blog post has been successfully deleted.",
@@ -117,6 +124,31 @@ const AdminBlog = () => {
       toast({
         title: "Error",
         description: `Failed to delete blog post: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  // Schedule mutation
+  const scheduleMutation = useMutation({
+    mutationFn: async ({ id, scheduledDate }: { id: number, scheduledDate: Date }) => {
+      await apiRequest("POST", `/api/admin/blog/${id}/schedule`, { scheduledDate });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
+      toast({
+        title: "Blog post scheduled",
+        description: "The blog post has been scheduled for publication.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to schedule blog post: ${error.message}`,
         variant: "destructive",
       });
     },
@@ -244,7 +276,8 @@ const AdminBlog = () => {
                     <TableHead>Title</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Author</TableHead>
-                    <TableHead>Published Date</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Date</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -261,9 +294,42 @@ const AdminBlog = () => {
                       </TableCell>
                       <TableCell>{post.authorName}</TableCell>
                       <TableCell>
+                        {post.status === 'published' && (
+                          <Badge className="bg-green-100 text-green-800 border-none">
+                            Published
+                          </Badge>
+                        )}
+                        {post.status === 'scheduled' && (
+                          <Badge className="bg-amber-100 text-amber-800 border-none">
+                            Scheduled
+                          </Badge>
+                        )}
+                        {post.status === 'draft' && (
+                          <Badge variant="outline" className="bg-gray-100 text-gray-800 border-none">
+                            Draft
+                          </Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
                         <div className="flex items-center text-gray-500 text-sm">
-                          <Calendar className="h-3 w-3 mr-1" />
-                          {format(new Date(post.publishedAt), "MMM d, yyyy")}
+                          {post.status === 'published' && post.publishedAt && (
+                            <>
+                              <CheckCircle className="h-3 w-3 mr-1" />
+                              {format(new Date(post.publishedAt), "MMM d, yyyy")}
+                            </>
+                          )}
+                          {post.status === 'scheduled' && post.scheduledAt && (
+                            <>
+                              <Clock className="h-3 w-3 mr-1" />
+                              {format(new Date(post.scheduledAt), "MMM d, yyyy h:mm a")}
+                            </>
+                          )}
+                          {post.status === 'draft' && (
+                            <>
+                              <Calendar className="h-3 w-3 mr-1" />
+                              {format(new Date(post.createdAt), "MMM d, yyyy")}
+                            </>
+                          )}
                         </div>
                       </TableCell>
                       <TableCell>

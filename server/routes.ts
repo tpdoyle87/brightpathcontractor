@@ -528,6 +528,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/admin/blog/:id/schedule", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user.isAdmin) {
+      return res.status(403).json({ error: "Unauthorized" });
+    }
+
+    try {
+      const id = Number(req.params.id);
+      const { scheduledDate } = req.body;
+      
+      if (!scheduledDate) {
+        return res.status(400).json({ 
+          error: [{ 
+            path: ["scheduledDate"],
+            message: "Scheduled date is required" 
+          }]
+        });
+      }
+      
+      let parsedDate: Date;
+      try {
+        parsedDate = new Date(scheduledDate);
+        if (isNaN(parsedDate.getTime())) {
+          throw new Error("Invalid date");
+        }
+      } catch (e) {
+        return res.status(400).json({ 
+          error: [{ 
+            path: ["scheduledDate"],
+            message: "Invalid date format. Please provide a valid date." 
+          }]
+        });
+      }
+      
+      // Ensure scheduled date is in the future
+      if (parsedDate < new Date()) {
+        return res.status(400).json({ 
+          error: [{ 
+            path: ["scheduledDate"],
+            message: "Scheduled date must be in the future." 
+          }]
+        });
+      }
+
+      const post = await storage.scheduleBlogPost(id, parsedDate);
+
+      if (!post) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      res.json(post);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to schedule blog post" });
+    }
+  });
+
   app.delete("/api/admin/blog/:id", async (req, res) => {
     try {
       const id = Number(req.params.id);
