@@ -39,79 +39,18 @@ async function testDatabaseConnection() {
 
     // Set up enhanced keepalive mechanisms for production environments
     if (process.env.NODE_ENV === 'production') {
-      // CRITICAL FIX: This mechanism prevents the Node.js process from exiting
-
-      // 1. Keep a dedicated database client connection open that never closes
-      try {
-        const dedicatedClient = await pool.connect();
-
-        // Store reference to prevent garbage collection
-        // @ts-ignore
-        global._dedicatedDbClient = dedicatedClient;
-
-        console.log('Established dedicated database connection to prevent server shutdown');
-
-        // Set up a recurring health check on the dedicated connection
-        // Much more frequent health check (every 10 seconds)
-        const healthCheckInterval = setInterval(async () => {
-          try {
-            const healthResult = await dedicatedClient.query('SELECT 1 as health_check');
-            if (healthResult.rows[0].health_check === 1) {
-              // Connection is still working - only log in production mode
-              if (process.env.NODE_ENV === 'production') {
-                console.log(`Database dedicated connection health check passed: ${new Date().toISOString()}`);
-              }
-            }
-          } catch (err) {
-            console.error('Dedicated database connection health check failed:', err);
-
-            // If the dedicated connection fails, try to establish a new one
-            try {
-              // First clean up any existing connections
-              if (global && 'dedicatedDbClient' in global && global._dedicatedDbClient) {
-                try {
-                  // @ts-ignore - We've already checked the property exists
-                  global._dedicatedDbClient.release();
-                } catch (releaseErr) {
-                  // Ignore release errors
-                }
-              }
-
-              // Establish a new connection
-              const newDedicatedClient = await pool.connect();
-
-              // Update the global reference
-              // @ts-ignore
-              global._dedicatedDbClient = newDedicatedClient;
-
-              console.log('Re-established dedicated database connection');
-            } catch (reconnectErr) {
-              console.error('Failed to re-establish dedicated database connection:', reconnectErr);
-            }
-          }
-        }, 10000); // Every 10 seconds
-
-        // Store the interval reference to prevent garbage collection
-        // @ts-ignore
-        global._dbHealthCheckInterval = healthCheckInterval;
-      } catch (err) {
-        console.error('Failed to establish dedicated database connection:', err);
-      }
-
-      // 2. Standard pool health check (keeps running but more infrequent)
-      // Every 5 minutes, execute a simple query to keep connection alive
+      // Simple database health check in production that runs every 5 minutes
+      // This is less aggressive than the previous implementation
       const poolHealthCheck = setInterval(async () => {
         try {
           await pool.query('SELECT 1');
-          // Only log in production mode
-          if (process.env.NODE_ENV === 'production') {
-            console.log(`Database pool health check passed: ${new Date().toISOString()}`);
-          }
+          // Only log every 5 minutes to reduce noise
+          console.log(`Database health check: ${new Date().toISOString()}`);
         } catch (err) {
-          console.error('Database pool health check failed:', err);
-          // Attempt to reconnect if needed, but don't crash the server
+          console.error('Database health check failed:', err);
+          // Log the error but don't crash the server
         }
-      }, 300000); // 5 minutes
+      }, 300000); // Every 5 minutes
 
       // Store the interval reference to prevent garbage collection
       // @ts-ignore

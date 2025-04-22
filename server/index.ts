@@ -42,46 +42,40 @@ if (process.env.NODE_ENV === 'production') {
   // Make sure process.env doesn't get optimized away
   process.env.SERVER_ALIVE = 'true';
 
-// In production environment, we'll just use console logging
-const updateHeartbeat = () => {
-  const timestamp = new Date().toISOString();
-  console.log(`Server alive at ${timestamp}`);
-};
+  // Define a simple heartbeat function
+  const updateHeartbeat = () => {
+    const timestamp = new Date().toISOString();
+    console.log(`Server alive at ${timestamp}`);
+  };
 
-// Initialize heartbeat logging
-updateHeartbeat();
+  // Initialize heartbeat logging
+  updateHeartbeat();
   
-  // Strategy 2: Keep stdin open to prevent program from exiting
+  // Strategy 1: Keep stdin open to prevent program from exiting
   process.stdin.resume();
-  console.log('Process stdin resumed to prevent exit');
   
-  // Strategy 3: Create a non-terminating promise to keep process running
+  // Strategy 2: Create a non-terminating promise to keep process running
   new Promise(() => {
-    console.log('Created non-terminating promise to keep event loop active');
     // This promise never resolves, keeping the event loop active
   });
   
-  // Strategy 4: Create a very frequent interval (every 5 seconds)
-  // This is critical to keep the event loop from becoming empty
-  setInterval(() => {
-    updateHeartbeat();
-  }, 5000);
+  // Strategy 3: Create a heartbeat interval (every 30 seconds)
+  // This is more conservative than before to reduce log output
+  const heartbeatInterval = setInterval(updateHeartbeat, 30000);
   
-  // Strategy 5: Create a recursive timeout as backup
-  const keepAliveTimeout = () => {
-    console.log(`Timeout keep-alive at ${new Date().toISOString()}`);
-    setTimeout(keepAliveTimeout, 15000);
-  };
-  keepAliveTimeout();
+  // Store interval reference to prevent garbage collection
+  // @ts-ignore
+  global._heartbeatInterval = heartbeatInterval;
   
-  // Strategy 6: Handle the exit event to detect issues
+  // Handle the exit event to detect issues
   process.on('exit', (code) => {
-    console.error(`Process is about to exit with code: ${code}`);
-    // Only log the exit, don't try to write to filesystem in production
     console.log(`Server EXITING at ${new Date().toISOString()} with code ${code}`);
+    
+    // Clear intervals on exit
+    clearInterval(heartbeatInterval);
   });
   
-  console.log('Multiple keep-alive strategies implemented for production');
+  console.log('Production keep-alive strategies implemented');
 }
 
 const app = express();
@@ -227,40 +221,27 @@ app.use((req, res, next) => {
     // Start the server with the preferred port
     startServer(preferredPort);
 
-    // CRITICAL: In production, this prevents the Node.js process from exiting
-    // by keeping the event loop active with this interval
+    // In production, handle clean shutdown with signal handlers
     if (process.env.NODE_ENV === 'production') {
-      // Store references globally to prevent garbage collection
+      // Store server reference to prevent garbage collection
       _keepAliveServer = server;
       
-      // Immediate log to verify this section runs
-      console.log('Setting up production keepalive mechanisms...');
-      
-      // Create a keep-alive interval that runs every 10 seconds (shorter for initial testing)
-      _keepAliveTimer = setInterval(() => {
-        log(`Server keepalive heartbeat at ${new Date().toISOString()}`);
-      }, 10000);
-      
-      // Create a reference to the timer in the global scope
-      // @ts-ignore - global reference to prevent process exit
-      global._keepAliveTimerRef = _keepAliveTimer;
-      // @ts-ignore - global reference to prevent process exit
-      global._keepAliveServerRef = server;
-      
-      // Additional timer as fallback (using different approach)
-      setTimeout(function keepAlive() {
-        log(`Secondary keepalive at ${new Date().toISOString()}`);
-        setTimeout(keepAlive, 30000);
-      }, 30000);
+      // Print environment information
+      console.log(`NODE_ENV: ${process.env.NODE_ENV}`);
+      console.log(`Process ID: ${process.pid}`);
       
       // Trap termination signals to exit cleanly
       ['SIGINT', 'SIGTERM', 'SIGQUIT'].forEach(signal => {
         process.on(signal, () => {
           log(`Received ${signal}, shutting down gracefully`);
           
-          // Clear the interval to allow proper shutdown
-          if (_keepAliveTimer) {
-            clearInterval(_keepAliveTimer);
+          // Clear all intervals on shutdown
+          if (global._heartbeatInterval) {
+            clearInterval(global._heartbeatInterval);
+          }
+          
+          if (global._poolHealthCheckInterval) {
+            clearInterval(global._poolHealthCheckInterval);
           }
           
           server.close(() => {
@@ -276,13 +257,7 @@ app.use((req, res, next) => {
         });
       });
       
-      // Print environment for debugging
-      console.log(`NODE_ENV: ${process.env.NODE_ENV}`);
-      console.log(`Process ID: ${process.pid}`);
-      
-      // No need to access internal Node.js APIs that might not be available in all environments
-      
-      log('Production mode: Server keepalive and graceful shutdown handlers enabled');
+      log('Production mode: Graceful shutdown handlers enabled');
     }
   } catch (error) {
     console.error('Server startup error:', error);
