@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useQuery } from "@tanstack/react-query";
-import { Category } from "@shared/schema";
+import { Category, Contractor } from "@shared/schema";
 
 const HeroSection = () => {
   const [, navigate] = useLocation();
@@ -21,6 +21,11 @@ const HeroSection = () => {
   // Fetch categories from the database
   const { data: categories } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+  });
+  
+  // Fetch all contractors to get the count
+  const { data: contractors } = useQuery<Contractor[]>({
+    queryKey: ["/api/contractors"],
   });
 
   const handleSearch = (e: React.FormEvent) => {
@@ -112,11 +117,15 @@ const HeroSection = () => {
           {/* Quick Stats */}
           <div className="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4 text-white">
             <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-lg">
-              <div className="font-heading font-bold text-3xl text-yellow-500">5000+</div>
+              <div className="font-heading font-bold text-3xl text-yellow-500">
+                {contractors ? `${contractors.length}+` : "Loading..."}
+              </div>
               <div className="text-sm opacity-80">Local Contractors</div>
             </div>
             <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-lg">
-              <div className="font-heading font-bold text-3xl text-yellow-500">150+</div>
+              <div className="font-heading font-bold text-3xl text-yellow-500">
+                {categories ? `${categories.length}` : "Loading..."}
+              </div>
               <div className="text-sm opacity-80">Service Categories</div>
             </div>
             <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-lg md:block hidden">
