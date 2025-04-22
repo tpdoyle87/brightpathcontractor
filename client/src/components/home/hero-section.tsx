@@ -18,22 +18,25 @@ const HeroSection = () => {
   const [searchLocation, setSearchLocation] = useState("");
   const [searchCategoryId, setSearchCategoryId] = useState<string>("all");
 
-  // Fetch categories from the database
+  // Fetch categories from the database with higher priority
   const { data: categories } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     placeholderData: [],
+    meta: { priority: 1 }  // Higher priority
   });
   
-  // Fetch all contractors to get the count
+  // Fetch all contractors to get the count with lower priority
   const { data: contractors } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors"],
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     placeholderData: [],
+    enabled: categories !== undefined, // Only fetch after categories
+    meta: { priority: 0 }  // Lower priority
   });
 
   const handleSearch = (e: React.FormEvent) => {
@@ -51,11 +54,18 @@ const HeroSection = () => {
 
   return (
     <section className="relative bg-gray-900 text-white">
-      <div className="absolute inset-0 overflow-hidden">
+      {/* Add preload hint for background image */}
+      <link 
+        rel="preload" 
+        href="https://images.unsplash.com/photo-1504307651254-35680f356be2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&h=800&q=60" 
+        as="image" 
+      />
+      <div className="absolute inset-0 overflow-hidden bg-gray-900">
         <div
           className="w-full h-full bg-center bg-cover bg-no-repeat opacity-30"
           style={{
-            backgroundImage: "url('https://images.unsplash.com/photo-1504307651254-35680f356be2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&h=800&q=80')"
+            backgroundImage: "url('https://images.unsplash.com/photo-1504307651254-35680f356be2?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&h=800&q=60')",
+            backgroundColor: "#1e293b" // Fallback color while image loads
           }}
           role="img"
           aria-label="Construction workers on site"

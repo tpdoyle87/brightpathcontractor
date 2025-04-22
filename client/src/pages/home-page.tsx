@@ -1,46 +1,51 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import HeroSection from "@/components/home/hero-section";
 import CategoriesSection from "@/components/home/categories-section";
-import FeaturedContractors from "@/components/home/featured-contractors";
-import LatestBlogPosts from "@/components/home/latest-blog-posts";
-import HowItWorks from "@/components/home/how-it-works";
-import Testimonials from "@/components/home/testimonials";
+// Lazy load non-critical components
+const HowItWorks = lazy(() => import("@/components/home/how-it-works"));
+const Testimonials = lazy(() => import("@/components/home/testimonials"));
+const LatestBlogPosts = lazy(() => import("@/components/home/latest-blog-posts"));
 import { useQuery } from "@tanstack/react-query";
 import { Category, Contractor, BlogPost } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 
 const HomePage = () => {
-  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+  // Prioritize categories fetch
+  const { data: categories } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     placeholderData: [],
+    meta: { priority: 2 }, // Highest priority
   });
 
-  const { data: featuredContractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
+  // Lower priority for featured contractors
+  const { data: featuredContractors } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors/featured"],
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     placeholderData: [],
+    meta: { priority: 0 }, // Lowest priority
+    enabled: categories !== undefined, // Only load after categories
   });
   
-  const { data: blogPosts, isLoading: blogPostsLoading } = useQuery<BlogPost[]>({
+  // Medium priority for blog posts
+  const { data: blogPosts } = useQuery<BlogPost[]>({
     queryKey: ["/api/blog"],
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     placeholderData: [],
+    meta: { priority: 1 }, // Medium priority
+    enabled: categories !== undefined, // Only load after categories
   });
 
-  // Set a more permissive loading state - any data available means we can render
-  const isLoading = 
-    (!categories || categories.length === 0) && 
-    (!blogPosts || blogPosts.length === 0);
+  // No need for loading state since we're using Suspense and fallbacks
 
   return (
     <>
@@ -55,20 +60,23 @@ const HomePage = () => {
         <main className="flex-grow">
           <HeroSection />
           
-          {isLoading ? (
-            <div className="flex justify-center items-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          ) : (
-            <>
-              <CategoriesSection categories={categories || []} />
-              {blogPosts && blogPosts.length > 0 && (
-                <LatestBlogPosts posts={blogPosts} />
-              )}
-              <HowItWorks />
-              <Testimonials />
-            </>
+          {/* Critical content loads first */}
+          <CategoriesSection categories={categories || []} />
+          
+          {/* Lazy-loaded content with Suspense fallbacks */}
+          {blogPosts && blogPosts.length > 0 && (
+            <Suspense fallback={<div className="py-16 bg-gray-50"></div>}>
+              <LatestBlogPosts posts={blogPosts} />
+            </Suspense>
           )}
+          
+          <Suspense fallback={<div className="py-16"></div>}>
+            <HowItWorks />
+          </Suspense>
+          
+          <Suspense fallback={<div className="py-16 bg-gray-50"></div>}>
+            <Testimonials />
+          </Suspense>
         </main>
         
         <Footer />
