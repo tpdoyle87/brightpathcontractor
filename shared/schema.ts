@@ -130,8 +130,12 @@ export const blogPosts = pgTable("blog_posts", {
   categoryName: text("category_name").notNull(),
   authorName: text("author_name").notNull(),
   authorTitle: text("author_title").notNull(),
-  publishedAt: timestamp("published_at").notNull(),
+  status: text("status").default("draft").notNull(), // draft, scheduled, published
+  scheduledAt: timestamp("scheduled_at"), // When to publish if scheduled
+  publishedAt: timestamp("published_at"), // When it was/will be published
   imageUrl: text("image_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
@@ -142,6 +146,8 @@ export const insertBlogPostSchema = createInsertSchema(blogPosts).pick({
   categoryName: true,
   authorName: true,
   authorTitle: true,
+  status: true,
+  scheduledAt: true,
   publishedAt: true,
   imageUrl: true,
 });
