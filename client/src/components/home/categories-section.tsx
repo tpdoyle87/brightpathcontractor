@@ -4,6 +4,31 @@ import { ChevronRight } from "lucide-react";
 
 // Icons mapping for categories
 const getCategoryIcon = (iconName: string) => {
+  // Special case for concrete section which needs a custom icon
+  if (iconName === 'concrete') {
+    return (
+      <svg 
+        xmlns="http://www.w3.org/2000/svg" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="2" 
+        strokeLinecap="round" 
+        strokeLinejoin="round" 
+        className="text-2xl text-primary w-6 h-6"
+      >
+        <path d="M2 22h20" />
+        <path d="M3 10v7" />
+        <path d="M6 7v10" />
+        <path d="M9 4v13" />
+        <path d="M12 2v15" />
+        <path d="M15 4v13" />
+        <path d="M18 7v10" />
+        <path d="M21 10v7" />
+      </svg>
+    );
+  }
+  
   const iconClass = `fas fa-${iconName}`;
   return <i className={`${iconClass} text-2xl text-primary`}></i>;
 };
