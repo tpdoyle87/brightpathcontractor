@@ -21,11 +21,19 @@ const HeroSection = () => {
   // Fetch categories from the database
   const { data: categories } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: [],
   });
   
   // Fetch all contractors to get the count
   const { data: contractors } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors"],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: [],
   });
 
   const handleSearch = (e: React.FormEvent) => {
@@ -118,17 +126,17 @@ const HeroSection = () => {
           <div className="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4 text-white">
             <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-lg">
               <div className="font-heading font-bold text-3xl text-yellow-500">
-                {contractors 
-                  ? contractors.length < 1000 
+                {(contractors && contractors.length > 0) 
+                  ? (contractors.length < 1000 
                     ? `${contractors.length}+`
-                    : `${Math.floor(contractors.length / 1000) * 1000}+` 
-                  : "Loading..."}
+                    : `${Math.floor(contractors.length / 1000) * 1000}+`) 
+                  : "100+"}
               </div>
               <div className="text-sm opacity-80">Local Contractors</div>
             </div>
             <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-lg">
               <div className="font-heading font-bold text-3xl text-yellow-500">
-                {categories ? `${categories.length}` : "Loading..."}
+                {(categories && categories.length > 0) ? `${categories.length}` : "7"}
               </div>
               <div className="text-sm opacity-80">Service Categories</div>
             </div>

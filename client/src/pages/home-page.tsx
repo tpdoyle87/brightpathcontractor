@@ -1,3 +1,4 @@
+import React from "react";
 import { Helmet } from "react-helmet";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -14,17 +15,32 @@ import { Loader2 } from "lucide-react";
 const HomePage = () => {
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: [],
   });
 
   const { data: featuredContractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors/featured"],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: [],
   });
   
   const { data: blogPosts, isLoading: blogPostsLoading } = useQuery<BlogPost[]>({
     queryKey: ["/api/blog"],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: [],
   });
 
-  const isLoading = categoriesLoading || contractorsLoading || blogPostsLoading;
+  // Set a more permissive loading state - any data available means we can render
+  const isLoading = 
+    (!categories || categories.length === 0) && 
+    (!blogPosts || blogPosts.length === 0);
 
   return (
     <>
