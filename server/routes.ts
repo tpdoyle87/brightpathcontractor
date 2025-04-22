@@ -10,24 +10,17 @@ import { log } from "./vite";
 function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) {
   // CRITICAL: Root path health checks must always return 200 OK for deployment to succeed
   if (req.path === '/') {
-    // In production, we want to respond very aggressively to health checks
-    if (process.env.NODE_ENV === 'production') {
-      // Always return 200 OK without any logging - must work silently in background
-      return res.status(200).send('OK');
-    } else {
-      // In development, we still need to be able to access the root path for normal web traffic
-      const isHealthCheck = 
-        req.method === 'HEAD' || 
-        req.query.health !== undefined ||
-        req.query.ping !== undefined ||
-        req.headers['x-health-check'] !== undefined ||
-        (req.get('Accept') || '').includes('application/json') ||
-        (req.get('User-Agent') || '').toLowerCase().includes('health') ||
-        !req.get('User-Agent');
+    const isHealthCheck = 
+      req.method === 'HEAD' || 
+      req.query.health !== undefined ||
+      req.query.ping !== undefined ||
+      req.headers['x-health-check'] !== undefined ||
+      (req.get('Accept') || '').includes('application/json') ||
+      (req.get('User-Agent') || '').toLowerCase().includes('health') ||
+      !req.get('User-Agent');
 
-      if (isHealthCheck) {
-        return res.status(200).send('OK');
-      }
+    if (isHealthCheck) {
+      return res.status(200).send('OK');
     }
   }
 
