@@ -14,8 +14,12 @@ export async function setupAdmin() {
 
   const adminEmail = 'tpdoyle87@gmail.com';
   const adminUsername = 'admin';
+  
+  const maxRetries = 3;
+  let retryCount = 0;
 
-  try {
+  while (retryCount < maxRetries) {
+    try {
     // Check if admin user exists by email
     const [existingAdminByEmail] = await db
       .select()
@@ -91,8 +95,14 @@ export async function setupAdmin() {
     console.log('Admin user created successfully!');
 
   } catch (error) {
-    console.error('Error creating admin user:', error);
-    throw error;
+      retryCount++;
+      console.error(`Error creating admin user (attempt ${retryCount}/${maxRetries}):`, error);
+      if (retryCount === maxRetries) {
+        throw error;
+      }
+      // Wait before retrying
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
   }
 }
 

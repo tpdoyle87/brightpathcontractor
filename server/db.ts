@@ -14,18 +14,28 @@ if (!process.env.DATABASE_URL) {
   );
 }
 
-// Create connection pool with better production settings
+// Create connection pool with better production settings and retry logic
 export const pool = new Pool({ 
   connectionString: process.env.DATABASE_URL,
   max: 20, // Maximum number of clients in the pool
   idleTimeoutMillis: 30000, // Close idle clients after 30 seconds
   connectionTimeoutMillis: 5000, // Return an error after 5 seconds if connection could not be established
+  retryInterval: 1000, // Retry connection every second
+  maxRetries: 5 // Maximum number of retries
 });
 
-// Add error handling for the connection pool
-pool.on('error', (err) => {
-  console.error('Unexpected error on idle database client', err);
-  // Don't crash the server, just log the error
+// Add error handling for the connection pool with reconnection logic
+pool.on('error', async (err) => {
+  console.error('Database pool error:', err);
+  if (err.code === '57P01') {
+    console.log('Database connection terminated, attempting to reconnect...');
+    try {
+      await pool.connect();
+      console.log('Database reconnection successful');
+    } catch (reconnectError) {
+      console.error('Database reconnection failed:', reconnectError);
+    }
+  }
 });
 
 // Create Drizzle ORM instance with the connection pool
