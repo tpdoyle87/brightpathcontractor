@@ -22,7 +22,7 @@ export default function CategoryNearMePage() {
   const decodedLocation = locationName ? decodeURIComponent(locationName).replace(/-/g, ' ') : '';
   
   // Get category data
-  const categoryQuery = useQuery({
+  const categoryQuery = useQuery<Category[]>({
     queryKey: ["/api/categories"],
     enabled: !!categorySlug
   });
@@ -37,7 +37,7 @@ export default function CategoryNearMePage() {
   }, [categoryQuery.data, categorySlug]);
   
   // Get contractors for this category and location
-  const contractorsQuery = useQuery({
+  const contractorsQuery = useQuery<any[]>({
     queryKey: ["/api/search", { category: category?.id, location: decodedLocation }],
     enabled: !!category?.id && !!decodedLocation
   });
@@ -134,7 +134,7 @@ export default function CategoryNearMePage() {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
-            <BreadcrumbLink isCurrentPage>{formatTitle(decodedLocation)}</BreadcrumbLink>
+            <BreadcrumbLink>{formatTitle(decodedLocation)}</BreadcrumbLink>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
