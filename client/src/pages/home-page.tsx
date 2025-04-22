@@ -4,10 +4,11 @@ import Footer from "@/components/layout/footer";
 import HeroSection from "@/components/home/hero-section";
 import CategoriesSection from "@/components/home/categories-section";
 import FeaturedContractors from "@/components/home/featured-contractors";
+import LatestBlogPosts from "@/components/home/latest-blog-posts";
 import HowItWorks from "@/components/home/how-it-works";
 import Testimonials from "@/components/home/testimonials";
 import { useQuery } from "@tanstack/react-query";
-import { Category, Contractor } from "@shared/schema";
+import { Category, Contractor, BlogPost } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 
 const HomePage = () => {
@@ -18,8 +19,12 @@ const HomePage = () => {
   const { data: featuredContractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors/featured"],
   });
+  
+  const { data: blogPosts, isLoading: blogPostsLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/blog"],
+  });
 
-  const isLoading = categoriesLoading || contractorsLoading;
+  const isLoading = categoriesLoading || contractorsLoading || blogPostsLoading;
 
   return (
     <>
@@ -41,8 +46,8 @@ const HomePage = () => {
           ) : (
             <>
               <CategoriesSection categories={categories || []} />
-              {featuredContractors && featuredContractors.length > 0 && (
-                <FeaturedContractors contractors={featuredContractors} />
+              {blogPosts && blogPosts.length > 0 && (
+                <LatestBlogPosts posts={blogPosts} />
               )}
               <HowItWorks />
               <Testimonials />
