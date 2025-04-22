@@ -1,417 +1,312 @@
-import { useState, useEffect } from "react";
-import { Helmet } from "react-helmet";
-import { useLocation, useParams } from "wouter";
+import React, { useEffect } from "react";
+import { useLocation, useRoute } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Search, MapPin, Phone, ExternalLink, Star } from "lucide-react";
-import { Category, Contractor } from "@shared/schema";
-import Header from "@/components/layout/header";
-import Footer from "@/components/layout/footer";
+import { Helmet } from "react-helmet";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Pagination, PaginationContent, PaginationItem, PaginationLink } from "@/components/ui/pagination";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Category } from "@shared/schema";
+import { Link } from "wouter";
+import { MapPin, Phone, Star, ExternalLink, Calendar } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
+import { Loader2 } from "lucide-react";
 
-// Custom hook for debouncing values
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState<T>(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [value, delay]);
-
-  return debouncedValue;
-}
-
-const CategoryNearMePage = () => {
-  const params = useParams<{ category: string }>();
-  const [location, setLocation] = useLocation();
-  const [searchLocationInput, setSearchLocationInput] = useState("");
-  const [isSearchExecuted, setIsSearchExecuted] = useState(false);
-  const [isSearched, setIsSearched] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(25);
+export default function CategoryNearMePage() {
+  const [, setLocation] = useLocation();
+  const [match, params] = useRoute("/category/:categorySlug/:location");
   
-  // Debounce the search location to reduce frequent API calls (1/4 second delay)
-  const searchLocation = useDebounce(searchLocationInput, 250);
+  const categorySlug = params?.categorySlug;
+  const locationName = params?.location;
   
-  // Extract the category from the URL path parameter
-  // URL format: /:category-near-me
-  const path = location.substring(1); // Remove leading slash
-  const categorySlug = path.replace(/-near-me$/, "");
+  // Decode and format the location name for display
+  const decodedLocation = locationName ? decodeURIComponent(locationName).replace(/-/g, ' ') : '';
   
-  // Format the display title with proper capitalization
-  const pageTitle = categorySlug
-    .split("-")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-  
-  // Get all categories to find the matching category ID
-  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+  // Get category data
+  const categoryQuery = useQuery({
     queryKey: ["/api/categories"],
+    enabled: !!categorySlug
   });
   
-  const category = categories?.find(c => c.slug === categorySlug);
-  
-  // Initialize form values from URL parameters on component mount
-  useEffect(() => {
-    // Get URL parameters
-    const params = new URLSearchParams(window.location.search);
-    const locationParam = params.get("location");
-    
-    // If there's a location param, use it and trigger search
-    if (locationParam) {
-      setSearchLocationInput(locationParam);
-      setIsSearchExecuted(true);
-    }
-  }, []);
-  
-  // Function to build the search URL
-  const buildSearchUrl = () => {
-    const url = new URL("/api/search", window.location.origin);
-    if (searchLocation) url.searchParams.append("location", searchLocation);
-    if (category?.id) url.searchParams.append("category", category.id.toString());
-    return url.toString();
-  };
-  
-  // Determine whether to use search results based on conditions
-  const shouldShowSearchResults = isSearchExecuted && !!searchLocation && !!category?.id;
-  
-  // Search contractors by category and location
-  const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
-    queryKey: ["/api/search", searchLocation, category?.id?.toString()],
-    enabled: shouldShowSearchResults,
-    queryFn: async () => {
-      const response = await fetch(buildSearchUrl());
-      if (!response.ok) throw new Error("Failed to search contractors");
-      return response.json();
-    }
-  });
-  
-  const isLoading = categoriesLoading || contractorsLoading;
-  
-  // Handle search form submission
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSearchExecuted(true);
-    
-    // Update the URL but don't navigate away
-    const params = new URLSearchParams();
-    if (searchLocation) params.set("location", searchLocation);
-    
-    window.history.replaceState(
-      {},
-      '',
-      `${window.location.pathname}?${params.toString()}`
+  // Find the category by slug
+  const category = React.useMemo(() => {
+    if (!categoryQuery.data || !categorySlug) return null;
+    return categoryQuery.data.find((cat: Category) => 
+      cat.slug === categorySlug || 
+      cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === categorySlug
     );
+  }, [categoryQuery.data, categorySlug]);
+  
+  // Get contractors for this category and location
+  const contractorsQuery = useQuery({
+    queryKey: ["/api/search", { category: category?.id, location: decodedLocation }],
+    enabled: !!category?.id && !!decodedLocation
+  });
+  
+  // Capitalize first letter of each word for display
+  const formatTitle = (text: string) => {
+    return text
+      .split(' ')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+      .join(' ');
   };
+  
+  // Set meta title and description
+  const pageTitle = `${category ? formatTitle(category.name) : 'Contractors'} in ${formatTitle(decodedLocation)} | BrightPath Contractors`;
+  const pageDescription = `Find top-rated, reliable ${category ? category.name.toLowerCase() : 'contractors'} in ${formatTitle(decodedLocation)}. Browse reviews, get quotes, and hire the best professionals for your project.`;
+  
+  // Check if there's valid data to display
+  const isValidPage = !!category && !!decodedLocation;
+  
+  // Redirect to home if the params are invalid
+  useEffect(() => {
+    if (!isValidPage && !categoryQuery.isLoading) {
+      setLocation("/");
+    }
+  }, [isValidPage, categoryQuery.isLoading, setLocation]);
+  
+  if (!isValidPage && categoryQuery.isLoading) {
+    return (
+      <div className="container mx-auto py-10 flex justify-center items-center min-h-[60vh]">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
   
   return (
-    <>
+    <div className="container mx-auto py-8 px-4 md:px-6">
       <Helmet>
-        <title>Find Local {pageTitle} | BrightPath Contractors</title>
-        <meta 
-          name="description" 
-          content={`Find the best ${pageTitle.toLowerCase()} near you. Search local, qualified ${pageTitle.toLowerCase()} in your area with verified reviews and contact information.`} 
-        />
+        <title>{pageTitle}</title>
+        <meta name="description" content={pageDescription} />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href={`https://brightpathcontractors.com/category/${categorySlug}/${locationName}`} />
+        
+        {/* Open Graph tags for social sharing */}
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={pageDescription} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={`https://brightpathcontractors.com/category/${categorySlug}/${locationName}`} />
+        <meta property="og:image" content="https://brightpathcontractors.com/og-image.jpg" />
+        
+        {/* Additional Schema.org structured data for better SEO */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "http://schema.org",
+            "@type": "CollectionPage",
+            "name": pageTitle,
+            "description": pageDescription,
+            "url": `https://brightpathcontractors.com/category/${categorySlug}/${locationName}`,
+            "mainEntity": {
+              "@type": "ItemList",
+              "itemListElement": contractorsQuery.data?.slice(0, 10).map((contractor: any, index: number) => ({
+                "@type": "ListItem",
+                "position": index + 1,
+                "item": {
+                  "@type": "LocalBusiness",
+                  "name": contractor.name,
+                  "telephone": contractor.phoneNumber,
+                  "address": {
+                    "@type": "PostalAddress",
+                    "addressLocality": contractor.city || "",
+                    "addressRegion": contractor.state || ""
+                  }
+                }
+              })) || []
+            }
+          })}
+        </script>
       </Helmet>
       
-      <div className="min-h-screen flex flex-col bg-offwhite">
-        <Header />
-        
-        <main className="flex-grow">
-          <section className="pt-10 pb-16 md:py-16 bg-gradient-to-b from-primary-50 to-white">
-            <div className="container mx-auto px-4">
-              <div className="max-w-3xl mx-auto text-center mb-8 md:mb-12">
-                <h1 className="text-3xl md:text-5xl font-bold mb-4 text-gray-900">
-                  Find Local {pageTitle}
-                </h1>
-                <p className="text-lg md:text-xl text-gray-700 mb-8">
-                  Find reliable, professional {pageTitle.toLowerCase()} in your area.
-                  Enter your location to get started.
-                </p>
+      {/* Breadcrumbs for better navigation and SEO */}
+      <Breadcrumb className="mb-6">
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/">Home</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/directory">Directory</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink href={`/directory?category=${category?.id}`}>
+              {category?.name}
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink isCurrentPage>{formatTitle(decodedLocation)}</BreadcrumbLink>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+      
+      <h1 className="text-3xl md:text-4xl font-bold mb-4">
+        {category?.name} in {formatTitle(decodedLocation)}
+      </h1>
+      
+      <div className="mb-8 text-muted-foreground">
+        <p className="text-lg mb-4">
+          Looking for reliable {category?.name.toLowerCase()} in {formatTitle(decodedLocation)}? 
+          Browse our curated list of top-rated professionals ready to help with your project.
+        </p>
+        <p>
+          All contractors listed on BrightPath Contractors have been verified for quality and reliability.
+          Premium listings (highlighted below) have paid for featured placement to showcase their services.
+        </p>
+      </div>
+      
+      {contractorsQuery.isLoading ? (
+        <div className="flex justify-center items-center py-20">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : contractorsQuery.data?.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {contractorsQuery.data.map((contractor: any) => (
+            <Card key={contractor.id} className={`overflow-hidden ${
+              contractor.hasActiveSubscription ? 'border-primary shadow-md' : ''
+            }`}>
+              {contractor.hasActiveSubscription && (
+                <div className="bg-primary text-primary-foreground text-center text-sm py-1">
+                  Premium Listing
+                </div>
+              )}
+              <CardContent className="p-4">
+                <h2 className="text-xl font-semibold mb-2 truncate">{contractor.name}</h2>
                 
-                <form onSubmit={handleSearch} className="max-w-lg mx-auto">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="relative flex-1">
-                      <Input
-                        placeholder="Enter your city or town"
-                        value={searchLocationInput}
-                        onChange={(e) => setSearchLocationInput(e.target.value)}
-                        className="pl-10 h-12 text-base"
-                      />
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
-                    </div>
-                    <Button type="submit" className="h-12 px-8">
-                      <Search className="mr-2 h-4 w-4" />
-                      Find {pageTitle}
-                    </Button>
-                  </div>
-                </form>
-              </div>
-              
-              <div className="mt-12">
-                {isLoading ? (
-                  <div className="flex justify-center py-16">
-                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                  </div>
-                ) : isSearchExecuted ? (
-                  <div>
-                    <h2 className="text-2xl font-semibold mb-6">
-                      {contractors && contractors.length > 0 
-                        ? `${contractors.length} ${pageTitle} found in ${searchLocation}`
-                        : `No ${pageTitle} found in ${searchLocation}`}
-                    </h2>
-                    
-                    {contractors && contractors.length > 0 ? (
-                      <div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                          {contractors.slice(
-                            (currentPage - 1) * pageSize,
-                            currentPage * pageSize
-                          ).map((contractor) => {
-                            // Generate SEO-friendly URL: category-municipality/business-name-with-hyphens
-                            const contractorCategory = categories?.find(c => c.id === contractor.categoryId);
-                            const categorySlug = contractorCategory?.slug || 'general';
-                            const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
-                            const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                            const contractorUrl = `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
-                            
-                            return (
-                              <Card key={contractor.id} className="h-full flex flex-col">
-                                <CardHeader className="pb-4">
-                                  <div className="flex justify-between items-start">
-                                    <div>
-                                      <CardTitle className="text-xl">
-                                        <a 
-                                          href={contractorUrl} 
-                                          className="text-primary hover:underline"
-                                        >
-                                          {contractor.name}
-                                        </a>
-                                      </CardTitle>
-                                      <CardDescription className="text-sm">{contractorCategory?.name || 'General'}</CardDescription>
-                                    </div>
-                                    <div className="flex items-center space-x-1">
-                                      <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-                                      <span>{(contractor.rating / 10).toFixed(1)}</span>
-                                      <span className="text-gray-500 text-xs">({contractor.reviewCount})</span>
-                                    </div>
-                                  </div>
-                                </CardHeader>
-                                
-                                <CardContent className="flex-grow pb-4">
-                                  <p className="text-sm text-gray-600 line-clamp-3 mb-4">
-                                    {contractor.description || "No description available"}
-                                  </p>
-                                  
-                                  <div className="flex items-start space-x-2 text-sm text-gray-600 mb-2">
-                                    <MapPin className="h-4 w-4 text-gray-400 mt-0.5 flex-shrink-0" />
-                                    <span>{contractor.city}{contractor.state ? `, ${contractor.state}` : ''}</span>
-                                  </div>
-                                </CardContent>
-                                
-                                <CardFooter className="pt-4 border-t flex justify-between items-center">
-                                  {contractor.phoneNumber ? (
-                                    <Button
-                                      size="sm"
-                                      className="flex-1 mr-2 bg-yellow-400 text-black hover:bg-yellow-500"
-                                      asChild
-                                    >
-                                      <a href={`tel:${contractor.phoneNumber}`} className="flex items-center justify-center">
-                                        <Phone className="h-4 w-4 mr-2" />
-                                        <span>Call Now</span>
-                                      </a>
-                                    </Button>
-                                  ) : (
-                                    <Button size="sm" className="flex-1 mr-2" disabled>
-                                      <Phone className="h-4 w-4 mr-2" />
-                                      <span>No Phone</span>
-                                    </Button>
-                                  )}
-                                  
-                                  {contractor.website ? (
-                                    <Button
-                                      size="sm"
-                                      variant="outline"
-                                      className="flex-1"
-                                      asChild
-                                    >
-                                      <a 
-                                        href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`} 
-                                        target="_blank" 
-                                        rel="noopener noreferrer"
-                                        className="flex items-center justify-center"
-                                      >
-                                        <ExternalLink className="h-4 w-4 mr-2" />
-                                        <span>Website</span>
-                                      </a>
-                                    </Button>
-                                  ) : (
-                                    <Button size="sm" variant="outline" className="flex-1" disabled>
-                                      <ExternalLink className="h-4 w-4 mr-2" />
-                                      <span>No Website</span>
-                                    </Button>
-                                  )}
-                                </CardFooter>
-                              </Card>
-                            );
-                          })}
-                        </div>
-                        
-                        {/* Pagination Controls */}
-                        <div className="mt-10">
-                          <div className="flex justify-center items-center mb-4">
-                            <div className="flex items-center space-x-2">
-                              <span className="text-sm text-gray-500">Show:</span>
-                              <Select 
-                                value={pageSize.toString()} 
-                                onValueChange={(value) => {
-                                  setPageSize(parseInt(value));
-                                  setCurrentPage(1); // Reset to first page when changing page size
-                                }}
-                              >
-                                <SelectTrigger className="h-8 w-20">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="10">10</SelectItem>
-                                  <SelectItem value="25">25</SelectItem>
-                                  <SelectItem value="50">50</SelectItem>
-                                  <SelectItem value="100">100</SelectItem>
-                                </SelectContent>
-                              </Select>
-                              <span className="text-sm text-gray-500">per page</span>
-                            </div>
-                          </div>
-                          
-                          {Math.ceil((contractors?.length || 0) / pageSize) > 1 && (
-                            <div className="flex justify-center">
-                              <Pagination>
-                                <PaginationContent>
-                                  <PaginationItem>
-                                    <Button 
-                                      variant="outline" 
-                                      size="sm"
-                                      onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                                      disabled={currentPage === 1}
-                                      className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                                    >
-                                      Previous
-                                    </Button>
-                                  </PaginationItem>
-                                  
-                                  {Array.from({ length: Math.ceil((contractors?.length || 0) / pageSize) }, (_, i) => i + 1).map(page => (
-                                    <PaginationItem key={page}>
-                                      <PaginationLink
-                                        onClick={() => setCurrentPage(page)}
-                                        isActive={page === currentPage}
-                                        className="cursor-pointer"
-                                      >
-                                        {page}
-                                      </PaginationLink>
-                                    </PaginationItem>
-                                  ))}
-                                  
-                                  <PaginationItem>
-                                    <Button 
-                                      variant="outline" 
-                                      size="sm"
-                                      onClick={() => setCurrentPage(prev => Math.min(Math.ceil((contractors?.length || 0) / pageSize), prev + 1))}
-                                      disabled={currentPage === Math.ceil((contractors?.length || 0) / pageSize)}
-                                      className={currentPage === Math.ceil((contractors?.length || 0) / pageSize) ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-                                    >
-                                      Next
-                                    </Button>
-                                  </PaginationItem>
-                                </PaginationContent>
-                              </Pagination>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="text-center py-12 bg-white rounded-lg shadow-sm">
-                        <p className="text-gray-600 mb-4">No {pageTitle} found in this location.</p>
-                        <p className="text-gray-600">Try searching another location or browse all {pageTitle}.</p>
-                        <Button 
-                          variant="outline" 
-                          className="mt-6"
-                          onClick={() => {
-                            setLocation(`/directory?category=${category?.id}`);
-                          }}
-                        >
-                          Browse All {pageTitle}
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="text-center py-12 bg-white rounded-lg shadow-sm">
-                    <p className="text-gray-600">
-                      Enter your location above to find {pageTitle.toLowerCase()} near you.
-                    </p>
+                <div className="flex items-center mb-2 text-muted-foreground">
+                  <MapPin className="h-4 w-4 mr-2" />
+                  <span className="text-sm">
+                    {[contractor.city, contractor.state].filter(Boolean).join(", ")}
+                  </span>
+                </div>
+                
+                {contractor.phoneNumber && (
+                  <div className="flex items-center mb-2">
+                    <Phone className="h-4 w-4 mr-2" />
+                    <a href={`tel:${contractor.phoneNumber}`} className="text-sm hover:underline">
+                      {contractor.phoneNumber}
+                    </a>
                   </div>
                 )}
-              </div>
-            </div>
-          </section>
-          
-          <section className="py-16 bg-white">
-            <div className="container mx-auto px-4">
-              <div className="max-w-3xl mx-auto">
-                <h2 className="text-2xl md:text-3xl font-bold mb-6 text-center">
-                  Why Choose a Professional {pageTitle}?
-                </h2>
                 
-                <div className="prose prose-lg max-w-none">
-                  <p>
-                    Working with a professional {pageTitle.toLowerCase()} ensures your project is completed safely, 
-                    efficiently, and to the highest standards. BrightPath Contractors connects you with qualified 
-                    {pageTitle.toLowerCase()} who have the skills, experience, and proper licensing to handle your needs.
-                  </p>
+                {(contractor.rating > 0 || contractor.reviewCount > 0) && (
+                  <div className="flex items-center mb-2">
+                    <Star className="h-4 w-4 mr-2 fill-yellow-400 text-yellow-400" />
+                    <span className="text-sm">
+                      {contractor.rating > 0 ? contractor.rating.toFixed(1) : "N/A"}
+                      {contractor.reviewCount > 0 && ` (${contractor.reviewCount} reviews)`}
+                    </span>
+                  </div>
+                )}
+                
+                <Separator className="my-3" />
+                
+                <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
+                  {contractor.description || `Professional ${category?.name.toLowerCase()} services in ${formatTitle(decodedLocation)}.`}
+                </p>
+                
+                <div className="flex justify-between mt-auto">
+                  <Button asChild variant="outline" size="sm" className="flex-1 mr-2">
+                    <Link to={`/contractor/${contractor.id}`}>
+                      View Details
+                    </Link>
+                  </Button>
                   
-                  <h3>Benefits of Hiring a Professional {pageTitle}</h3>
-                  <ul>
-                    <li><strong>Expert Knowledge:</strong> Professional {pageTitle.toLowerCase()} have specialized training and expertise.</li>
-                    <li><strong>Quality Workmanship:</strong> Get the job done right the first time with professional-grade results.</li>
-                    <li><strong>Safety:</strong> Professionals follow safety standards and building codes.</li>
-                    <li><strong>Proper Tools:</strong> Access to specialized equipment needed for the job.</li>
-                    <li><strong>Time Savings:</strong> Professionals work efficiently to complete projects on schedule.</li>
-                  </ul>
-                  
-                  <h3>How to Choose the Right {pageTitle}</h3>
-                  <p>
-                    When selecting a {pageTitle.toLowerCase()} for your project, consider these factors:
-                  </p>
-                  <ul>
-                    <li>Verify proper licensing and insurance</li>
-                    <li>Check ratings and reviews from previous customers</li>
-                    <li>Ask for references and examples of past work</li>
-                    <li>Get detailed quotes and compare services offered</li>
-                    <li>Ensure they have experience with your specific type of project</li>
-                  </ul>
-                  
-                  <p>
-                    BrightPath Contractors helps you find verified {pageTitle.toLowerCase()} in your area, 
-                    making it easy to connect with the right professional for your specific needs.
-                  </p>
+                  {contractor.website && (
+                    <Button asChild variant="ghost" size="sm" className="flex-grow-0">
+                      <a href={contractor.website} target="_blank" rel="noopener noreferrer">
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    </Button>
+                  )}
                 </div>
-              </div>
-            </div>
-          </section>
-        </main>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="bg-muted rounded-lg p-6 text-center">
+          <h2 className="text-xl font-medium mb-2">No contractors found</h2>
+          <p className="mb-4">We couldn't find any {category?.name.toLowerCase()} in {formatTitle(decodedLocation)} at this time.</p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <Button asChild variant="outline">
+              <Link to="/directory">Browse All Contractors</Link>
+            </Button>
+            <Button asChild>
+              <Link to="/contact">List Your Business</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+      
+      {/* Related content section for better SEO and user experience */}
+      <div className="mt-16">
+        <h2 className="text-2xl font-bold mb-6">Related Services in {formatTitle(decodedLocation)}</h2>
         
-        <Footer />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {categoryQuery.data?.filter((cat: Category) => cat.id !== category?.id)
+            .slice(0, 6)
+            .map((cat: Category) => (
+              <Card key={cat.id} className="hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  <h3 className="font-medium">{cat.name} in {formatTitle(decodedLocation)}</h3>
+                  <p className="text-sm text-muted-foreground my-2">
+                    Find trusted {cat.name.toLowerCase()} professionals serving {formatTitle(decodedLocation)}.
+                  </p>
+                  <Button asChild variant="link" className="px-0">
+                    <Link to={`/category/${cat.slug || cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/${locationName}`}>
+                      View {cat.name}
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+        </div>
       </div>
-    </>
+      
+      {/* FAQ section for better SEO */}
+      <div className="mt-16 mb-8">
+        <h2 className="text-2xl font-bold mb-6">Frequently Asked Questions</h2>
+        
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-medium mb-2">How do I find the best {category?.name.toLowerCase()} in {formatTitle(decodedLocation)}?</h3>
+            <p className="text-muted-foreground">
+              To find the best {category?.name.toLowerCase()} in {formatTitle(decodedLocation)}, look for professionals with high ratings, 
+              positive reviews, and valid certifications. Premium listings on BrightPath Contractors are established businesses 
+              that have invested in their online presence.
+            </p>
+          </div>
+          
+          <div>
+            <h3 className="text-lg font-medium mb-2">What should I ask a {category?.name.toLowerCase()} before hiring?</h3>
+            <p className="text-muted-foreground">
+              Before hiring a {category?.name.toLowerCase()}, ask about their experience, licensing, insurance, 
+              references, written estimates, timeline, and payment terms. Request a detailed quote and check if they offer warranties 
+              on their work.
+            </p>
+          </div>
+          
+          <div>
+            <h3 className="text-lg font-medium mb-2">How much does it cost to hire a {category?.name.toLowerCase()} in {formatTitle(decodedLocation)}?</h3>
+            <p className="text-muted-foreground">
+              The cost to hire a {category?.name.toLowerCase()} in {formatTitle(decodedLocation)} varies depending on the project scope, 
+              materials needed, and local market rates. Contact several professionals to get competitive quotes for your specific project.
+            </p>
+          </div>
+        </div>
+      </div>
+      
+      {/* Call to action for business owners */}
+      <div className="bg-primary/10 rounded-lg p-8 mt-8">
+        <h2 className="text-2xl font-bold mb-4">Own a {category?.name} Business in {formatTitle(decodedLocation)}?</h2>
+        <p className="mb-6">
+          Get more visibility for your business by joining BrightPath Contractors. 
+          Our premium listings help local customers find your services when they need them most.
+        </p>
+        <Button asChild size="lg">
+          <Link to="/contact">List Your Business</Link>
+        </Button>
+      </div>
+    </div>
   );
-};
-
-export default CategoryNearMePage;
+}

@@ -187,7 +187,8 @@ ${sitemapIndex.map(url => `  <sitemap>
     return { success: true, urlCount: links.length };
   } catch (error) {
     console.error('Error generating sitemaps:', error);
-    return { success: false, error: error.message };
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    return { success: false, error: errorMessage };
   }
 }
 
@@ -205,7 +206,8 @@ export function setupSitemapRoutes(app: Express) {
       const result = await generateSitemaps();
       res.json(result);
     } catch (error) {
-      res.status(500).json({ success: false, error: error.message });
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      res.status(500).json({ success: false, error: errorMessage });
     }
   });
   

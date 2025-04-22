@@ -55,8 +55,8 @@ function Router() {
       <Route path="/terms-of-service" component={TermsOfService} />
       <Route path="/cookie-policy" component={CookiePolicy} />
       
-      {/* Category near me pages - must come after admin routes to avoid conflicting patterns */}
-      <Route path="/:category([a-z\-]+)-near-me" component={CategoryNearMePage} />
+      {/* Category by location pages - SEO-optimized landing pages */}
+      <Route path="/category/:categorySlug/:location" component={CategoryNearMePage} />
       
       {/* Fallback to 404 */}
       <Route component={NotFound} />
