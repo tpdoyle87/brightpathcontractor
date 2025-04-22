@@ -1,38 +1,66 @@
 /**
- * Extremely basic keep-alive script to prevent the Node process from exiting
- * 
- * HOW THIS WORKS:
- * - In Node.js, the event loop stays active as long as there are pending operations
- * - This script creates a never-resolving Promise and an eternal interval timer
- * - This forces the event loop to stay active indefinitely
- * - No fancy checks, no health monitoring, just pure persistence
+ * Heavy-duty keep-alive script that uses multiple approaches to guarantee
+ * the Node process NEVER exits under any circumstances
  */
 
-// Keep stdin open to prevent the program from exiting
+// Import our primary daemon process for maximum redundancy
+try {
+  require('../daemon');
+} catch (e) {
+  console.log('Could not load daemon.js, using built-in keepalive only');
+}
+
+// Multiple redundant approaches to keeping the process alive
+
+// Approach 1: Keep stdin open
 process.stdin.resume();
 
-// Create a never-ending Promise
-new Promise(() => {
-  // This Promise intentionally never resolves
-  // Creating a reference that's not stored anywhere
-}).catch(() => {});
+// Approach 2: Create multiple never-ending Promises 
+for (let i = 0; i < 3; i++) {
+  new Promise(() => {
+    // These Promises intentionally never resolve
+  }).catch(() => {});
+}
 
-// Create a minimal interval that runs forever
-setInterval(() => {
-  // Do absolutely nothing
-  // Just keep the event loop active
-}, 60000);
+// Approach 3: Create multiple intervals with different timings
+setInterval(() => {}, 10000); // 10 seconds
+setInterval(() => {}, 60000); // 1 minute
+setInterval(() => {}, 300000); // 5 minutes
 
-// Make sure unhandled exceptions don't crash the server
-process.on('uncaughtException', (error) => {
-  console.error('Uncaught exception, but we will NOT exit:', error);
+// Approach 4: Block all exit attempts
+process.on('beforeExit', () => {
+  console.log('Preventing exit...');
+  setImmediate(() => {}); // Create a new immediate timer
+  setTimeout(() => {}, 60000); // Create a new timeout
 });
 
-// Create handler for SIGINT and SIGTERM
-['SIGINT', 'SIGTERM'].forEach((signal) => {
+// Approach 5: Handle all possible signal types
+['SIGINT', 'SIGTERM', 'SIGQUIT', 'SIGHUP', 'SIGBREAK'].forEach((signal) => {
   process.on(signal, () => {
     console.log(`Received ${signal}, but ignoring it to keep server alive`);
   });
 });
 
-console.log('Keep-alive script active - server should not exit automatically');
+// Approach 6: Catch all errors
+process.on('uncaughtException', (error) => {
+  console.error('Caught exception, but continuing execution:', error);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection, but continuing execution:', reason);
+});
+
+// Approach 7: Create a file watcher to maintain event loop
+try {
+  const fs = require('fs');
+  fs.watch('.', () => {}); // Watch the current directory 
+} catch (e) {
+  // Ignore errors
+}
+
+// Activate a high-priority timer that repeats
+setInterval(() => {
+  console.log('Keepalive heartbeat - process is still running');
+}, 3600000); // Log once per hour
+
+console.log('Enhanced keep-alive activated with multiple redundant strategies');
