@@ -41,7 +41,9 @@ const HomePage = () => {
           ) : (
             <>
               <CategoriesSection categories={categories || []} />
-              <FeaturedContractors contractors={featuredContractors || []} />
+              {featuredContractors && featuredContractors.length > 0 && (
+                <FeaturedContractors contractors={featuredContractors} />
+              )}
               <HowItWorks />
               <Testimonials />
             </>
