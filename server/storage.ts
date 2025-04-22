@@ -52,10 +52,15 @@ export interface IStorage {
   
   // Blog post methods
   getBlogPosts(): Promise<BlogPost[]>;
+  getPublishedBlogPosts(): Promise<BlogPost[]>;
+  getScheduledBlogPosts(): Promise<BlogPost[]>;
+  getDraftBlogPosts(): Promise<BlogPost[]>;
   getBlogPost(id: number): Promise<BlogPost | undefined>;
   getBlogPostBySlug(slug: string): Promise<BlogPost | undefined>;
   createBlogPost(post: InsertBlogPost): Promise<BlogPost>;
   updateBlogPost(id: number, post: Partial<InsertBlogPost>): Promise<BlogPost | undefined>;
+  scheduleBlogPost(id: number, scheduledDate: Date): Promise<BlogPost | undefined>;
+  publishScheduledPosts(): Promise<number>; // Returns count of posts published
   deleteBlogPost(id: number): Promise<boolean>;
   
   // Contact request methods
