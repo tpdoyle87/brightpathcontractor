@@ -2,31 +2,24 @@ import { Link } from "wouter";
 import { Category } from "@shared/schema";
 import { ChevronRight } from "lucide-react";
 
+// Custom concrete icon SVG component for consistent styling
+const ConcreteIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 512 512"
+    className="h-8 w-8 text-primary"
+    fill="currentColor"
+  >
+    {/* Concrete foundation/structure icon */}
+    <path d="M32 448h448v32H32v-32zm32-352h32v288H64V96zm64-32h32v320h-32V64zm64-32h32v352h-32V32zm64-32h32v384h-32V0zm64 32h32v352h-32V32zm64 32h32v320h-32V64zm64 32h32v288h-32V96z" />
+  </svg>
+);
+
 // Icons mapping for categories
 const getCategoryIcon = (iconName: string) => {
   // Special case for concrete section which needs a custom icon
   if (iconName === 'concrete') {
-    return (
-      <svg 
-        xmlns="http://www.w3.org/2000/svg" 
-        viewBox="0 0 24 24" 
-        fill="none" 
-        stroke="currentColor" 
-        strokeWidth="2" 
-        strokeLinecap="round" 
-        strokeLinejoin="round" 
-        className="text-2xl text-primary w-6 h-6"
-      >
-        <path d="M2 22h20" />
-        <path d="M3 10v7" />
-        <path d="M6 7v10" />
-        <path d="M9 4v13" />
-        <path d="M12 2v15" />
-        <path d="M15 4v13" />
-        <path d="M18 7v10" />
-        <path d="M21 10v7" />
-      </svg>
-    );
+    return <ConcreteIcon />;
   }
   
   const iconClass = `fas fa-${iconName}`;
