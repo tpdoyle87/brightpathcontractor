@@ -11,26 +11,26 @@ async function hashPassword(password: string) {
 
 export async function setupAdmin() {
   console.log('Checking for admin user...');
-  
+
   const adminEmail = 'tpdoyle87@gmail.com';
   const adminUsername = 'admin';
-  
+
   try {
     // Check if admin user exists by email
     const [existingAdminByEmail] = await db
       .select()
       .from(users)
       .where(eq(users.email, adminEmail));
-    
+
     // Check if admin user exists by username
     const [existingAdminByUsername] = await db
       .select()
       .from(users)
       .where(eq(users.username, adminUsername));
-    
+
     if (existingAdminByEmail || existingAdminByUsername) {
       console.log('Admin user already exists. No action needed.');
-      
+
       // If admin exists with username but not the correct email, update it
       if (existingAdminByUsername && !existingAdminByEmail) {
         console.log('Updating admin user email...');
@@ -40,7 +40,7 @@ export async function setupAdmin() {
           .where(eq(users.username, adminUsername));
         console.log('Admin user email updated successfully.');
       }
-      
+
       // If admin exists with email but not admin privileges, update it
       if (existingAdminByEmail && !existingAdminByEmail.isAdmin) {
         console.log('Updating admin privileges...');
@@ -50,12 +50,12 @@ export async function setupAdmin() {
           .where(eq(users.email, adminEmail));
         console.log('Admin privileges updated successfully.');
       }
-      
+
       // Reset admin password to make sure it works with current auth
       if (process.env.RESET_ADMIN_PASSWORD === 'true') {
         console.log('Resetting admin password...');
         const hashedPassword = await hashPassword('Tyiou*18!@#');
-        
+
         if (existingAdminByEmail) {
           await db
             .update(users)
@@ -67,29 +67,29 @@ export async function setupAdmin() {
             .set({ password: hashedPassword })
             .where(eq(users.username, adminUsername));
         }
-        
+
         console.log('Admin password reset successfully.');
       }
-      
+
       return;
     }
-    
+
     // Create admin user if it doesn't exist
     console.log('Admin user not found. Creating admin user...');
-    
+
     const hashedPassword = await hashPassword('Tyiou*18!@#');
-    
+
     const adminUser = {
       username: adminUsername,
       email: adminEmail,
       password: hashedPassword,
       isAdmin: true
     };
-    
+
     await storage.createUser(adminUser);
-    
+
     console.log('Admin user created successfully!');
-    
+
   } catch (error) {
     console.error('Error creating admin user:', error);
     throw error;
@@ -101,10 +101,10 @@ if (import.meta.url === (globalThis as any).location?.href || process.argv[1] ==
   setupAdmin()
     .then(() => {
       console.log('Admin setup completed');
-      process.exit(0);
+      //Removed process.exit(0);
     })
     .catch((error) => {
       console.error('Admin setup failed:', error);
-      process.exit(1);
+      //Removed process.exit(1);
     });
 }

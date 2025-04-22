@@ -194,6 +194,13 @@ app.use((req, res, next) => {
             log('Admin setup completed');
           } catch (error) {
             log('Failed to set up admin user: ' + error);
+            // Don't exit on admin setup failure
+          }
+          // Start production keepalive heartbeat
+          if (process.env.NODE_ENV === 'production') {
+            setInterval(() => {
+              log('Server alive at ' + new Date().toISOString());
+            }, 60000);
           }
         }, 3000);
       });
