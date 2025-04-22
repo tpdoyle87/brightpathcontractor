@@ -37,7 +37,12 @@ export default function CategoryNearMePage() {
   
   // Search for contractors by location and category
   const contractorsQuery = useQuery<Contractor[]>({
-    queryKey: ["/api/search", { category: category?.id, location: decodedLocation }],
+    queryKey: ["/api/search", category?.id, decodedLocation],
+    queryFn: async () => {
+      const res = await fetch(`/api/search?category=${category?.id}&location=${encodeURIComponent(decodedLocation)}`);
+      if (!res.ok) throw new Error('Failed to fetch contractors');
+      return res.json();
+    },
     enabled: !!category?.id && !!decodedLocation
   });
   
