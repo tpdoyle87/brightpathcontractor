@@ -5,6 +5,7 @@ import { pool } from "./db";
 import { setupAuth } from "./auth";
 import { setupEmailTestRoutes } from "./email-test";
 import { log } from "./vite";
+import { setupSitemapRoutes, scheduleSitemapGeneration } from "./sitemap-generator";
 
 // Custom middleware function for handling health checks
 function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -1096,6 +1097,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: "Failed to search contractors by category and location" });
     }
   });
+
+  // Setup sitemap routes
+  setupSitemapRoutes(app);
+  
+  // Initialize sitemap generation
+  scheduleSitemapGeneration();
 
   const httpServer = createServer(app);
   return httpServer;

@@ -43,7 +43,7 @@ export async function generateSitemaps() {
     const blogPosts = await storage.getPublishedBlogPosts();
     
     // Extract unique locations from contractors
-    const locations = new Set(contractors.map(c => c.municipality).filter(Boolean));
+    const locations = new Set(contractors.map(c => c.city).filter(Boolean));
     
     // Create and organize links
     const links = [];
@@ -86,14 +86,17 @@ export async function generateSitemaps() {
     
     // Contractors
     for (const contractor of contractors) {
-      if (contractor.slug) {
-        links.push({
-          url: `/contractor/${contractor.slug}`,
-          changefreq: CHANGEFREQ.CONTRACTOR,
-          priority: PRIORITY.CONTRACTOR,
-          lastmod: contractor.updatedAt ? new Date(contractor.updatedAt).toISOString() : undefined
-        });
-      }
+      // Generate a slug from the contractor name
+      const slug = contractor.name ? 
+        contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : 
+        `contractor-${contractor.id}`;
+        
+      links.push({
+        url: `/contractor/${contractor.id}/${slug}`,
+        changefreq: CHANGEFREQ.CONTRACTOR,
+        priority: PRIORITY.CONTRACTOR,
+        lastmod: contractor.createdAt ? new Date(contractor.createdAt).toISOString() : undefined
+      });
     }
     
     // Blog posts
@@ -104,14 +107,17 @@ export async function generateSitemaps() {
     });
     
     for (const post of blogPosts) {
-      if (post.slug) {
-        links.push({
-          url: `/blog/${post.slug}`,
-          changefreq: CHANGEFREQ.BLOG,
-          priority: PRIORITY.BLOG,
-          lastmod: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined
-        });
-      }
+      // Generate a slug from the post title if needed
+      const postSlug = post.slug || 
+        (post.title ? post.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : 
+        `post-${post.id}`);
+          
+      links.push({
+        url: `/blog/${post.id}/${postSlug}`,
+        changefreq: CHANGEFREQ.BLOG,
+        priority: PRIORITY.BLOG,
+        lastmod: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined
+      });
     }
     
     // Static pages
