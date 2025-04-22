@@ -408,6 +408,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Publish a blog post immediately
+  app.post("/api/admin/blog/:id/publish", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const id = Number(req.params.id);
+      const now = new Date();
+      
+      const blogPost = await storage.updateBlogPost(id, {
+        status: 'published',
+        publishedAt: now,
+      });
+      
+      if (!blogPost) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+      
+      res.json(blogPost);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to publish blog post" });
+    }
+  });
+  
   // Contractors
   app.post("/api/admin/contractors", async (req, res) => {
     try {

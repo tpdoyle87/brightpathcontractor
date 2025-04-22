@@ -154,6 +154,31 @@ const AdminBlog = () => {
       });
     },
   });
+  
+  // Publish Now mutation
+  const publishNowMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiRequest("POST", `/api/admin/blog/${id}/publish`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
+      toast({
+        title: "Blog post published",
+        description: "The blog post has been published immediately.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to publish blog post: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
 
   // Get the active posts based on the current tab
   const getActivePosts = () => {
@@ -342,17 +367,55 @@ const AdminBlog = () => {
                             <Edit className="h-4 w-4" />
                           </Link>
                           {post.status === 'draft' && (
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              className="text-amber-500 hover:text-amber-700 hover:bg-amber-50"
-                              onClick={() => {
-                                setSchedulePostId(post.id);
-                                setShowScheduleDialog(true);
-                              }}
-                            >
-                              <Clock className="h-4 w-4" />
-                            </Button>
+                            <>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="text-amber-500 hover:text-amber-700 hover:bg-amber-50"
+                                title="Schedule for later"
+                                onClick={() => {
+                                  setSchedulePostId(post.id);
+                                  setShowScheduleDialog(true);
+                                }}
+                              >
+                                <Clock className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="text-green-500 hover:text-green-700 hover:bg-green-50"
+                                title="Publish now"
+                                onClick={() => publishNowMutation.mutate(post.id)}
+                              >
+                                <CheckCircle className="h-4 w-4" />
+                              </Button>
+                            </>
+                          )}
+                          {post.status === 'scheduled' && post.scheduledAt && (
+                            <>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="text-amber-500 hover:text-amber-700 hover:bg-amber-50"
+                                title="Change schedule"
+                                onClick={() => {
+                                  setSchedulePostId(post.id);
+                                  setScheduledDate(new Date(post.scheduledAt));
+                                  setShowScheduleDialog(true);
+                                }}
+                              >
+                                <Clock className="h-4 w-4" />
+                              </Button>
+                              <Button 
+                                variant="ghost" 
+                                size="icon" 
+                                className="text-green-500 hover:text-green-700 hover:bg-green-50"
+                                title="Publish now"
+                                onClick={() => publishNowMutation.mutate(post.id)}
+                              >
+                                <CheckCircle className="h-4 w-4" />
+                              </Button>
+                            </>
                           )}
                           <Button 
                             variant="ghost" 
