@@ -118,7 +118,11 @@ const HeroSection = () => {
           <div className="mt-10 grid grid-cols-2 md:grid-cols-3 gap-4 text-white">
             <div className="bg-gray-900/50 backdrop-blur-sm p-4 rounded-lg">
               <div className="font-heading font-bold text-3xl text-yellow-500">
-                {contractors ? `${contractors.length}+` : "Loading..."}
+                {contractors 
+                  ? contractors.length < 1000 
+                    ? `${contractors.length}+`
+                    : `${Math.floor(contractors.length / 1000) * 1000}+` 
+                  : "Loading..."}
               </div>
               <div className="text-sm opacity-80">Local Contractors</div>
             </div>
