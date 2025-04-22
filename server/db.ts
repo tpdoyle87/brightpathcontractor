@@ -31,50 +31,13 @@ pool.on('error', (err) => {
 // Create Drizzle ORM instance with the connection pool
 export const db = drizzle({ client: pool, schema });
 
-// Test the database connection
+// Simple database connection test
 async function testDatabaseConnection() {
   try {
-    const result = await pool.query('SELECT NOW()');
-    console.log('Database connection successful:', result.rows[0].now);
-
-    // Set up enhanced keepalive mechanisms for production environments
-    if (process.env.NODE_ENV === 'production') {
-      // Simple database health check in production that runs every 5 minutes
-      // This is less aggressive than the previous implementation
-      const poolHealthCheck = setInterval(async () => {
-        try {
-          await pool.query('SELECT 1');
-          // Only log every 5 minutes to reduce noise
-          console.log(`Database health check: ${new Date().toISOString()}`);
-        } catch (err) {
-          console.error('Database health check failed:', err);
-          // Log the error but don't crash the server
-        }
-      }, 300000); // Every 5 minutes
-
-      // Store the interval reference to prevent garbage collection
-      // @ts-ignore
-      global._poolHealthCheckInterval = poolHealthCheck;
-
-      console.log('Database keepalive check enabled for production');
-    }
-
+    await pool.query('SELECT 1');
     return true;
   } catch (error) {
-    console.error('Database connection failed:', error);
-
-    // Additional error logging for production
-    if (process.env.NODE_ENV === 'production') {
-      console.error('Database connection details (masked):', {
-        host: process.env.PGHOST ? 'DEFINED' : 'UNDEFINED',
-        port: process.env.PGPORT ? 'DEFINED' : 'UNDEFINED',
-        user: process.env.PGUSER ? 'DEFINED' : 'UNDEFINED',
-        database: process.env.PGDATABASE ? 'DEFINED' : 'UNDEFINED',
-        ssl: process.env.DATABASE_URL?.includes('sslmode=require') ? 'ENABLED' : 'DISABLED'
-      });
-    }
-
-    // Don't crash the server in production
+    console.error('Database connection failed');
     return false;
   }
 }
@@ -82,14 +45,15 @@ async function testDatabaseConnection() {
 // Run the test immediately without awaiting
 const dbConnectionPromise = testDatabaseConnection();
 
-// Create a keepalive promise that never resolves
+// Very simple and minimal keep-alive mechanism with no logging
+// This is just to keep the database connection active
 const keepAlivePromise = new Promise(() => {
-  setInterval(() => {
-    // Only log in production mode
-    if (process.env.NODE_ENV === 'production') {
-      console.log(`Database keepalive: ${new Date().toISOString()}`);
-    }
-  }, 60000);
+  // This promise never resolves - critical for keeping the process alive
+  if (process.env.NODE_ENV === 'production') {
+    setInterval(() => {
+      // Nothing to do here, just keep the event loop active
+    }, 120000);
+  }
 });
 
 // Export the keepalive promise for production

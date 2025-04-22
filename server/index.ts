@@ -31,51 +31,28 @@ process.on('uncaughtException', (error) => {
   // In production, we should log these errors but not crash the server
 });
 
-// Production-specific checks and optimizations
+// Bare minimum production configuration with no health checking
 if (process.env.NODE_ENV === 'production') {
-  console.log('Starting server in PRODUCTION mode');
+  // CRITICAL: Do not remove these lines
   
-  // CRITICAL: In production, we need to keep the Node.js process alive
-  // Use console logging instead of file writes for heartbeat
-  console.log('Production mode: Starting heartbeat monitoring');
-  
-  // Make sure process.env doesn't get optimized away
-  process.env.SERVER_ALIVE = 'true';
-
-  // Define a simple heartbeat function
-  const updateHeartbeat = () => {
-    const timestamp = new Date().toISOString();
-    console.log(`Server alive at ${timestamp}`);
-  };
-
-  // Initialize heartbeat logging
-  updateHeartbeat();
-  
-  // Strategy 1: Keep stdin open to prevent program from exiting
+  // Keep stdin open to prevent program from exiting
   process.stdin.resume();
   
-  // Strategy 2: Create a non-terminating promise to keep process running
+  // Create a non-terminating promise to keep the event loop active
   new Promise(() => {
-    // This promise never resolves, keeping the event loop active
+    // Intentionally never resolves
   });
   
-  // Strategy 3: Create a heartbeat interval (every 30 seconds)
-  // This is more conservative than before to reduce log output
-  const heartbeatInterval = setInterval(updateHeartbeat, 30000);
+  // Create a minimal interval that runs forever - absolutely essential
+  const keepAlive = setInterval(() => {
+    // Do nothing, just keep the event loop active
+  }, 60000);
   
-  // Store interval reference to prevent garbage collection
-  // @ts-ignore
-  global._heartbeatInterval = heartbeatInterval;
+  // @ts-ignore - Store the interval reference to prevent garbage collection
+  global._keepAliveInterval = keepAlive;
   
-  // Handle the exit event to detect issues
-  process.on('exit', (code) => {
-    console.log(`Server EXITING at ${new Date().toISOString()} with code ${code}`);
-    
-    // Clear intervals on exit
-    clearInterval(heartbeatInterval);
-  });
-  
-  console.log('Production keep-alive strategies implemented');
+  // Extremely minimal logging
+  console.log('Production mode activated');
 }
 
 const app = express();
@@ -236,8 +213,8 @@ app.use((req, res, next) => {
           log(`Received ${signal}, shutting down gracefully`);
           
           // Clear all intervals on shutdown
-          if (global._heartbeatInterval) {
-            clearInterval(global._heartbeatInterval);
+          if (global._keepAliveInterval) {
+            clearInterval(global._keepAliveInterval);
           }
           
           if (global._poolHealthCheckInterval) {
