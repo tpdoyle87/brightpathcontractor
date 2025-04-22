@@ -17,13 +17,24 @@ const ConcreteIcon = () => (
 
 // Icons mapping for categories
 const getCategoryIcon = (iconName: string) => {
+  console.log('Getting icon for:', iconName);
   // Special case for concrete section which needs a custom icon
   if (iconName === 'concrete') {
-    return <ConcreteIcon />;
+    console.log('Rendering concrete icon');
+    return (
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        className="text-primary w-8 h-8"
+      >
+        <path d="M12 2L2 8v2h20V8L12 2zm-7 4h14l3 2H2l3-2zM4 12h16v8H4v-8z" />
+      </svg>
+    );
   }
   
   const iconClass = `fas fa-${iconName}`;
-  console.log('Icon class:', iconClass, 'for icon:', iconName);
+  console.log('Using FontAwesome icon:', iconClass);
   return <i className={`${iconClass} text-2xl text-primary`} style={{ zIndex: 1 }}></i>;
 };
 
