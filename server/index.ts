@@ -197,6 +197,10 @@ app.use((req, res, next) => {
             log('Failed to set up admin user: ' + error);
             // Don't exit on admin setup failure
           }
+          
+          // Initialize blog post scheduler
+          initializeBlogScheduler();
+          
           // Start production keepalive heartbeat
           if (process.env.NODE_ENV === 'production') {
             setInterval(() => {
@@ -232,6 +236,9 @@ app.use((req, res, next) => {
           if (global._poolHealthCheckInterval) {
             clearInterval(global._poolHealthCheckInterval);
           }
+          
+          // Stop blog scheduler
+          stopBlogScheduler();
           
           server.close(() => {
             log('Server closed, exiting process');

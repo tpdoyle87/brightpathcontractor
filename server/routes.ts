@@ -233,7 +233,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Blog posts
   app.get("/api/blog", async (req, res) => {
     try {
-      const posts = await storage.getBlogPosts();
+      // For public access, only return published posts
+      const posts = await storage.getPublishedBlogPosts();
       res.json(posts);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch blog posts" });
@@ -322,6 +323,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes (protected)
+  // Blog management - get all blog posts including drafts and scheduled
+  app.get("/api/admin/blog", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const posts = await storage.getBlogPosts();
+      res.json(posts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch blog posts" });
+    }
+  });
+  
+  app.get("/api/admin/blog/draft", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const posts = await storage.getDraftBlogPosts();
+      res.json(posts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch draft blog posts" });
+    }
+  });
+  
+  app.get("/api/admin/blog/scheduled", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const posts = await storage.getScheduledBlogPosts();
+      res.json(posts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch scheduled blog posts" });
+    }
+  });
+  
+  app.post("/api/admin/blog/:id/schedule", async (req, res) => {
+    try {
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
+      const id = Number(req.params.id);
+      const { scheduledDate } = req.body;
+      
+      if (!scheduledDate) {
+        return res.status(400).json({ 
+          error: [{ 
+            path: ["scheduledDate"],
+            message: "Scheduled date is required" 
+          }]
+        });
+      }
+      
+      let parsedDate: Date;
+      try {
+        parsedDate = new Date(scheduledDate);
+        if (isNaN(parsedDate.getTime())) {
+          throw new Error("Invalid date");
+        }
+      } catch (e) {
+        return res.status(400).json({ 
+          error: [{ 
+            path: ["scheduledDate"],
+            message: "Invalid date format. Please provide a valid date." 
+          }]
+        });
+      }
+      
+      const blogPost = await storage.scheduleBlogPost(id, parsedDate);
+      
+      if (!blogPost) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+      
+      res.json(blogPost);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to schedule blog post" });
+    }
+  });
+  
   // Contractors
   app.post("/api/admin/contractors", async (req, res) => {
     try {
