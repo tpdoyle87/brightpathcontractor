@@ -25,7 +25,10 @@ import {
   Trash2,
   Search,
   Calendar,
-  Loader2
+  Loader2,
+  Clock,
+  CheckCircle,
+  FileEdit
 } from "lucide-react";
 import {
   Dialog,
@@ -39,6 +42,12 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 
 
 
@@ -49,6 +58,7 @@ const AdminBlog = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [deletePostId, setDeletePostId] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [activeTab, setActiveTab] = useState("all");
 
   // Redirect if not admin
   useEffect(() => {
@@ -57,12 +67,38 @@ const AdminBlog = () => {
     }
   }, [user, authLoading, navigate]);
 
-  // Fetch data
-  const { data: blogPosts, isLoading: postsLoading } = useQuery<BlogPost[]>({
-    queryKey: ["/api/blog"],
+  // Fetch all blog posts (admin access)
+  const { data: allBlogPosts, isLoading: allPostsLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/admin/blog"],
+    enabled: !!user?.isAdmin,
+  });
+  
+  // Fetch published blog posts
+  const { data: publishedPosts, isLoading: publishedLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/admin/blog/published"],
+    enabled: !!user?.isAdmin && activeTab === "published",
+    queryFn: async () => {
+      const posts = allBlogPosts?.filter(post => post.status === 'published') || [];
+      return posts;
+    }
+  });
+  
+  // Fetch scheduled blog posts
+  const { data: scheduledPosts, isLoading: scheduledLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/admin/blog/scheduled"],
+    enabled: !!user?.isAdmin && activeTab === "scheduled",
+  });
+  
+  // Fetch draft blog posts
+  const { data: draftPosts, isLoading: draftLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/admin/blog/draft"],
+    enabled: !!user?.isAdmin && activeTab === "draft",
   });
 
-  const isLoading = authLoading || postsLoading;
+  const isLoading = authLoading || allPostsLoading || 
+    (activeTab === "published" && publishedLoading) ||
+    (activeTab === "scheduled" && scheduledLoading) ||
+    (activeTab === "draft" && draftLoading);
 
   // Delete mutation
   const deleteMutation = useMutation({
@@ -86,8 +122,22 @@ const AdminBlog = () => {
     },
   });
 
+  // Get the active posts based on the current tab
+  const getActivePosts = () => {
+    switch (activeTab) {
+      case "published":
+        return publishedPosts || [];
+      case "scheduled":
+        return scheduledPosts || [];
+      case "draft":
+        return draftPosts || [];
+      default:
+        return allBlogPosts || [];
+    }
+  };
+  
   // Filter blog posts by search term
-  const filteredPosts = blogPosts?.filter(post => {
+  const filteredPosts = getActivePosts().filter((post: BlogPost) => {
     if (!searchTerm) return true;
     const term = searchTerm.toLowerCase();
     return (
@@ -96,7 +146,17 @@ const AdminBlog = () => {
       post.categoryName.toLowerCase().includes(term) ||
       post.authorName.toLowerCase().includes(term)
     );
-  }).sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime());
+  }).sort((a: BlogPost, b: BlogPost) => {
+    // Sort based on appropriate date field
+    if (activeTab === "scheduled" && a.scheduledAt && b.scheduledAt) {
+      return new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime();
+    } else if (activeTab === "published" && a.publishedAt && b.publishedAt) {
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    } else {
+      // For drafts and default, sort by created date
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+  });
 
   // Handle delete
   const handleDelete = (id: number) => {
@@ -142,7 +202,7 @@ const AdminBlog = () => {
             </div>
           </div>
           
-          <div className="mb-6">
+          <div className="mb-6 space-y-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
               <Input
@@ -153,6 +213,27 @@ const AdminBlog = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
+            
+            <Tabs defaultValue="all" value={activeTab} onValueChange={setActiveTab} className="w-full">
+              <TabsList className="grid grid-cols-4 mb-4">
+                <TabsTrigger value="all" className="flex items-center">
+                  <FileText className="h-4 w-4 mr-2" />
+                  All Posts ({allBlogPosts?.length || 0})
+                </TabsTrigger>
+                <TabsTrigger value="published" className="flex items-center">
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Published ({allBlogPosts?.filter(p => p.status === 'published').length || 0})
+                </TabsTrigger>
+                <TabsTrigger value="scheduled" className="flex items-center">
+                  <Clock className="h-4 w-4 mr-2" />
+                  Scheduled ({allBlogPosts?.filter(p => p.status === 'scheduled').length || 0})
+                </TabsTrigger>
+                <TabsTrigger value="draft" className="flex items-center">
+                  <FileEdit className="h-4 w-4 mr-2" />
+                  Drafts ({allBlogPosts?.filter(p => p.status === 'draft').length || 0})
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
           </div>
           
           {filteredPosts && filteredPosts.length > 0 ? (
