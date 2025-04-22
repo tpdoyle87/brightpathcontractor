@@ -2,16 +2,16 @@ import { Link } from "wouter";
 import { Category } from "@shared/schema";
 import { ChevronRight } from "lucide-react";
 
-// Custom concrete icon SVG component for consistent styling
+// Custom concrete sidewalk/building icon SVG component
 const ConcreteIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 512 512"
-    className="h-8 w-8 text-primary"
+    viewBox="0 0 24 24"
     fill="currentColor"
+    className="text-primary w-6 h-6"
   >
-    {/* Concrete foundation/structure icon */}
-    <path d="M32 448h448v32H32v-32zm32-352h32v288H64V96zm64-32h32v320h-32V64zm64-32h32v352h-32V32zm64-32h32v384h-32V0zm64 32h32v352h-32V32zm64 32h32v320h-32V64zm64 32h32v288h-32V96z" />
+    {/* Building icon for concrete contractors */}
+    <path d="M3,21h18v2H3V21z M5,2h14c1.1,0,2,0.9,2,2v15H3V4C3,2.9,3.9,2,5,2z M7,9h2v2H7V9z M11,9h2v2h-2V9z M15,9h2v2h-2V9z M7,13h2v2H7V13z M11,13h2v2h-2V13z M15,13h2v2h-2V13z" />
   </svg>
 );
 
