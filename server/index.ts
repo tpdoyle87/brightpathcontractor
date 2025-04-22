@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAdmin } from "../scripts/setup-admin";
+import { initializeBlogScheduler, stopBlogScheduler } from "./blog-scheduler";
 
 // Add global type declarations
 declare global {

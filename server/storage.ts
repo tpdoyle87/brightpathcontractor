@@ -662,7 +662,31 @@ class DatabaseStorage implements IStorage {
     return db
       .select()
       .from(blogPosts)
+      .orderBy(desc(blogPosts.createdAt));
+  }
+  
+  async getPublishedBlogPosts(): Promise<BlogPost[]> {
+    return db
+      .select()
+      .from(blogPosts)
+      .where(eq(blogPosts.status, 'published'))
       .orderBy(desc(blogPosts.publishedAt));
+  }
+  
+  async getScheduledBlogPosts(): Promise<BlogPost[]> {
+    return db
+      .select()
+      .from(blogPosts)
+      .where(eq(blogPosts.status, 'scheduled'))
+      .orderBy(desc(blogPosts.scheduledAt));
+  }
+  
+  async getDraftBlogPosts(): Promise<BlogPost[]> {
+    return db
+      .select()
+      .from(blogPosts)
+      .where(eq(blogPosts.status, 'draft'))
+      .orderBy(desc(blogPosts.createdAt));
   }
   
   async getBlogPost(id: number): Promise<BlogPost | undefined> {
@@ -682,9 +706,20 @@ class DatabaseStorage implements IStorage {
   }
   
   async createBlogPost(insertBlogPost: InsertBlogPost): Promise<BlogPost> {
+    // Set default status if not provided
+    if (!insertBlogPost.status) {
+      insertBlogPost.status = 'draft';
+    }
+    
+    const now = new Date();
+    
     const [blogPost] = await db
       .insert(blogPosts)
-      .values(insertBlogPost)
+      .values({
+        ...insertBlogPost,
+        createdAt: now,
+        updatedAt: now
+      })
       .returning();
     return blogPost;
   }
@@ -692,10 +727,60 @@ class DatabaseStorage implements IStorage {
   async updateBlogPost(id: number, blogPostUpdate: Partial<InsertBlogPost>): Promise<BlogPost | undefined> {
     const [blogPost] = await db
       .update(blogPosts)
-      .set(blogPostUpdate)
+      .set({
+        ...blogPostUpdate,
+        updatedAt: new Date()
+      })
       .where(eq(blogPosts.id, id))
       .returning();
     return blogPost;
+  }
+  
+  async scheduleBlogPost(id: number, scheduledDate: Date): Promise<BlogPost | undefined> {
+    const [blogPost] = await db
+      .update(blogPosts)
+      .set({
+        status: 'scheduled',
+        scheduledAt: scheduledDate,
+        updatedAt: new Date()
+      })
+      .where(eq(blogPosts.id, id))
+      .returning();
+    return blogPost;
+  }
+  
+  async publishScheduledPosts(): Promise<number> {
+    const now = new Date();
+    const readyToPublish = await db
+      .select()
+      .from(blogPosts)
+      .where(
+        and(
+          eq(blogPosts.status, 'scheduled'),
+          sql`${blogPosts.scheduledAt} <= ${now}`
+        )
+      );
+    
+    if (readyToPublish.length === 0) {
+      return 0;
+    }
+    
+    // Publish all posts that are scheduled and past their scheduled date
+    await db
+      .update(blogPosts)
+      .set({
+        status: 'published',
+        publishedAt: sql`COALESCE(${blogPosts.scheduledAt}, NOW())`,
+        updatedAt: now
+      })
+      .where(
+        and(
+          eq(blogPosts.status, 'scheduled'),
+          sql`${blogPosts.scheduledAt} <= ${now}`
+        )
+      );
+    
+    return readyToPublish.length;
   }
   
   async deleteBlogPost(id: number): Promise<boolean> {
