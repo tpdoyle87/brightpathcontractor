@@ -41,13 +41,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { format, addDays } from "date-fns";
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
+import { cn } from "@/lib/utils";
 
 
 
@@ -340,6 +341,19 @@ const AdminBlog = () => {
                           <Link href={`/admin/blog/edit/${post.id}`} className="inline-flex items-center justify-center h-8 w-8 rounded-md hover:bg-accent">
                             <Edit className="h-4 w-4" />
                           </Link>
+                          {post.status === 'draft' && (
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="text-amber-500 hover:text-amber-700 hover:bg-amber-50"
+                              onClick={() => {
+                                setSchedulePostId(post.id);
+                                setShowScheduleDialog(true);
+                              }}
+                            >
+                              <Clock className="h-4 w-4" />
+                            </Button>
+                          )}
                           <Button 
                             variant="ghost" 
                             size="icon" 
@@ -397,6 +411,71 @@ const AdminBlog = () => {
                 </>
               ) : (
                 "Delete"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Schedule Dialog */}
+      <Dialog open={showScheduleDialog} onOpenChange={setShowScheduleDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Schedule Blog Post</DialogTitle>
+            <DialogDescription>
+              Select a date and time to publish this blog post automatically.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="grid gap-4 py-4">
+            <div className="flex flex-col space-y-2">
+              <div className="font-medium">Publication Date</div>
+              <Input
+                type="datetime-local"
+                value={scheduledDate ? scheduledDate.toISOString().slice(0, 16) : ""}
+                onChange={(e) => {
+                  if (e.target.value) {
+                    setScheduledDate(new Date(e.target.value));
+                  }
+                }}
+                min={new Date().toISOString().slice(0, 16)}
+              />
+              <p className="text-sm text-gray-500">
+                Select a date and time in the future when this post should be published.
+              </p>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowScheduleDialog(false);
+                setScheduledDate(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (schedulePostId && scheduledDate) {
+                  scheduleMutation.mutate({ 
+                    id: schedulePostId, 
+                    scheduledDate 
+                  });
+                  setShowScheduleDialog(false);
+                  setScheduledDate(null);
+                }
+              }}
+              disabled={!scheduledDate || scheduleMutation.isPending}
+            >
+              {scheduleMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Scheduling...
+                </>
+              ) : (
+                "Schedule Publication"
               )}
             </Button>
           </DialogFooter>
