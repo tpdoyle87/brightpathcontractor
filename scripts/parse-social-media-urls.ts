@@ -119,9 +119,14 @@ async function parseSocialMediaUrls() {
       
       // Only update if we found something
       if (found) {
+        // Convert camelCase to snake_case for database column names
+        const camelToSnake = (str: string) => {
+          return str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+        };
+        
         // Build the SQL update query dynamically based on what we found
         const setClause = Object.entries(updates)
-          .map(([key, value]) => `${key.toLowerCase()} = ${value ? `'${value}'` : 'NULL'}`)
+          .map(([key, value]) => `${camelToSnake(key)} = ${value ? `'${value}'` : 'NULL'}`)
           .join(', ');
         
         const updateQuery = `

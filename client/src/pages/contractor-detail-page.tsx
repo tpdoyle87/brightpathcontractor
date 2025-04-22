@@ -3,7 +3,8 @@ import { Helmet } from "react-helmet";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute } from "wouter";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check } from "lucide-react";
+import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
+import { FaTiktok } from "react-icons/fa";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { Badge } from "@/components/ui/badge";
@@ -236,6 +237,71 @@ const ContractorDetailPage = () => {
                             </a>
                           </div>
                         )}
+                        
+                        {/* Display social media links */}
+                        {(contractor.facebookUrl || contractor.twitterUrl || contractor.instagramUrl || 
+                          contractor.youtubeUrl || contractor.tiktokUrl) && (
+                          <div className="flex items-center mb-2">
+                            <div className="h-5 w-5 text-gray-500 mr-2 flex items-center justify-center" aria-hidden="true">@</div>
+                            <div className="flex items-center gap-2">
+                              {contractor.facebookUrl && (
+                                <a 
+                                  href={contractor.facebookUrl.startsWith('http') ? contractor.facebookUrl : `https://${contractor.facebookUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-800 transition-colors"
+                                  aria-label={`Visit ${contractor.name}'s Facebook page`}
+                                >
+                                  <Facebook className="h-6 w-6" />
+                                </a>
+                              )}
+                              {contractor.twitterUrl && (
+                                <a 
+                                  href={contractor.twitterUrl.startsWith('http') ? contractor.twitterUrl : `https://${contractor.twitterUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-400 hover:text-blue-600 transition-colors"
+                                  aria-label={`Visit ${contractor.name}'s Twitter profile`}
+                                >
+                                  <Twitter className="h-6 w-6" />
+                                </a>
+                              )}
+                              {contractor.instagramUrl && (
+                                <a 
+                                  href={contractor.instagramUrl.startsWith('http') ? contractor.instagramUrl : `https://${contractor.instagramUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-pink-600 hover:text-pink-800 transition-colors"
+                                  aria-label={`Visit ${contractor.name}'s Instagram profile`}
+                                >
+                                  <Instagram className="h-6 w-6" />
+                                </a>
+                              )}
+                              {contractor.youtubeUrl && (
+                                <a 
+                                  href={contractor.youtubeUrl.startsWith('http') ? contractor.youtubeUrl : `https://${contractor.youtubeUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-red-600 hover:text-red-800 transition-colors"
+                                  aria-label={`Visit ${contractor.name}'s YouTube channel`}
+                                >
+                                  <Youtube className="h-6 w-6" />
+                                </a>
+                              )}
+                              {contractor.tiktokUrl && (
+                                <a 
+                                  href={contractor.tiktokUrl.startsWith('http') ? contractor.tiktokUrl : `https://${contractor.tiktokUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-black hover:text-gray-800 transition-colors"
+                                  aria-label={`Visit ${contractor.name}'s TikTok profile`}
+                                >
+                                  <FaTiktok className="h-5 w-5" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                       
                       <div className="mt-4 md:mt-0 flex flex-col gap-2">
@@ -379,6 +445,74 @@ const ContractorDetailPage = () => {
                                   <span>Visit Website</span>
                                 </a>
                               </Button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Social Media Links */}
+                      {(contractor.facebookUrl || contractor.twitterUrl || contractor.instagramUrl || 
+                        contractor.youtubeUrl || contractor.tiktokUrl) && (
+                        <div className="flex items-start mb-4">
+                          <div className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex items-center justify-center flex-shrink-0">@</div>
+                          <div>
+                            <p className="font-medium">Social Media</p>
+                            <div className="mt-2 flex gap-2">
+                              {contractor.facebookUrl && (
+                                <a 
+                                  href={contractor.facebookUrl.startsWith('http') ? contractor.facebookUrl : `https://${contractor.facebookUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="bg-blue-600 text-white hover:bg-blue-700 p-2 rounded-full flex items-center justify-center"
+                                  aria-label={`Visit ${contractor.name}'s Facebook page`}
+                                >
+                                  <Facebook className="h-5 w-5" />
+                                </a>
+                              )}
+                              {contractor.twitterUrl && (
+                                <a 
+                                  href={contractor.twitterUrl.startsWith('http') ? contractor.twitterUrl : `https://${contractor.twitterUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="bg-blue-400 text-white hover:bg-blue-500 p-2 rounded-full flex items-center justify-center"
+                                  aria-label={`Visit ${contractor.name}'s Twitter profile`}
+                                >
+                                  <Twitter className="h-5 w-5" />
+                                </a>
+                              )}
+                              {contractor.instagramUrl && (
+                                <a 
+                                  href={contractor.instagramUrl.startsWith('http') ? contractor.instagramUrl : `https://${contractor.instagramUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="bg-gradient-to-br from-pink-500 via-red-500 to-yellow-500 text-white hover:opacity-90 p-2 rounded-full flex items-center justify-center"
+                                  aria-label={`Visit ${contractor.name}'s Instagram profile`}
+                                >
+                                  <Instagram className="h-5 w-5" />
+                                </a>
+                              )}
+                              {contractor.youtubeUrl && (
+                                <a 
+                                  href={contractor.youtubeUrl.startsWith('http') ? contractor.youtubeUrl : `https://${contractor.youtubeUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="bg-red-600 text-white hover:bg-red-700 p-2 rounded-full flex items-center justify-center"
+                                  aria-label={`Visit ${contractor.name}'s YouTube channel`}
+                                >
+                                  <Youtube className="h-5 w-5" />
+                                </a>
+                              )}
+                              {contractor.tiktokUrl && (
+                                <a 
+                                  href={contractor.tiktokUrl.startsWith('http') ? contractor.tiktokUrl : `https://${contractor.tiktokUrl}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer" 
+                                  className="bg-black text-white hover:bg-gray-800 p-2 rounded-full flex items-center justify-center"
+                                  aria-label={`Visit ${contractor.name}'s TikTok profile`}
+                                >
+                                  <FaTiktok className="h-4 w-4" />
+                                </a>
+                              )}
                             </div>
                           </div>
                         </div>

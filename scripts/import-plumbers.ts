@@ -169,6 +169,101 @@ async function importPlumbers() {
         const reviewCountText = row["Review Count"] || "0";
         const reviewCount = parseInt(reviewCountText, 10) || 0;
         
+        // Extract social media URLs from website or other fields
+        const website = row["Website"] || "";
+        const combinedText = [
+          website,
+          row["Description"] || "",
+          row["Amenities"] || ""
+        ].join(" ");
+        
+        // Define regex patterns for social media URLs
+        const socialMediaPatterns = {
+          facebook: [
+            /(?:https?:\/\/)?(?:www\.)?facebook\.com\/([^\/\s]+)/i,
+            /(?:https?:\/\/)?(?:www\.)?fb\.com\/([^\/\s]+)/i
+          ],
+          twitter: [
+            /(?:https?:\/\/)?(?:www\.)?twitter\.com\/([^\/\s]+)/i,
+            /(?:https?:\/\/)?(?:www\.)?x\.com\/([^\/\s]+)/i
+          ],
+          instagram: [
+            /(?:https?:\/\/)?(?:www\.)?instagram\.com\/([^\/\s]+)/i,
+            /(?:https?:\/\/)?(?:www\.)?instagr\.am\/([^\/\s]+)/i
+          ],
+          youtube: [
+            /(?:https?:\/\/)?(?:www\.)?youtube\.com\/(?:channel|user|c)\/([^\/\s]+)/i,
+            /(?:https?:\/\/)?(?:www\.)?youtube\.com\/@([^\/\s]+)/i,
+            /(?:https?:\/\/)?(?:www\.)?youtube\.com/i
+          ],
+          tiktok: [
+            /(?:https?:\/\/)?(?:www\.)?tiktok\.com\/@([^\/\s]+)/i,
+            /(?:https?:\/\/)?(?:www\.)?tiktok\.com/i
+          ]
+        };
+        
+        // Find social media URLs
+        let facebookUrl: string | null = null;
+        let twitterUrl: string | null = null;
+        let instagramUrl: string | null = null;
+        let youtubeUrl: string | null = null;
+        let tiktokUrl: string | null = null;
+        
+        // Check for Facebook
+        for (const pattern of socialMediaPatterns.facebook) {
+          const match = combinedText.match(pattern);
+          if (match) {
+            const fullUrl = match[0];
+            facebookUrl = fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`;
+            console.log(`Found Facebook URL for ${name}: ${facebookUrl}`);
+            break;
+          }
+        }
+        
+        // Check for Twitter
+        for (const pattern of socialMediaPatterns.twitter) {
+          const match = combinedText.match(pattern);
+          if (match) {
+            const fullUrl = match[0];
+            twitterUrl = fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`;
+            console.log(`Found Twitter URL for ${name}: ${twitterUrl}`);
+            break;
+          }
+        }
+        
+        // Check for Instagram
+        for (const pattern of socialMediaPatterns.instagram) {
+          const match = combinedText.match(pattern);
+          if (match) {
+            const fullUrl = match[0];
+            instagramUrl = fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`;
+            console.log(`Found Instagram URL for ${name}: ${instagramUrl}`);
+            break;
+          }
+        }
+        
+        // Check for YouTube
+        for (const pattern of socialMediaPatterns.youtube) {
+          const match = combinedText.match(pattern);
+          if (match) {
+            const fullUrl = match[0];
+            youtubeUrl = fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`;
+            console.log(`Found YouTube URL for ${name}: ${youtubeUrl}`);
+            break;
+          }
+        }
+        
+        // Check for TikTok
+        for (const pattern of socialMediaPatterns.tiktok) {
+          const match = combinedText.match(pattern);
+          if (match) {
+            const fullUrl = match[0];
+            tiktokUrl = fullUrl.startsWith('http') ? fullUrl : `https://${fullUrl}`;
+            console.log(`Found TikTok URL for ${name}: ${tiktokUrl}`);
+            break;
+          }
+        }
+        
         // Create plumber object
         const plumberData = {
           userId,
@@ -180,8 +275,15 @@ async function importPlumbers() {
           state,
           zipcode,
           phoneNumber: row["Phone"] || "",
-          website: row["Website"] || "",
+          website: website,
           googleMapsUrl: row["Google Maps URL"] || "",
+          // Social media URLs
+          facebook_url: facebookUrl,
+          twitter_url: twitterUrl,
+          instagram_url: instagramUrl,
+          youtube_url: youtubeUrl,
+          tiktok_url: tiktokUrl,
+          // Other fields
           latitude: row["Latitude"] ? parseFloat(row["Latitude"]) : null,
           longitude: row["Longitude"] ? parseFloat(row["Longitude"]) : null,
           rating,
