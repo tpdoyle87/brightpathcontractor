@@ -53,16 +53,18 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
           </p>
         </div>
         
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6 auto-rows-fr">
           {categories.map((category) => (
             <Link key={category.id} href={`/${category.slug}-near-me`}>
               <div className="group cursor-pointer">
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md">
+                <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md h-full flex flex-col justify-between">
                   <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                     {getCategoryIcon(category.icon)}
                   </div>
-                  <h3 className="font-heading font-medium text-lg">{category.name}</h3>
-                  <p className="text-sm text-gray-500 mt-2">{category.count} Professionals</p>
+                  <div className="flex-1 flex flex-col justify-center">
+                    <h3 className="font-heading font-medium text-lg line-clamp-2 min-h-[3.5rem] flex items-center justify-center">{category.name}</h3>
+                    <p className="text-sm text-gray-500 mt-2">{category.count} Professionals</p>
+                  </div>
                 </div>
               </div>
             </Link>
