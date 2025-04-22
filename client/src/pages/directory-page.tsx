@@ -4,7 +4,19 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { useQuery } from "@tanstack/react-query";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2, Search, MapPin, Phone, Star, ExternalLink, ListFilter } from "lucide-react";
+import { 
+  Loader2, 
+  Search, 
+  MapPin, 
+  Phone, 
+  Star, 
+  ExternalLink, 
+  ListFilter,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft as ChevronFirst,
+  ChevronsRight as ChevronLast
+} from "lucide-react";
 import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
@@ -453,6 +465,20 @@ const DirectoryPage = () => {
                     <div className="flex justify-center">
                       <Pagination>
                         <PaginationContent>
+                          {/* First Page Button */}
+                          <PaginationItem>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setCurrentPage(1)}
+                              disabled={currentPage === 1}
+                              className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                            >
+                              <ChevronFirst className="h-4 w-4" />
+                            </Button>
+                          </PaginationItem>
+                          
+                          {/* Previous Button */}
                           <PaginationItem>
                             <Button 
                               variant="outline" 
@@ -461,22 +487,41 @@ const DirectoryPage = () => {
                               disabled={currentPage === 1}
                               className={currentPage === 1 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                             >
-                              Previous
+                              <ChevronLeft className="h-4 w-4" />
                             </Button>
                           </PaginationItem>
                           
-                          {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                            <PaginationItem key={page}>
-                              <PaginationLink
-                                onClick={() => setCurrentPage(page)}
-                                isActive={page === currentPage}
-                                className="cursor-pointer"
-                              >
-                                {page}
-                              </PaginationLink>
-                            </PaginationItem>
-                          ))}
+                          {/* Page Numbers - Show only 5 pages at a time */}
+                          {(() => {
+                            // Calculate the range of pages to show
+                            let startPage = Math.max(1, currentPage - 2);
+                            let endPage = Math.min(totalPages, startPage + 4);
+                            
+                            // Adjust startPage if endPage is at the limit
+                            if (endPage === totalPages) {
+                              startPage = Math.max(1, endPage - 4);
+                            }
+                            
+                            // Create array of page numbers to display
+                            const pages = [];
+                            for (let i = startPage; i <= endPage; i++) {
+                              pages.push(i);
+                            }
+                            
+                            return pages.map(page => (
+                              <PaginationItem key={page}>
+                                <PaginationLink
+                                  onClick={() => setCurrentPage(page)}
+                                  isActive={page === currentPage}
+                                  className="cursor-pointer"
+                                >
+                                  {page}
+                                </PaginationLink>
+                              </PaginationItem>
+                            ));
+                          })()}
                           
+                          {/* Next Button */}
                           <PaginationItem>
                             <Button 
                               variant="outline" 
@@ -485,7 +530,20 @@ const DirectoryPage = () => {
                               disabled={currentPage === totalPages}
                               className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
                             >
-                              Next
+                              <ChevronRight className="h-4 w-4" />
+                            </Button>
+                          </PaginationItem>
+                          
+                          {/* Last Page Button */}
+                          <PaginationItem>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setCurrentPage(totalPages)}
+                              disabled={currentPage === totalPages}
+                              className={currentPage === totalPages ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
+                            >
+                              <ChevronLast className="h-4 w-4" />
                             </Button>
                           </PaginationItem>
                         </PaginationContent>
