@@ -1,0 +1,237 @@
+/**
+ * Sitemap generator for improved SEO
+ * Generates XML sitemaps for all important pages on the site
+ */
+import { SitemapStream, streamToPromise } from 'sitemap';
+import { Readable } from 'stream';
+import fs from 'fs';
+import path from 'path';
+import { storage } from './storage';
+import { db } from './db';
+import { Express } from 'express';
+
+// Define sitemap priority levels
+const PRIORITY = {
+  HOME: 1.0,
+  CATEGORY: 0.9,
+  CATEGORY_LOCATION: 0.8,
+  CONTRACTOR: 0.7,
+  BLOG: 0.8,
+  STATIC: 0.5
+};
+
+// Define sitemap change frequency
+const CHANGEFREQ = {
+  HOME: 'daily',
+  CATEGORY: 'weekly', 
+  CATEGORY_LOCATION: 'weekly',
+  CONTRACTOR: 'weekly',
+  BLOG: 'weekly',
+  STATIC: 'monthly'
+};
+
+/**
+ * Generate and save sitemaps for the entire site
+ */
+export async function generateSitemaps() {
+  try {
+    console.log('Generating sitemaps...');
+    
+    // Get all data needed for sitemaps
+    const categories = await storage.getCategories();
+    const contractors = await storage.getContractors();
+    const blogPosts = await storage.getPublishedBlogPosts();
+    
+    // Extract unique locations from contractors
+    const locations = new Set(contractors.map(c => c.municipality).filter(Boolean));
+    
+    // Create and organize links
+    const links = [];
+    
+    // Home page
+    links.push({
+      url: '/',
+      changefreq: CHANGEFREQ.HOME,
+      priority: PRIORITY.HOME
+    });
+    
+    // Directory page
+    links.push({
+      url: '/directory',
+      changefreq: CHANGEFREQ.CATEGORY,
+      priority: PRIORITY.CATEGORY
+    });
+    
+    // Categories
+    for (const category of categories) {
+      links.push({
+        url: `/directory?category=${category.id}`,
+        changefreq: CHANGEFREQ.CATEGORY,
+        priority: PRIORITY.CATEGORY
+      });
+    }
+    
+    // Categories + Locations
+    for (const category of categories) {
+      for (const location of locations) {
+        if (location) {
+          links.push({
+            url: `/directory?category=${category.id}&location=${encodeURIComponent(location)}`,
+            changefreq: CHANGEFREQ.CATEGORY_LOCATION,
+            priority: PRIORITY.CATEGORY_LOCATION
+          });
+        }
+      }
+    }
+    
+    // Contractors
+    for (const contractor of contractors) {
+      if (contractor.slug) {
+        links.push({
+          url: `/contractor/${contractor.slug}`,
+          changefreq: CHANGEFREQ.CONTRACTOR,
+          priority: PRIORITY.CONTRACTOR,
+          lastmod: contractor.updatedAt ? new Date(contractor.updatedAt).toISOString() : undefined
+        });
+      }
+    }
+    
+    // Blog posts
+    links.push({
+      url: '/blog',
+      changefreq: CHANGEFREQ.BLOG,
+      priority: PRIORITY.BLOG
+    });
+    
+    for (const post of blogPosts) {
+      if (post.slug) {
+        links.push({
+          url: `/blog/${post.slug}`,
+          changefreq: CHANGEFREQ.BLOG,
+          priority: PRIORITY.BLOG,
+          lastmod: post.updatedAt ? new Date(post.updatedAt).toISOString() : undefined
+        });
+      }
+    }
+    
+    // Static pages
+    const staticPages = [
+      '/contact',
+      '/privacy-policy',
+      '/terms-of-service',
+      '/cookie-policy'
+    ];
+    
+    for (const page of staticPages) {
+      links.push({
+        url: page,
+        changefreq: CHANGEFREQ.STATIC,
+        priority: PRIORITY.STATIC
+      });
+    }
+    
+    // Create stream
+    const stream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractors.com' });
+    
+    // Split sitemaps if needed (50,000 URLs per sitemap is the limit)
+    const URLS_PER_SITEMAP = 40000;
+    const totalSitemaps = Math.ceil(links.length / URLS_PER_SITEMAP);
+    
+    if (totalSitemaps > 1) {
+      // Create sitemap index
+      const sitemapIndex = [];
+      
+      // Generate multiple sitemaps
+      for (let i = 0; i < totalSitemaps; i++) {
+        const startIdx = i * URLS_PER_SITEMAP;
+        const endIdx = Math.min(startIdx + URLS_PER_SITEMAP, links.length);
+        const sitemapLinks = links.slice(startIdx, endIdx);
+        
+        const partialStream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractors.com' });
+        const sitemapData = await streamToPromise(
+          Readable.from(sitemapLinks).pipe(partialStream)
+        );
+        
+        const filename = `sitemap-${i + 1}.xml`;
+        fs.writeFileSync(path.join(process.cwd(), 'public', filename), sitemapData);
+        
+        sitemapIndex.push(`${process.env.SITE_URL || 'https://brightpathcontractors.com'}/${filename}`);
+      }
+      
+      // Create sitemap index file
+      const indexContent = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapIndex.map(url => `  <sitemap>
+    <loc>${url}</loc>
+    <lastmod>${new Date().toISOString()}</lastmod>
+  </sitemap>`).join('\n')}
+</sitemapindex>`;
+      
+      fs.writeFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), indexContent);
+    } else {
+      // Create a single sitemap
+      const sitemap = await streamToPromise(
+        Readable.from(links).pipe(stream)
+      );
+      
+      fs.writeFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), sitemap);
+    }
+    
+    console.log(`Sitemaps generated successfully (${links.length} URLs).`);
+    return { success: true, urlCount: links.length };
+  } catch (error) {
+    console.error('Error generating sitemaps:', error);
+    return { success: false, error: error.message };
+  }
+}
+
+/**
+ * Set up routes for sitemap generation and access
+ */
+export function setupSitemapRoutes(app: Express) {
+  // Route to manually regenerate sitemaps (admin only)
+  app.post('/api/admin/generate-sitemaps', async (req, res) => {
+    if (!req.isAuthenticated() || !req.user.isAdmin) {
+      return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    
+    try {
+      const result = await generateSitemaps();
+      res.json(result);
+    } catch (error) {
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+  
+  // Route to serve sitemap.xml
+  app.get('/sitemap.xml', (req, res) => {
+    try {
+      const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'));
+      res.header('Content-Type', 'application/xml');
+      res.send(sitemap);
+    } catch (error) {
+      res.status(404).send('Sitemap not found');
+    }
+  });
+  
+  // Route to serve partial sitemaps
+  app.get('/sitemap-:id.xml', (req, res) => {
+    try {
+      const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', `sitemap-${req.params.id}.xml`));
+      res.header('Content-Type', 'application/xml');
+      res.send(sitemap);
+    } catch (error) {
+      res.status(404).send('Sitemap not found');
+    }
+  });
+}
+
+// Enable scheduled sitemap generation (weekly)
+export function scheduleSitemapGeneration() {
+  // Generate immediately on startup
+  generateSitemaps();
+  
+  // Then schedule weekly generation
+  const ONE_WEEK = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
+  setInterval(generateSitemaps, ONE_WEEK);
+}
