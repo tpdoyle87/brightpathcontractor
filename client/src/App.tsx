@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Switch, Route } from "wouter";
+import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { Helmet } from "react-helmet";
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home-page";
 import DirectoryPage from "@/pages/directory-page";
@@ -27,40 +28,72 @@ import ImportContractors from "@/pages/admin/import-contractors";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
+// DefaultMetaTags component that only applies meta tags on the home page
+function DefaultMetaTags() {
+  const [location] = useLocation();
+  
+  // Only apply these meta tags on the home page
+  if (location !== '/') return null;
+  
+  return (
+    <Helmet>
+      <title>BrightPath Contractors - Find Local Contractors for Your Project</title>
+      <meta name="description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
+      
+      {/* Open Graph / Facebook */}
+      <meta property="og:type" content="website" />
+      <meta property="og:url" content="https://brightpathcontractors.com/" />
+      <meta property="og:title" content="BrightPath Contractors - Find Local Contractors" />
+      <meta property="og:description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
+      <meta property="og:image" content="/og-image.svg" />
+      
+      {/* Twitter */}
+      <meta property="twitter:card" content="summary_large_image" />
+      <meta property="twitter:url" content="https://brightpathcontractors.com/" />
+      <meta property="twitter:title" content="BrightPath Contractors - Find Local Contractors" />
+      <meta property="twitter:description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area." />
+      <meta property="twitter:image" content="/og-image.svg" />
+    </Helmet>
+  );
+}
+
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={HomePage} />
-      <Route path="/directory" component={DirectoryPage} />
-      <Route path="/contractor/:id" component={ContractorPage} />
-      <Route path="/contractor/:slug/:name" component={ContractorDetailPage} />
-      <Route path="/blog" component={BlogPage} />
-      <Route path="/blog/:slug" component={BlogPostPage} />
-      <Route path="/contact" component={ContactPage} />
-      <Route path="/auth" component={AuthPage} />
-      <ProtectedRoute path="/contractor-listing/payment" component={ContractorListingPayment} />
-      
-      {/* Admin Routes - Protected */}
-      <ProtectedRoute path="/admin" component={AdminDashboard} adminOnly={true} />
-      <ProtectedRoute path="/admin/contractors" component={AdminContractors} adminOnly={true} />
-      <ProtectedRoute path="/admin/blog" component={AdminBlog} adminOnly={true} />
-      <ProtectedRoute path="/admin/contractors/new" component={AddEditContractor} adminOnly={true} />
-      <ProtectedRoute path="/admin/contractors/edit/:id" component={AddEditContractor} adminOnly={true} />
-      <ProtectedRoute path="/admin/contractors/import" component={ImportContractors} adminOnly={true} />
-      <ProtectedRoute path="/admin/blog/new" component={AddEditBlog} adminOnly={true} />
-      <ProtectedRoute path="/admin/blog/edit/:id" component={AddEditBlog} adminOnly={true} />
-      
-      {/* Legal/Policy Pages */}
-      <Route path="/privacy-policy" component={PrivacyPolicy} />
-      <Route path="/terms-of-service" component={TermsOfService} />
-      <Route path="/cookie-policy" component={CookiePolicy} />
-      
-      {/* Category by location pages - SEO-optimized landing pages */}
-      <Route path="/category/:categorySlug/:location" component={CategoryNearMePage} />
-      
-      {/* Fallback to 404 */}
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <DefaultMetaTags />
+      <Switch>
+        <Route path="/" component={HomePage} />
+        <Route path="/directory" component={DirectoryPage} />
+        <Route path="/contractor/:id" component={ContractorPage} />
+        <Route path="/contractor/:slug/:name" component={ContractorDetailPage} />
+        <Route path="/blog" component={BlogPage} />
+        <Route path="/blog/:slug" component={BlogPostPage} />
+        <Route path="/contact" component={ContactPage} />
+        <Route path="/auth" component={AuthPage} />
+        <ProtectedRoute path="/contractor-listing/payment" component={ContractorListingPayment} />
+        
+        {/* Admin Routes - Protected */}
+        <ProtectedRoute path="/admin" component={AdminDashboard} adminOnly={true} />
+        <ProtectedRoute path="/admin/contractors" component={AdminContractors} adminOnly={true} />
+        <ProtectedRoute path="/admin/blog" component={AdminBlog} adminOnly={true} />
+        <ProtectedRoute path="/admin/contractors/new" component={AddEditContractor} adminOnly={true} />
+        <ProtectedRoute path="/admin/contractors/edit/:id" component={AddEditContractor} adminOnly={true} />
+        <ProtectedRoute path="/admin/contractors/import" component={ImportContractors} adminOnly={true} />
+        <ProtectedRoute path="/admin/blog/new" component={AddEditBlog} adminOnly={true} />
+        <ProtectedRoute path="/admin/blog/edit/:id" component={AddEditBlog} adminOnly={true} />
+        
+        {/* Legal/Policy Pages */}
+        <Route path="/privacy-policy" component={PrivacyPolicy} />
+        <Route path="/terms-of-service" component={TermsOfService} />
+        <Route path="/cookie-policy" component={CookiePolicy} />
+        
+        {/* Category by location pages - SEO-optimized landing pages */}
+        <Route path="/category/:categorySlug/:location" component={CategoryNearMePage} />
+        
+        {/* Fallback to 404 */}
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
