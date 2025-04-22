@@ -116,9 +116,9 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} BrightPath Contractors. All rights reserved.
           </p>
           <div className="flex space-x-6">
-            <a href="/privacy-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Privacy Policy">Privacy Policy</a>
-            <a href="/terms-of-service" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Terms of Service">Terms of Service</a>
-            <a href="/cookie-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Cookie Policy">Cookie Policy</a>
+            <Link href="/privacy-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Privacy Policy">Privacy Policy</Link>
+            <Link href="/terms-of-service" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Terms of Service">Terms of Service</Link>
+            <Link href="/cookie-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Cookie Policy">Cookie Policy</Link>
           </div>
         </div>
       </div>

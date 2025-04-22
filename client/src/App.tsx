@@ -15,6 +15,9 @@ import BlogPostPage from "@/pages/blog-post-page";
 import ContactPage from "@/pages/contact-page";
 import AuthPage from "@/pages/auth-page";
 import ContractorListingPayment from "@/pages/contractor-listing-payment";
+import PrivacyPolicy from "@/pages/privacy-policy";
+import TermsOfService from "@/pages/terms-of-service";
+import CookiePolicy from "@/pages/cookie-policy";
 import AdminDashboard from "@/pages/admin/index";
 import AdminContractors from "@/pages/admin/contractors";
 import AdminBlog from "@/pages/admin/blog";
@@ -46,6 +49,11 @@ function Router() {
       <ProtectedRoute path="/admin/contractors/import" component={ImportContractors} adminOnly={true} />
       <ProtectedRoute path="/admin/blog/new" component={AddEditBlog} adminOnly={true} />
       <ProtectedRoute path="/admin/blog/edit/:id" component={AddEditBlog} adminOnly={true} />
+      
+      {/* Legal/Policy Pages */}
+      <Route path="/privacy-policy" component={PrivacyPolicy} />
+      <Route path="/terms-of-service" component={TermsOfService} />
+      <Route path="/cookie-policy" component={CookiePolicy} />
       
       {/* Category near me pages - must come after admin routes to avoid conflicting patterns */}
       <Route path="/:category([a-z\-]+)-near-me" component={CategoryNearMePage} />
