@@ -23,7 +23,8 @@ const getCategoryIcon = (iconName: string) => {
   }
   
   const iconClass = `fas fa-${iconName}`;
-  return <i className={`${iconClass} text-2xl text-primary`}></i>;
+  console.log('Icon class:', iconClass, 'for icon:', iconName);
+  return <i className={`${iconClass} text-2xl text-primary`} style={{ zIndex: 1 }}></i>;
 };
 
 interface CategoriesSectionProps {
