@@ -31,28 +31,32 @@ process.on('uncaughtException', (error) => {
   // In production, we should log these errors but not crash the server
 });
 
-// Bare minimum production configuration with no health checking
+// CRITICAL: Import the dedicated keepalive script in production
 if (process.env.NODE_ENV === 'production') {
-  // CRITICAL: Do not remove these lines
-  
-  // Keep stdin open to prevent program from exiting
+  try {
+    // This will execute all the code in keepalive.js, which provides multiple
+    // redundant mechanisms to keep the Node process alive
+    require('./keepalive.js');
+    console.log('Production keepalive active');
+  } catch (error) {
+    console.error('Could not load keepalive script, but continuing anyway:', error);
+  }
+
+  // Always use multiple redundant keep-alive strategies
+  // 1. Keep stdin open
   process.stdin.resume();
   
-  // Create a non-terminating promise to keep the event loop active
-  new Promise(() => {
-    // Intentionally never resolves
+  // 2. Create a never-ending promise
+  new Promise(() => { /* never resolves */ });
+  
+  // 3. Create a permanent timer
+  setInterval(() => { /* do nothing */ }, 86400000);
+  
+  // 4. Block program exit signals
+  process.on('beforeExit', () => {
+    console.log('Preventing normal exit');
+    setImmediate(() => {});
   });
-  
-  // Create a minimal interval that runs forever - absolutely essential
-  const keepAlive = setInterval(() => {
-    // Do nothing, just keep the event loop active
-  }, 60000);
-  
-  // @ts-ignore - Store the interval reference to prevent garbage collection
-  global._keepAliveInterval = keepAlive;
-  
-  // Extremely minimal logging
-  console.log('Production mode activated');
 }
 
 const app = express();
