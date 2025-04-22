@@ -58,32 +58,32 @@ const Footer = () => {
             <h3 className="font-heading font-semibold text-lg mb-4">Popular Categories</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/general-contractors-near-me" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/directory?category=1" className="text-gray-400 hover:text-white transition-colors">
                   General Contractors
                 </Link>
               </li>
               <li>
-                <Link href="/electricians-near-me" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/directory?category=2" className="text-gray-400 hover:text-white transition-colors">
                   Electricians
                 </Link>
               </li>
               <li>
-                <Link href="/plumbers-near-me" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/directory?category=3" className="text-gray-400 hover:text-white transition-colors">
                   Plumbers
                 </Link>
               </li>
               <li>
-                <Link href="/painters-near-me" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/directory?category=4" className="text-gray-400 hover:text-white transition-colors">
                   Painters
                 </Link>
               </li>
               <li>
-                <Link href="/hvac-technicians-near-me" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/directory?category=5" className="text-gray-400 hover:text-white transition-colors">
                   HVAC (Heating, Air Conditioning)
                 </Link>
               </li>
               <li>
-                <Link href="/concrete-near-me" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/directory?category=7" className="text-gray-400 hover:text-white transition-colors">
                   Concrete
                 </Link>
               </li>
