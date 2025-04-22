@@ -21,8 +21,14 @@ import {
   LogOut, 
   ChevronLeft,
   Loader2,
-  Save
+  Save,
+  Facebook,
+  Twitter,
+  Instagram,
+  Youtube,
+  AtSign
 } from "lucide-react";
+import { FaTiktok } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import {
@@ -161,6 +167,13 @@ const AddEditContractor = () => {
       phoneNumber: "",
       email: "",
       website: "",
+      // Social media fields
+      facebookUrl: "",
+      twitterUrl: "",
+      instagramUrl: "",
+      youtubeUrl: "",
+      tiktokUrl: "",
+      // Rating fields
       rating: 0,
       reviewCount: 0,
       isVerified: false,
@@ -462,6 +475,103 @@ const AddEditContractor = () => {
                           <FormLabel>Website</FormLabel>
                           <FormControl>
                             <Input {...field} placeholder="https://example.com" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </CardContent>
+                </Card>
+                
+                <Card>
+                  <CardHeader>
+                    <CardTitle>Social Media</CardTitle>
+                    <CardDescription>
+                      Enter the contractor's social media profiles
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="facebookUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <Facebook className="h-4 w-4 text-blue-600" />
+                            Facebook
+                          </FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="https://facebook.com/businessname" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="twitterUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <Twitter className="h-4 w-4 text-blue-400" />
+                            Twitter
+                          </FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="https://twitter.com/username" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="instagramUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <Instagram className="h-4 w-4 text-pink-600" />
+                            Instagram
+                          </FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="https://instagram.com/username" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="youtubeUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <Youtube className="h-4 w-4 text-red-600" />
+                            YouTube
+                          </FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="https://youtube.com/channel/ID" />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
+                    <FormField
+                      control={form.control}
+                      name="tiktokUrl"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="flex items-center gap-2">
+                            <div className="h-4 w-4 flex items-center justify-center">
+                              <FaTiktok className="h-3 w-3" />
+                            </div>
+                            TikTok
+                          </FormLabel>
+                          <FormControl>
+                            <Input {...field} placeholder="https://tiktok.com/@username" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
