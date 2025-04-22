@@ -10,9 +10,8 @@ const ConcreteIcon = () => (
     fill="currentColor"
     className="text-primary w-6 h-6"
   >
-    {/* Concrete block/slab icon */}
-    <path d="M4 4h16v16H4V4zm2 2v12h12V6H6zm2 2h8v8H8V8z" />
-    <path d="M9 9h6v6H9V9z" />
+    {/* Construction/concrete mixer icon */}
+    <path d="M20 8h-3V6c0-1.1-.9-2-2-2H9c-1.1 0-2 .9-2 2v2H4c-1.1 0-2 .9-2 2v9c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-9c0-1.1-.9-2-2-2zM9 6h6v2H9V6zm11 13H4v-9h16v9zm-4-7c0 1.1-.9 2-2 2s-2-.9-2-2h-2c0 1.1-.9 2-2 2s-2-.9-2-2H5v4h14v-4h-1c0 1.1-.9 2-2 2s-2-.9-2-2z" />
   </svg>
 );
 
