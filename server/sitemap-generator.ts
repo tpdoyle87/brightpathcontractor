@@ -75,8 +75,16 @@ export async function generateSitemaps() {
     for (const category of categories) {
       for (const location of locations) {
         if (location) {
+          // Add both directory link and SEO-friendly URL
           links.push({
             url: `/directory?category=${category.id}&location=${encodeURIComponent(location)}`,
+            changefreq: CHANGEFREQ.CATEGORY_LOCATION,
+            priority: PRIORITY.CATEGORY_LOCATION
+          });
+          
+          // Add SEO-friendly category-near-me page
+          links.push({
+            url: `/category/${category.slug}/${encodeURIComponent(location)}`,
             changefreq: CHANGEFREQ.CATEGORY_LOCATION,
             priority: PRIORITY.CATEGORY_LOCATION
           });
@@ -119,6 +127,13 @@ export async function generateSitemaps() {
         lastmod: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined
       });
     }
+    
+    // Locations page
+    links.push({
+      url: '/locations',
+      changefreq: CHANGEFREQ.CATEGORY,
+      priority: PRIORITY.CATEGORY
+    });
     
     // Static pages
     const staticPages = [
