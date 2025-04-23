@@ -640,14 +640,17 @@ const DirectoryPage = () => {
                   )}
                 </div>
                 
-                {/* Display FAQs for the selected category */}
-                <div className="mt-12">
-                  {categoryFilter && categories ? (
-                    <CategoryFAQs category={categories.find(c => c.id === categoryFilter) || null} />
-                  ) : (
-                    <CategoryFAQs category={null} />
-                  )}
+                {/* Banner ad for directory before pagination */}
+                <div className="my-8">
+                  <BannerAd slot="1234567903" position="bottom" />
                 </div>
+                
+                {/* Display FAQs for the selected category */}
+                {categoryFilter && categories ? (
+                  <CategoryFAQs category={categories.find(c => c.id === categoryFilter) || null} />
+                ) : (
+                  <CategoryFAQs category={null} />
+                )}
 
               </>
             ) : (

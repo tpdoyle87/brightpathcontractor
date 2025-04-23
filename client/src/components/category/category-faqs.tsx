@@ -148,22 +148,41 @@ const CategoryFAQs: React.FC<CategoryFAQsProps> = ({ category }) => {
   const faqs = getCategoryFaqs();
   
   return (
-    <div className="my-8">
-      <h2 className="text-2xl font-bold mb-4">
+    <div className="py-12 border-t border-gray-200 mt-12">
+      <h2 className="text-2xl md:text-3xl font-heading font-bold mb-6 text-center">
         Frequently Asked Questions{category ? ` About ${category.name}` : ''}
       </h2>
-      <Accordion type="single" collapsible className="w-full">
-        {faqs.map((faq, index) => (
-          <AccordionItem key={index} value={`item-${index}`}>
-            <AccordionTrigger className="text-left font-medium">
-              {faq.question}
-            </AccordionTrigger>
-            <AccordionContent>
-              <p className="text-muted-foreground">{faq.answer}</p>
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
+      <p className="text-gray-600 text-center mb-8 max-w-3xl mx-auto">
+        Find answers to common questions about {category ? `${category.name.toLowerCase()}` : 'contractors'} 
+        and how to choose the right professional for your project.
+      </p>
+      <div className="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-sm">
+        <Accordion type="single" collapsible className="w-full">
+          {faqs.map((faq, index) => (
+            <AccordionItem key={index} value={`item-${index}`}>
+              <AccordionTrigger className="text-left font-medium">
+                {faq.question}
+              </AccordionTrigger>
+              <AccordionContent>
+                <p className="text-muted-foreground">{faq.answer}</p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+      
+      <div className="text-center mt-10">
+        <p className="text-gray-600 mb-4">Looking for more information and advice?</p>
+        <a 
+          href="/blog" 
+          className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
+        >
+          Read our blog articles
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+      </div>
     </div>
   );
 };
