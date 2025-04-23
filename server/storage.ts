@@ -351,8 +351,22 @@ class DatabaseStorage implements IStorage {
   }
   
   // Contractor methods
-  async getContractors(): Promise<Contractor[]> {
-    return db.select().from(contractors);
+  async getContractors(page?: number, limit?: number): Promise<Contractor[]> {
+    if (page !== undefined && limit !== undefined) {
+      const offset = (page - 1) * limit;
+      return db.select()
+        .from(contractors)
+        .limit(limit)
+        .offset(offset)
+        .orderBy(desc(contractors.createdAt));
+    }
+    
+    return db.select().from(contractors).orderBy(desc(contractors.createdAt));
+  }
+  
+  async getContractorsCount(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(contractors);
+    return result[0]?.count || 0;
   }
   
   async getContractor(id: number): Promise<Contractor | undefined> {
