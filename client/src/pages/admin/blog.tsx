@@ -84,6 +84,20 @@ const AdminBlog = () => {
       navigate("/");
     }
   }, [user, authLoading, navigate]);
+  
+  // Reset to page 1 when tab changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [activeTab]);
+  
+  // When page changes, refetch the data
+  useEffect(() => {
+    if (user?.isAdmin) {
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/admin/blog", { page: currentPage, limit: itemsPerPage }] 
+      });
+    }
+  }, [currentPage, itemsPerPage, queryClient, user?.isAdmin]);
 
   // Fetch all blog posts (admin access) with pagination
   const { data: blogPostsResponse, isLoading: allPostsLoading } = useQuery<BlogPostResponse>({
@@ -423,7 +437,9 @@ const AdminBlog = () => {
                                 title="Change schedule"
                                 onClick={() => {
                                   setSchedulePostId(post.id);
-                                  setScheduledDate(new Date(post.scheduledAt));
+                                  if (post.scheduledAt) {
+                                    setScheduledDate(new Date(post.scheduledAt));
+                                  }
                                   setShowScheduleDialog(true);
                                 }}
                               >
@@ -454,6 +470,46 @@ const AdminBlog = () => {
                   ))}
                 </TableBody>
               </Table>
+              
+              {/* Pagination Controls */}
+              {blogPostsResponse?.pagination && activeTab === "all" && (
+                <div className="flex items-center justify-between px-4 py-4 border-t border-gray-200">
+                  <div className="text-sm text-gray-500">
+                    Showing {(blogPostsResponse.pagination.page - 1) * blogPostsResponse.pagination.limit + 1} to{' '}
+                    {Math.min(
+                      blogPostsResponse.pagination.page * blogPostsResponse.pagination.limit,
+                      blogPostsResponse.pagination.totalCount
+                    )}{' '}
+                    of {blogPostsResponse.pagination.totalCount} blog posts
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      <span className="sr-only">Previous page</span>
+                    </Button>
+                    
+                    <div className="text-sm font-medium">
+                      Page {blogPostsResponse.pagination.page} of {blogPostsResponse.pagination.totalPages}
+                    </div>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, blogPostsResponse.pagination.totalPages))}
+                      disabled={currentPage === blogPostsResponse.pagination.totalPages}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                      <span className="sr-only">Next page</span>
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
