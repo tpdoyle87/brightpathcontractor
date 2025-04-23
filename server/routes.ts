@@ -353,9 +353,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ error: "Unauthorized" });
       }
       
-      const posts = await storage.getBlogPosts();
+      // Check if pagination parameters are provided
+      const page = req.query.page ? parseInt(req.query.page as string) : undefined;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      
+      // Get blog posts with pagination if parameters are provided
+      const posts = await storage.getBlogPosts(page, limit);
+      
+      // If pagination is requested, also return the total count
+      if (page !== undefined && limit !== undefined) {
+        const totalCount = await storage.getBlogPostsCount();
+        return res.json({
+          data: posts,
+          pagination: {
+            totalCount,
+            page,
+            limit,
+            totalPages: Math.ceil(totalCount / limit)
+          }
+        });
+      }
+      
+      // Otherwise, just return the blog posts array directly
       res.json(posts);
     } catch (error) {
+      console.error("Error fetching blog posts:", error);
       res.status(500).json({ error: "Failed to fetch blog posts" });
     }
   });

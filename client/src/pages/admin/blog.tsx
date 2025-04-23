@@ -28,7 +28,9 @@ import {
   Loader2,
   Clock,
   CheckCircle,
-  FileEdit
+  FileEdit,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import {
   Dialog,
@@ -52,6 +54,16 @@ import { cn } from "@/lib/utils";
 
 
 
+interface BlogPostResponse {
+  data: BlogPost[];
+  pagination: {
+    totalCount: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
 const AdminBlog = () => {
   const { user, isLoading: authLoading } = useAuth();
   const { toast } = useToast();
@@ -63,6 +75,8 @@ const AdminBlog = () => {
   const [schedulePostId, setSchedulePostId] = useState<number | null>(null);
   const [scheduledDate, setScheduledDate] = useState<Date | null>(null);
   const [activeTab, setActiveTab] = useState("all");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage] = useState(20); // Fixed to 20 most recent posts
 
   // Redirect if not admin
   useEffect(() => {
@@ -71,11 +85,14 @@ const AdminBlog = () => {
     }
   }, [user, authLoading, navigate]);
 
-  // Fetch all blog posts (admin access)
-  const { data: allBlogPosts, isLoading: allPostsLoading } = useQuery<BlogPost[]>({
-    queryKey: ["/api/admin/blog"],
+  // Fetch all blog posts (admin access) with pagination
+  const { data: blogPostsResponse, isLoading: allPostsLoading } = useQuery<BlogPostResponse>({
+    queryKey: ["/api/admin/blog", { page: currentPage, limit: itemsPerPage }],
     enabled: !!user?.isAdmin,
   });
+  
+  // Extract the blog posts from the paginated response
+  const allBlogPosts = blogPostsResponse?.data;
   
   // Fetch published blog posts
   const { data: publishedPosts, isLoading: publishedLoading } = useQuery<BlogPost[]>({
@@ -111,7 +128,9 @@ const AdminBlog = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/admin/blog", { page: currentPage, limit: itemsPerPage }] 
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
@@ -137,7 +156,9 @@ const AdminBlog = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/admin/blog", { page: currentPage, limit: itemsPerPage }] 
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
@@ -162,7 +183,9 @@ const AdminBlog = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/admin/blog", { page: currentPage, limit: itemsPerPage }] 
+      });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
       queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });

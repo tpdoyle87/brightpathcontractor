@@ -672,11 +672,26 @@ class DatabaseStorage implements IStorage {
   }
   
   // Blog post methods
-  async getBlogPosts(): Promise<BlogPost[]> {
+  async getBlogPosts(page?: number, limit?: number): Promise<BlogPost[]> {
+    if (page !== undefined && limit !== undefined) {
+      const offset = (page - 1) * limit;
+      return db
+        .select()
+        .from(blogPosts)
+        .orderBy(desc(blogPosts.createdAt))
+        .limit(limit)
+        .offset(offset);
+    }
+    
     return db
       .select()
       .from(blogPosts)
       .orderBy(desc(blogPosts.createdAt));
+  }
+  
+  async getBlogPostsCount(): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` }).from(blogPosts);
+    return result[0]?.count || 0;
   }
   
   async getPublishedBlogPosts(): Promise<BlogPost[]> {
