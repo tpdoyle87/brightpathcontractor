@@ -1,20 +1,22 @@
-import AdSenseCard from './AdSenseCard';
+import AdSenseAd from './AdSenseAd';
+
+interface SidebarAdProps {
+  slot: string;
+  className?: string;
+}
 
 /**
- * SidebarAd - A specialized AdSense card for sidebar placements
- * 
- * This component is designed for vertical placement in sidebars
- * on pages like the contractor detail page or blog posts
+ * Vertical AdSense component optimized for sidebar placement
  */
-export default function SidebarAd() {
+export default function SidebarAd({ slot, className = '' }: SidebarAdProps) {
   return (
-    <AdSenseCard
-      slot="0987654321" // Replace with actual ad slot ID from AdSense
-      className="w-full sticky top-4 mb-4"
-      format="vertical"
-      style={{
-        minHeight: '400px',
-      }}
-    />
+    <div className={`mb-6 ${className}`}>
+      <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
+      <AdSenseAd
+        slot={slot}
+        format="vertical"
+        className="min-h-[600px] w-full"
+      />
+    </div>
   );
 }
