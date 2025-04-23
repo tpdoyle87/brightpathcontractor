@@ -142,11 +142,9 @@ const LocationsPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                       {locationsByState[state].map(location => (
                         <div key={`${location.city}-${location.state}`} className="group">
-                          <Link href={`/category-near-me/all-contractors/${location.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${location.state.toLowerCase()}`}>
-                            <a className="block p-3 rounded-md transition-colors hover:bg-gray-50 group-hover:text-primary">
-                              <span className="font-medium">{location.city}</span>
-                              <span className="ml-1 text-sm text-gray-500">({location.count})</span>
-                            </a>
+                          <Link href={`/category/all-contractors/${location.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="block p-3 rounded-md transition-colors hover:bg-gray-50 group-hover:text-primary">
+                            <span className="font-medium">{location.city}</span>
+                            <span className="ml-1 text-sm text-gray-500">({location.count})</span>
                           </Link>
                         </div>
                       ))}
@@ -172,18 +170,14 @@ const LocationsPage = () => {
                 Each city page contains local contractors organized by service category to help you find exactly what you need.
               </p>
               <div className="flex flex-wrap gap-2 mt-4">
-                <Link href="/directory">
-                  <a className="text-primary hover:underline">
-                    Browse All Contractors
-                  </a>
+                <Link href="/directory" className="text-primary hover:underline">
+                  Browse All Contractors
                 </Link>
                 <span className="text-gray-400">•</span>
                 {categories?.slice(0, 5).map((category, index) => (
                   <span key={category.id}>
-                    <Link href={`/directory?category=${category.id}`}>
-                      <a className="text-primary hover:underline">
-                        {category.name}
-                      </a>
+                    <Link href={`/directory?category=${category.id}`} className="text-primary hover:underline">
+                      {category.name}
                     </Link>
                     {index < 4 && <span className="text-gray-400 ml-2">•</span>}
                   </span>
