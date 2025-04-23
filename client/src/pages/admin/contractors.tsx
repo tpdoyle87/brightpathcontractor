@@ -23,7 +23,9 @@ import {
   Search,
   Loader2,
   Check,
-  Upload
+  Upload,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import {
   Dialog,
@@ -39,6 +41,17 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 
+// Pagination response interface
+interface PaginatedResponse<T> {
+  data: T[];
+  pagination: {
+    totalCount: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
 
 
 const AdminContractors = () => {
@@ -48,6 +61,8 @@ const AdminContractors = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [deleteContractorId, setDeleteContractorId] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(20); // Number of items to display per page
 
   // Redirect if not admin
   useEffect(() => {
@@ -56,9 +71,19 @@ const AdminContractors = () => {
     }
   }, [user, authLoading, navigate]);
 
-  // Fetch data
-  const { data: contractors, isLoading: contractorsLoading } = useQuery<Contractor[]>({
-    queryKey: ["/api/contractors"],
+  // Fetch data with pagination
+  const { 
+    data: contractorsResponse, 
+    isLoading: contractorsLoading 
+  } = useQuery<PaginatedResponse<Contractor>>({
+    queryKey: ["/api/contractors", { page: currentPage, limit: itemsPerPage }],
+    queryFn: async ({ queryKey }) => {
+      const [_, params] = queryKey;
+      const { page, limit } = params as { page: number; limit: number };
+      const res = await fetch(`/api/contractors?page=${page}&limit=${limit}`);
+      if (!res.ok) throw new Error('Failed to fetch contractors');
+      return res.json();
+    }
   });
 
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
@@ -66,6 +91,9 @@ const AdminContractors = () => {
   });
 
   const isLoading = authLoading || contractorsLoading || categoriesLoading;
+  
+  // Extract contractors from paginated response
+  const contractors = contractorsResponse?.data || [];
 
   // Delete mutation
   const deleteMutation = useMutation({
@@ -73,7 +101,9 @@ const AdminContractors = () => {
       await apiRequest("DELETE", `/api/admin/contractors/${id}`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/contractors"] });
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/contractors", { page: currentPage, limit: itemsPerPage }] 
+      });
       toast({
         title: "Contractor deleted",
         description: "The contractor has been successfully deleted.",
@@ -96,7 +126,9 @@ const AdminContractors = () => {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/contractors"] });
+      queryClient.invalidateQueries({ 
+        queryKey: ["/api/contractors", { page: currentPage, limit: itemsPerPage }] 
+      });
       toast({
         title: "Contractor updated",
         description: "Featured status has been updated successfully.",
@@ -269,6 +301,63 @@ const AdminContractors = () => {
                   ))}
                 </TableBody>
               </Table>
+              
+              {/* Pagination Controls */}
+              {contractorsResponse?.pagination && (
+                <div className="flex items-center justify-between px-4 py-4 border-t border-gray-200">
+                  <div className="text-sm text-gray-500">
+                    Showing {(contractorsResponse.pagination.page - 1) * contractorsResponse.pagination.limit + 1} to{' '}
+                    {Math.min(
+                      contractorsResponse.pagination.page * contractorsResponse.pagination.limit,
+                      contractorsResponse.pagination.totalCount
+                    )}{' '}
+                    of {contractorsResponse.pagination.totalCount} contractors
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.max(prev - 1, 1))}
+                      disabled={currentPage === 1}
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                      <span className="sr-only">Previous page</span>
+                    </Button>
+                    
+                    <div className="text-sm font-medium">
+                      Page {contractorsResponse.pagination.page} of {contractorsResponse.pagination.totalPages}
+                    </div>
+                    
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(prev => Math.min(prev + 1, contractorsResponse.pagination.totalPages))}
+                      disabled={currentPage === contractorsResponse.pagination.totalPages}
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                      <span className="sr-only">Next page</span>
+                    </Button>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <select
+                      className="h-8 rounded-md border border-input bg-background px-3 py-1 text-sm text-primary"
+                      value={itemsPerPage}
+                      onChange={(e) => {
+                        const newLimit = parseInt(e.target.value);
+                        setItemsPerPage(newLimit);
+                        setCurrentPage(1); // Reset to first page when changing limit
+                      }}
+                    >
+                      <option value="10">10 per page</option>
+                      <option value="20">20 per page</option>
+                      <option value="50">50 per page</option>
+                      <option value="100">100 per page</option>
+                    </select>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">

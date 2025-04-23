@@ -157,9 +157,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Contractors
   app.get("/api/contractors", async (req, res) => {
     try {
-      const contractors = await storage.getContractors();
+      // Check if pagination parameters are provided
+      const page = req.query.page ? parseInt(req.query.page as string) : undefined;
+      const limit = req.query.limit ? parseInt(req.query.limit as string) : undefined;
+      
+      // Get contractors with pagination if parameters are provided
+      const contractors = await storage.getContractors(page, limit);
+      
+      // If pagination is requested, also return the total count
+      if (page !== undefined && limit !== undefined) {
+        const totalCount = await storage.getContractorsCount();
+        return res.json({
+          data: contractors,
+          pagination: {
+            totalCount,
+            page,
+            limit,
+            totalPages: Math.ceil(totalCount / limit)
+          }
+        });
+      }
+      
+      // Otherwise, just return the contractors array directly
       res.json(contractors);
     } catch (error) {
+      console.error("Error fetching contractors:", error);
       res.status(500).json({ error: "Failed to fetch contractors" });
     }
   });
