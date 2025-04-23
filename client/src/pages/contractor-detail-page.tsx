@@ -382,11 +382,6 @@ const ContractorDetailPage = () => {
                   </div>
                   
                   <div>
-                    {/* Sidebar ad at top of right column */}
-                    <div className="mb-6">
-                      <SidebarAd slot="1234567910" />
-                    </div>
-                    
                     <Card className="mb-6">
                       <CardHeader>
                         <CardTitle>Location & Contact</CardTitle>
@@ -551,6 +546,11 @@ const ContractorDetailPage = () => {
                         )}
                       </CardContent>
                     </Card>
+                    
+                    {/* Sidebar ad below Location & Contact card */}
+                    <div className="mb-6">
+                      <SidebarAd slot="1234567910" />
+                    </div>
                   </div>
                 </div>
               </>
