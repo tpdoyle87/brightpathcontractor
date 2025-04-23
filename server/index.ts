@@ -98,6 +98,12 @@ app.use((req, res, next) => {
 // Start the server and keep it running in production
 (async () => {
   try {
+    // Special case handler for robots.txt to ensure correct content-type and delivery
+    app.get('/robots.txt', (req, res) => {
+      res.type('text/plain');
+      res.sendFile(path.resolve(import.meta.dirname, '..', 'public', 'robots.txt'));
+    });
+
     // Set up routes
     const server = await registerRoutes(app);
 
