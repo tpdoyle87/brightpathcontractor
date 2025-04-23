@@ -56,7 +56,7 @@ function generateSlug(text: string): string {
 }
 
 const AddEditBlog = () => {
-  const navigate = useNavigate();
+  const [, navigate] = useLocation();
   const { id } = useParams();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
