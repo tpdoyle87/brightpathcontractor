@@ -30,6 +30,21 @@ export default function CategoryNearMePage() {
   // Find the category by slug
   const category = React.useMemo(() => {
     if (!categoryQuery.data || !categorySlug) return null;
+    
+    // Special case for "all-contractors" - represents any contractor in the location
+    if (categorySlug === 'all-contractors') {
+      return {
+        id: 0,
+        name: 'All Contractors',
+        slug: 'all-contractors',
+        description: 'All contractors and service providers',
+        count: 0,
+        icon: 'building',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+    
     return categoryQuery.data.find((cat) => 
       cat.slug === categorySlug || 
       cat.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') === categorySlug
@@ -40,11 +55,16 @@ export default function CategoryNearMePage() {
   const contractorsQuery = useQuery<Contractor[]>({
     queryKey: ["/api/search", category?.id, decodedLocation],
     queryFn: async () => {
-      const res = await fetch(`/api/search?category=${category?.id}&location=${encodeURIComponent(decodedLocation)}`);
+      // For "all-contractors", search by location only
+      const searchUrl = category?.slug === 'all-contractors'
+        ? `/api/search?location=${encodeURIComponent(decodedLocation)}`
+        : `/api/search?category=${category?.id}&location=${encodeURIComponent(decodedLocation)}`;
+        
+      const res = await fetch(searchUrl);
       if (!res.ok) throw new Error('Failed to fetch contractors');
       return res.json();
     },
-    enabled: !!category?.id && !!decodedLocation
+    enabled: !!category && !!decodedLocation
   });
   
   // Capitalize first letter of each word for display
