@@ -142,13 +142,13 @@ export default function CategoryNearMePage() {
         <link rel="canonical" href={`${window.location.origin}/directory`} />
         
         {/* 
-          Add index directive for important location pages:
-          - Keep top city pages indexed (high population cities)
-          - Remove duplicate parameter-based pages from index
+          Add noindex directive to prevent duplicate content issues:
+          - Only the main directory page should be indexed
+          - These category+location pages are secondary views of the same data
         */}
         <meta 
           name="robots" 
-          content="index, follow" 
+          content="noindex, follow" 
         />
       </Helmet>
       

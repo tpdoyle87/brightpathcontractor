@@ -62,25 +62,13 @@ export async function generateSitemaps() {
       priority: PRIORITY.CATEGORY
     });
     
-    // Categories - REMOVED from sitemap due to noindex tag on filtered search results
-    // We now only include the SEO-friendly category-near-me URLs
+    // Categories - REMOVED from sitemap due to noindex tag on all filtered search results
+    // This includes both /directory?params pages and category-near-me pages
     
-    // Categories + Locations
-    for (const category of categories) {
-      for (const location of locations) {
-        if (location) {
-          // We're no longer including the directory?params URLs since we added noindex to them
-          
-          // Only add SEO-friendly category-near-me page which are indexed
-          const locationSlug = location.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          links.push({
-            url: `/category/${category.slug}/${locationSlug}`,
-            changefreq: CHANGEFREQ.CATEGORY_LOCATION,
-            priority: PRIORITY.CATEGORY_LOCATION
-          });
-        }
-      }
-    }
+    // Categories + Locations (REMOVED)
+    // We previously included all category-near-me URLs, but we've now added noindex meta tags to these pages
+    // to prevent duplicate content issues with the main directory page.
+    // By removing these URLs from the sitemap, we're being consistent with our noindex directives.
     
     // Contractors
     for (const contractor of contractors) {
