@@ -41,17 +41,25 @@ function DefaultMetaTags() {
       <title>BrightPath Contractors - Find Local Contractors for Your Project</title>
       <meta name="description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
       
+      {/* Google AdSense verification code */}
+      <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${import.meta.env.VITE_GOOGLE_ADSENSE_ID}`} crossOrigin="anonymous"></script>
+      
+      {/* Core Web Vitals & Performance optimizations */}
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+      
       {/* Open Graph / Facebook */}
       <meta property="og:type" content="website" />
-      <meta property="og:url" content="https://brightpathcontractors.com/" />
-      <meta property="og:title" content="BrightPath Contractors - Find Local Contractors" />
+      <meta property="og:url" content="https://brightpathcontractor.com/" />
+      <meta property="og:title" content="BrightPath Contractor - Find Local Contractors" />
       <meta property="og:description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
       <meta property="og:image" content="/og-image.svg" />
       
       {/* Twitter */}
       <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content="https://brightpathcontractors.com/" />
-      <meta property="twitter:title" content="BrightPath Contractors - Find Local Contractors" />
+      <meta property="twitter:url" content="https://brightpathcontractor.com/" />
+      <meta property="twitter:title" content="BrightPath Contractor - Find Local Contractors" />
       <meta property="twitter:description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area." />
       <meta property="twitter:image" content="/og-image.svg" />
     </Helmet>
