@@ -137,11 +137,111 @@ const ContractorDetailPage = () => {
   return (
     <>
       <Helmet>
-        <title>{contractor?.name || "Contractor"} - BrightPath Contractors</title>
+        <title>{contractor?.name || "Contractor"} - BrightPath Contractor</title>
         <meta 
           name="description" 
-          content={`${contractor?.description?.substring(0, 150) || "View details about this contractor"} - Find qualified professionals on BrightPath Contractors.`} 
+          content={`${contractor?.description?.substring(0, 150) || "View details about this contractor"} - Find qualified professionals on BrightPath Contractor.`} 
         />
+        
+        {contractor && (
+          <>
+            {/* Schema.org LocalBusiness markup */}
+            <script type="application/ld+json">
+              {JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "LocalBusiness",
+                "@id": `https://brightpathcontractor.com/contractor/${params?.slug}/${params?.name}`,
+                "name": contractor.name,
+                "description": contractor.description || `${contractor.name} is a professional ${category?.name || 'contractor'} serving customers in ${contractor.city || 'the local area'}.`,
+                "url": `https://brightpathcontractor.com/contractor/${params?.slug}/${params?.name}`,
+                "telephone": contractor.phoneNumber,
+                "email": contractor.email,
+                "priceRange": "$$",
+                "image": contractor.imageUrl || "https://brightpathcontractor.com/contractor-placeholder.png",
+                "address": {
+                  "@type": "PostalAddress",
+                  "streetAddress": contractor.location || "",
+                  "addressLocality": contractor.city || "",
+                  "addressRegion": contractor.state || "",
+                  "postalCode": contractor.zipcode || "",
+                  "addressCountry": "US"
+                },
+                "geo": contractor.latitude && contractor.longitude ? {
+                  "@type": "GeoCoordinates",
+                  "latitude": contractor.latitude,
+                  "longitude": contractor.longitude
+                } : undefined,
+                "sameAs": [
+                  contractor.website,
+                  contractor.facebookUrl,
+                  contractor.twitterUrl,
+                  contractor.instagramUrl,
+                  contractor.youtubeUrl,
+                  contractor.tiktokUrl,
+                  contractor.googleMapsUrl
+                ].filter(Boolean),
+                "openingHours": contractor.openingHours || "Mo-Fr 09:00-17:00",
+                "aggregateRating": contractor.rating && contractor.reviewCount ? {
+                  "@type": "AggregateRating",
+                  "ratingValue": (contractor.rating / 10),
+                  "reviewCount": contractor.reviewCount
+                } : undefined,
+                "hasCredential": contractor.isVerified ? {
+                  "@type": "EducationalOccupationalCredential", 
+                  "name": "BrightPath Verified Contractor",
+                  "description": "This contractor has been verified by BrightPath's verification process."
+                } : undefined,
+                "makesOffer": category ? {
+                  "@type": "Offer",
+                  "itemOffered": {
+                    "@type": "Service",
+                    "name": `${category.name} Services`,
+                    "description": `Professional ${category.name.toLowerCase()} services in ${contractor.city || 'the local area'}.`
+                  }
+                } : undefined,
+                "potentialAction": {
+                  "@type": "ActionAccessSpecification",
+                  "serviceType": "Call for quote",
+                  "serviceUrl": `tel:${contractor.phoneNumber}`
+                }
+              })}
+            </script>
+
+            {/* Schema.org BreadcrumbList */}
+            <script type="application/ld+json">
+              {JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                  {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://brightpathcontractor.com"
+                  },
+                  {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Directory",
+                    "item": "https://brightpathcontractor.com/directory"
+                  },
+                  {
+                    "@type": "ListItem",
+                    "position": 3,
+                    "name": category?.name || "Contractors",
+                    "item": `https://brightpathcontractor.com/directory?category=${category?.id || ""}`
+                  },
+                  {
+                    "@type": "ListItem",
+                    "position": 4,
+                    "name": contractor.name,
+                    "item": `https://brightpathcontractor.com/contractor/${params?.slug}/${params?.name}`
+                  }
+                ]
+              })}
+            </script>
+          </>
+        )}
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">
