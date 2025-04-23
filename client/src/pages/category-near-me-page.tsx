@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Loader2 } from "lucide-react";
 import type { Category, Contractor } from "@shared/schema";
+import BannerAd from "@/components/ads/BannerAd";
 
 export default function CategoryNearMePage() {
   const [, setLocation] = useLocation();
@@ -125,6 +126,11 @@ export default function CategoryNearMePage() {
           Looking for reliable {category?.name.toLowerCase()} in {formatTitle(decodedLocation)}? 
           Browse our curated list of top-rated professionals ready to help with your project.
         </p>
+        
+        {/* Top banner ad after intro text */}
+        <div className="my-6">
+          <BannerAd slot="1234567905" position="top" />
+        </div>
       </div>
       
       {contractorsQuery.isLoading ? (
@@ -201,8 +207,13 @@ export default function CategoryNearMePage() {
         </div>
       )}
       
+      {/* Middle banner ad before related categories */}
+      <div className="my-10">
+        <BannerAd slot="1234567906" position="middle" />
+      </div>
+      
       {/* Related categories */}
-      <div className="mt-16">
+      <div className="mt-8">
         <h2 className="text-2xl font-bold mb-6">Related Services</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -225,6 +236,11 @@ export default function CategoryNearMePage() {
               </Card>
             ))}
         </div>
+      </div>
+      
+      {/* Bottom banner ad before footer */}
+      <div className="mt-12">
+        <BannerAd slot="1234567907" position="bottom" />
       </div>
     </div>
   );

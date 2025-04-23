@@ -11,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import BannerAd from "@/components/ads/BannerAd";
+import SidebarAd from "@/components/ads/SidebarAd";
 
 const ContractorDetailPage = () => {
   // Extract the contractor ID from the URL pattern: /contractor/[category-city]/[business-name]
