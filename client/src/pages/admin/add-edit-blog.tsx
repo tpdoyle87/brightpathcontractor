@@ -1,26 +1,12 @@
-import { useEffect, useState } from "react";
-import { Helmet } from "react-helmet";
-import { useAuth } from "@/hooks/use-auth";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { useParams, useLocation } from "wouter";
-import { insertBlogPostSchema, BlogPost, InsertBlogPost } from "@shared/schema";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { useEffect, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useToast } from "@/hooks/use-toast";
-import { 
-  LayoutDashboard, 
-  Users, 
-  FileText, 
-  LogOut, 
-  ChevronLeft,
-  Loader2,
-  Save,
-  Calendar
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Link } from "wouter";
+import { useParams, useLocation } from "wouter";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Helmet } from "react-helmet";
+
 import {
   Form,
   FormControl,
@@ -32,6 +18,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -39,108 +26,43 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { format } from "date-fns";
+import { useToast } from "@/hooks/use-toast";
+import { Loader2, Save, Calendar, ChevronLeft } from "lucide-react";
+import AdminSidebar from "@/components/admin/admin-sidebar";
 
-// Define a special type for the form to handle the date as a string 
-// which will be converted to a Date when submitting
-const formSchema = insertBlogPostSchema.extend({
-  publishedAt: z.string().refine(value => {
-    try {
-      new Date(value);
-      return true;
-    } catch {
-      return false;
-    }
-  }, {
-    message: "Invalid date format"
-  })
+// Form schema
+const formSchema = z.object({
+  title: z.string().min(5, "Title must be at least 5 characters"),
+  slug: z.string().min(3, "Slug must be at least 3 characters"),
+  content: z.string().min(50, "Content must be at least 50 characters"),
+  excerpt: z.string().min(10, "Excerpt must be at least 10 characters"),
+  publishedAt: z.string().optional(),
+  categoryName: z.string().min(2, "Category name must be at least 2 characters"),
+  status: z.enum(["draft", "published", "scheduled"]).default("published"),
+  imageUrl: z.string().optional(),
+  authorName: z.string().optional(),
+  authorTitle: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-const Sidebar = ({ activePage = "dashboard" }: { activePage?: string }) => {
-  const { logoutMutation } = useAuth();
-  const [, navigate] = useLocation();
-
-  const handleLogout = () => {
-    logoutMutation.mutate(undefined, {
-      onSuccess: () => {
-        navigate("/auth");
-      }
-    });
-  };
-
-  return (
-    <div className="bg-white border-r border-gray-200 w-64 p-4 hidden md:block">
-      <div className="mb-8">
-        <h1 className="text-xl font-heading font-bold text-primary mb-2">Admin Dashboard</h1>
-        <p className="text-sm text-gray-500">Manage your website content</p>
-      </div>
-      
-      <nav className="space-y-1">
-        <Link href="/admin">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'dashboard' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
-            <LayoutDashboard className="h-4 w-4 mr-3" />
-            <span>Dashboard</span>
-          </a>
-        </Link>
-        <Link href="/admin/contractors">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'contractors' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
-            <Users className="h-4 w-4 mr-3" />
-            <span>Contractors</span>
-          </a>
-        </Link>
-        <Link href="/admin/blog">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'blog' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
-            <FileText className="h-4 w-4 mr-3" />
-            <span>Blog Posts</span>
-          </a>
-        </Link>
-      </nav>
-      
-      <div className="mt-8">
-        <Button 
-          variant="outline" 
-          className="w-full flex items-center" 
-          onClick={handleLogout}
-          disabled={logoutMutation.isPending}
-        >
-          {logoutMutation.isPending ? (
-            <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-          ) : (
-            <LogOut className="h-4 w-4 mr-2" />
-          )}
-          <span>Log Out</span>
-        </Button>
-      </div>
-    </div>
-  );
-};
+// Generate a URL-friendly slug from a string
+function generateSlug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 const AddEditBlog = () => {
-  const { user, isLoading: authLoading } = useAuth();
+  const navigate = useNavigate();
+  const { id } = useParams();
   const { toast } = useToast();
-  const [, navigate] = useLocation();
-  const params = useParams<{ id: string }>();
-  const isEditing = !!params.id;
-  const blogId = isEditing ? parseInt(params.id) : null;
-
-  // Redirect if not admin
-  useEffect(() => {
-    if (!authLoading && (!user || !user.isAdmin)) {
-      navigate("/");
-    }
-  }, [user, authLoading, navigate]);
-
-  // Fetch data if editing
-  const { data: blogPost, isLoading: blogPostLoading } = useQuery<BlogPost>({
-    queryKey: [`/api/blog/${blogId}`],
-    enabled: isEditing && !!blogId,
-  });
-
-  const isLoading = authLoading || (isEditing && blogPostLoading);
-
-  // Create form
+  const [isEditing, setIsEditing] = useState(false);
+  const blogId = id ? parseInt(id) : undefined;
+  
+  // Initialize the form
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -148,25 +70,30 @@ const AddEditBlog = () => {
       slug: "",
       content: "",
       excerpt: "",
+      publishedAt: new Date().toISOString(),
       categoryName: "",
+      status: "published",
+      imageUrl: "",
       authorName: "",
       authorTitle: "",
-      publishedAt: new Date().toISOString(),
-      imageUrl: "",
     },
   });
-
-  // Generate slug from title
-  const generateSlug = (title: string) => {
-    return title
-      .toLowerCase()
-      .replace(/[^\w\s-]/g, '')
-      .replace(/\s+/g, '-')
-      .replace(/-+/g, '-')
-      .trim();
-  };
-
-  // Auto-generate slug when title changes
+  
+  // Fetch blog post data if editing
+  const { data: blogPost, isLoading } = useQuery({
+    queryKey: ["/api/admin/blog", blogId],
+    queryFn: async () => {
+      if (!blogId) return undefined;
+      
+      setIsEditing(true);
+      const res = await apiRequest("GET", `/api/admin/blog/${blogId}`);
+      const data = await res.json();
+      return data;
+    },
+    enabled: !!blogId, // Only run the query if blogId exists
+  });
+  
+  // Auto-generate slug from title
   useEffect(() => {
     const subscription = form.watch((value, { name }) => {
       if (name === 'title') {
@@ -196,7 +123,7 @@ const AddEditBlog = () => {
       // Convert form data to match the InsertBlogPost type expected by the API
       const apiData = {
         ...data,
-        publishedAt: new Date(data.publishedAt)
+        publishedAt: data.publishedAt ? new Date(data.publishedAt) : new Date()
       };
       
       const res = await apiRequest("POST", "/api/admin/blog", apiData);
@@ -230,7 +157,7 @@ const AddEditBlog = () => {
       // Convert form data to match the InsertBlogPost type expected by the API
       const apiData = {
         ...data,
-        publishedAt: new Date(data.publishedAt)
+        publishedAt: data.publishedAt ? new Date(data.publishedAt) : new Date()
       };
       
       const res = await apiRequest("PUT", `/api/admin/blog/${id}`, apiData);
@@ -281,7 +208,7 @@ const AddEditBlog = () => {
       </Helmet>
       
       <div className="min-h-screen bg-gray-100 flex">
-        <Sidebar activePage="blog" />
+        <AdminSidebar activePage="blog" />
         
         <div className="flex-1 p-6 overflow-auto">
           <div className="mb-8">
@@ -477,7 +404,7 @@ const AddEditBlog = () => {
                           <FormItem>
                             <FormLabel>Author Name</FormLabel>
                             <FormControl>
-                              <Input {...field} placeholder="e.g., Jane Smith" />
+                              <Input {...field} value={field.value || ''} placeholder="e.g., Jane Smith" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -491,7 +418,7 @@ const AddEditBlog = () => {
                           <FormItem>
                             <FormLabel>Author Title</FormLabel>
                             <FormControl>
-                              <Input {...field} placeholder="e.g., Home Improvement Expert" />
+                              <Input {...field} value={field.value || ''} placeholder="e.g., Home Improvement Expert" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
