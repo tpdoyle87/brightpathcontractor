@@ -269,8 +269,7 @@ const DirectoryPage = () => {
                 </div>
               </form>
               
-              {/* Top banner ad after search form */}
-              <BannerAd slot="1234567901" position="top" className="mb-6" />
+
               
               <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
                 <div>

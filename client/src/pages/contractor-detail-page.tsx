@@ -157,10 +157,6 @@ const ContractorDetailPage = () => {
               <>
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   <div className="lg:col-span-2">
-                    {/* Top banner ad above contractor details */}
-                    <div className="mb-6">
-                      <BannerAd slot="1234567908" position="top" />
-                    </div>
                     
                     <div className="bg-white rounded-lg shadow-md p-6 mb-6">
                       <div className="flex flex-col md:flex-row md:items-start justify-between mb-6">
@@ -556,11 +552,6 @@ const ContractorDetailPage = () => {
                       </CardContent>
                     </Card>
                   </div>
-                </div>
-                
-                {/* Bottom banner ad before footer */}
-                <div className="mt-10">
-                  <BannerAd slot="1234567911" position="bottom" />
                 </div>
               </>
             ) : (
