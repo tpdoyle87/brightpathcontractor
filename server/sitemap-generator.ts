@@ -137,7 +137,7 @@ export async function generateSitemaps() {
     }
     
     // Create stream
-    const stream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractors.com' });
+    const stream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractor.com' });
     
     // Split sitemaps if needed (50,000 URLs per sitemap is the limit)
     const URLS_PER_SITEMAP = 40000;
@@ -153,7 +153,7 @@ export async function generateSitemaps() {
         const endIdx = Math.min(startIdx + URLS_PER_SITEMAP, links.length);
         const sitemapLinks = links.slice(startIdx, endIdx);
         
-        const partialStream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractors.com' });
+        const partialStream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractor.com' });
         const sitemapData = await streamToPromise(
           Readable.from(sitemapLinks).pipe(partialStream)
         );
@@ -161,7 +161,7 @@ export async function generateSitemaps() {
         const filename = `sitemap-${i + 1}.xml`;
         fs.writeFileSync(path.join(process.cwd(), 'public', filename), sitemapData);
         
-        sitemapIndex.push(`${process.env.SITE_URL || 'https://brightpathcontractors.com'}/${filename}`);
+        sitemapIndex.push(`${process.env.SITE_URL || 'https://brightpathcontractor.com'}/${filename}`);
       }
       
       // Create sitemap index file
