@@ -282,6 +282,50 @@ const DirectoryPage = () => {
             }))
           })}
         </script>
+        
+        {/* Schema.org markup for CollectionPage */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": categoryFilter 
+              ? `${categories?.find(c => c.id === categoryFilter)?.name || 'Contractor'} Directory` 
+              : "Contractor Directory",
+            "description": categoryFilter
+              ? `Browse our collection of trusted ${categories?.find(c => c.id === categoryFilter)?.name?.toLowerCase() || 'contractors'} for your project needs.`
+              : "Find qualified contractors in your area. Browse by category, location, and ratings.",
+            "url": "https://brightpathcontractor.com/directory",
+            "isPartOf": {
+              "@type": "WebSite",
+              "name": "BrightPath Contractor",
+              "url": "https://brightpathcontractor.com"
+            },
+            "provider": {
+              "@type": "Organization",
+              "name": "BrightPath Contractor",
+              "url": "https://brightpathcontractor.com"
+            },
+            "audience": {
+              "@type": "Audience",
+              "audienceType": "Homeowners and property managers"
+            },
+            "about": {
+              "@type": "Thing",
+              "name": categoryFilter
+                ? `${categories?.find(c => c.id === categoryFilter)?.name || 'Contractor'} Services`
+                : "Professional Contractor Services"
+            },
+            "offers": {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "serviceType": categoryFilter
+                  ? categories?.find(c => c.id === categoryFilter)?.name || 'Contractor Services'
+                  : "Contractor Services"
+              }
+            }
+          })}
+        </script>
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">

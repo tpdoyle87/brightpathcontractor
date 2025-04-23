@@ -150,6 +150,77 @@ export default function CategoryNearMePage() {
           name="robots" 
           content="noindex, follow" 
         />
+
+        {/* Schema.org Service markup */}
+        {category && (
+          <script type="application/ld+json">
+            {JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Service",
+              "@id": `https://brightpathcontractor.com/category/${categorySlug}/${locationName}`,
+              "name": `${category.name} in ${formatTitle(decodedLocation)}`,
+              "description": pageDescription,
+              "provider": {
+                "@type": "Organization",
+                "name": "BrightPath Contractor",
+                "url": "https://brightpathcontractor.com"
+              },
+              "serviceType": category.name,
+              "areaServed": {
+                "@type": "City",
+                "name": formatTitle(locationCity),
+                ...(locationState && { "containedInPlace": {
+                  "@type": "State",
+                  "name": locationState
+                }})
+              },
+              "serviceOutput": {
+                "@type": "Thing",
+                "name": `Professional ${category.name} services`
+              },
+              "offers": {
+                "@type": "Offer",
+                "availability": "https://schema.org/InStock",
+                "areaServed": {
+                  "@type": "GeoCircle",
+                  "geoMidpoint": {
+                    "@type": "GeoCoordinates",
+                    "name": formatTitle(decodedLocation)
+                  },
+                  "geoRadius": "30mi"
+                }
+              }
+            })}
+          </script>
+        )}
+
+        {/* Schema.org BreadcrumbList */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://brightpathcontractor.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Directory",
+                "item": "https://brightpathcontractor.com/directory"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": category ? category.name : "All Contractors",
+                "item": `https://brightpathcontractor.com/category/${categorySlug}/${locationName}`
+              }
+            ]
+          })}
+        </script>
       </Helmet>
       
       {/* Breadcrumbs for better navigation and SEO */}
