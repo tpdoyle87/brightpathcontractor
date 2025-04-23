@@ -18,8 +18,18 @@ export default function CategoryNearMePage() {
   const categorySlug = params?.categorySlug;
   const locationName = params?.location;
   
-  // Decode and format the location name for display
+  // Decode and format the location name for display and search
   const decodedLocation = locationName ? decodeURIComponent(locationName).replace(/-/g, ' ') : '';
+  
+  // Extract city and state if in the format "City-State" or "City-ST"
+  const locationParts = decodedLocation.split(' ');
+  const locationCity = locationParts.length > 1 ? locationParts.slice(0, -1).join(' ') : decodedLocation;
+  const locationState = locationParts.length > 1 ? locationParts[locationParts.length - 1] : '';
+  
+  // Clean search location (prioritize city name for search)
+  const searchLocation = locationCity;
+  
+  console.log("Location parts:", { locationName, decodedLocation, locationCity, locationState, searchLocation });
   
   // Get category data
   const categoryQuery = useQuery<Category[]>({
@@ -53,18 +63,20 @@ export default function CategoryNearMePage() {
   
   // Search for contractors by location and category
   const contractorsQuery = useQuery<Contractor[]>({
-    queryKey: ["/api/search", category?.id, decodedLocation],
+    queryKey: ["/api/search", category?.id, searchLocation],
     queryFn: async () => {
       // For "all-contractors", search by location only
       const searchUrl = category?.slug === 'all-contractors'
-        ? `/api/search?location=${encodeURIComponent(decodedLocation)}`
-        : `/api/search?category=${category?.id}&location=${encodeURIComponent(decodedLocation)}`;
-        
+        ? `/api/search?location=${encodeURIComponent(searchLocation)}`
+        : `/api/search?category=${category?.id}&location=${encodeURIComponent(searchLocation)}`;
+      
+      console.log("Searching with URL:", searchUrl);
+      
       const res = await fetch(searchUrl);
       if (!res.ok) throw new Error('Failed to fetch contractors');
       return res.json();
     },
-    enabled: !!category && !!decodedLocation
+    enabled: !!category && !!searchLocation
   });
   
   // Capitalize first letter of each word for display
@@ -84,11 +96,11 @@ export default function CategoryNearMePage() {
     categorySlug, 
     locationName, 
     decodedLocation,
+    searchLocation,
     category,
     isLoading: contractorsQuery.isLoading,
     isError: contractorsQuery.isError,
-    data: contractorsQuery.data?.length,
-    enabled: contractorsQuery.enabled
+    data: contractorsQuery.data?.length
   });
   
   // Check if there's valid data to display
