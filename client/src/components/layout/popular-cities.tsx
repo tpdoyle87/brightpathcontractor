@@ -55,7 +55,7 @@ const PopularCities = () => {
       <ul className="space-y-2">
         {cities.slice(0, 12).map((city) => (
           <li key={`${city.city}-${city.state}`}>
-            <Link href={`/category/all-contractors/${city.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="text-gray-400 hover:text-white transition-colors">
+            <Link href={`/category/all-contractors/${city.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${city.state.toLowerCase()}`} className="text-gray-400 hover:text-white transition-colors">
               {city.city}, {city.state}
             </Link>
           </li>

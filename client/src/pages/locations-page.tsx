@@ -142,7 +142,7 @@ const LocationsPage = () => {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                       {locationsByState[state].map(location => (
                         <div key={`${location.city}-${location.state}`} className="group">
-                          <Link href={`/category/all-contractors/${location.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`} className="block p-3 rounded-md transition-colors hover:bg-gray-50 group-hover:text-primary">
+                          <Link href={`/category/all-contractors/${location.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${location.state.toLowerCase()}`} className="block p-3 rounded-md transition-colors hover:bg-gray-50 group-hover:text-primary">
                             <span className="font-medium">{location.city}</span>
                             <span className="ml-1 text-sm text-gray-500">({location.count})</span>
                           </Link>
