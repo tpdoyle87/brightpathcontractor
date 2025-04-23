@@ -6,6 +6,7 @@ import BlogCard from "@/components/blog/blog-card";
 import { useQuery } from "@tanstack/react-query";
 import { BlogPost } from "@shared/schema";
 import { Loader2 } from "lucide-react";
+import AdSenseAd from "@/components/ads/AdSenseAd";
 
 const BlogPage = () => {
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
@@ -61,6 +62,16 @@ const BlogPage = () => {
                 </select>
               </div>
             </div>
+
+            {/* Top horizontal ad banner */}
+            <div className="mb-8">
+              <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
+              <AdSenseAd 
+                slot="1234567895" 
+                format="horizontal"
+                className="min-h-[90px] w-full"
+              />
+            </div>
             
             {isLoading ? (
               <div className="flex justify-center items-center py-16">
@@ -68,8 +79,21 @@ const BlogPage = () => {
               </div>
             ) : filteredPosts && filteredPosts.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredPosts.map((post) => (
-                  <BlogCard key={post.id} post={post} />
+                {filteredPosts.map((post, index) => (
+                  <>
+                    <BlogCard key={post.id} post={post} />
+                    
+                    {/* Insert ad after every 5th post (only on desktop) */}
+                    {(index + 1) % 6 === 0 && (
+                      <div key={`ad-${index}`} className="hidden lg:block col-span-3 my-4">
+                        <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
+                        <AdSenseAd 
+                          slot="1234567896" 
+                          className="min-h-[200px] w-full"
+                        />
+                      </div>
+                    )}
+                  </>
                 ))}
               </div>
             ) : (
@@ -80,6 +104,18 @@ const BlogPage = () => {
                     ? `There are no blog posts in the ${categoryFilter} category.`
                     : "Check back soon for new articles!"}
                 </p>
+              </div>
+            )}
+            
+            {/* Bottom horizontal ad banner */}
+            {filteredPosts && filteredPosts.length > 0 && (
+              <div className="mt-12">
+                <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
+                <AdSenseAd 
+                  slot="1234567897" 
+                  format="horizontal"
+                  className="min-h-[90px] w-full"
+                />
               </div>
             )}
           </section>

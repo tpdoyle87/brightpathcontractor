@@ -45,7 +45,7 @@ export default function AdSenseAd({
   const adAttributes: any = {
     className: `adsbygoogle ${className}`,
     style: { display: 'block', ...style },
-    'data-ad-client': process.env.GOOGLE_ADSENSE_ID || '%GOOGLE_ADSENSE_ID%',
+    'data-ad-client': import.meta.env.GOOGLE_ADSENSE_ID || 'ca-pub-1234567890',
     'data-ad-slot': slot,
   };
 

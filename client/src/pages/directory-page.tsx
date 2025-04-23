@@ -17,6 +17,7 @@ import {
   ChevronsLeft as ChevronFirst,
   ChevronsRight as ChevronLast
 } from "lucide-react";
+import BannerAd from "@/components/ads/BannerAd";
 import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
@@ -268,6 +269,9 @@ const DirectoryPage = () => {
                 </div>
               </form>
               
+              {/* Top banner ad after search form */}
+              <BannerAd slot="1234567901" position="top" className="mb-6" />
+              
               <div className="flex flex-col md:flex-row md:items-center justify-between mb-6">
                 <div>
                   <p className="text-gray-600 font-medium">
@@ -436,7 +440,12 @@ const DirectoryPage = () => {
                   })}
                 </div>
                 
-                <div className="mt-10">
+                {/* Middle banner ad before pagination */}
+                <div className="mt-8 mb-8">
+                  <BannerAd slot="1234567902" position="middle" />
+                </div>
+                
+                <div className="mt-6">
                   <div className="flex justify-center items-center mb-4">
                     <div className="flex items-center space-x-2">
                       <span className="text-sm text-gray-500">Show:</span>
@@ -551,6 +560,11 @@ const DirectoryPage = () => {
                     </div>
                   )}
                 </div>
+                
+                {/* Bottom banner ad before footer */}
+                <div className="mt-12">
+                  <BannerAd slot="1234567903" position="bottom" />
+                </div>
               </>
             ) : (
               <div className="text-center py-16">
@@ -562,6 +576,11 @@ const DirectoryPage = () => {
                       ? "Please select a service category to view contractors"
                       : "There are no contractors in this category"}
                 </p>
+                
+                {/* Banner ad for no results view */}
+                <div className="mt-8">
+                  <BannerAd slot="1234567904" position="middle" />
+                </div>
               </div>
             )}
           </section>
