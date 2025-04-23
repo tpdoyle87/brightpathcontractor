@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { setupAdmin } from "../scripts/setup-admin";
 import { initializeBlogScheduler, stopBlogScheduler } from "./blog-scheduler";
+import path from "path";
 
 // Add global type declarations
 declare global {
@@ -101,7 +102,7 @@ app.use((req, res, next) => {
     // Special case handler for robots.txt to ensure correct content-type and delivery
     app.get('/robots.txt', (req, res) => {
       res.type('text/plain');
-      res.sendFile(path.resolve(import.meta.dirname, '..', 'public', 'robots.txt'));
+      res.sendFile(path.resolve('./public/robots.txt'));
     });
 
     // Set up routes

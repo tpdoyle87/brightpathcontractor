@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 
 # Sitemaps
-Sitemap: https://brightpathcontractors.com/sitemap.xml
+Sitemap: https://brightpathcontractor.com/sitemap.xml
 
 # Improve crawl efficiency - don't waste time on these
 Disallow: /api/
