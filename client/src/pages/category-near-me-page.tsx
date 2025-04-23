@@ -79,6 +79,18 @@ export default function CategoryNearMePage() {
   const pageTitle = `${category ? formatTitle(category.name) : 'Contractors'} in ${formatTitle(decodedLocation)} | BrightPath Contractors`;
   const pageDescription = `Find top-rated, reliable ${category ? category.name.toLowerCase() : 'contractors'} in ${formatTitle(decodedLocation)}. Browse reviews, get quotes, and hire the best professionals for your project.`;
   
+  // Debug logging
+  console.log("Debug CategoryNearMe:", {
+    categorySlug, 
+    locationName, 
+    decodedLocation,
+    category,
+    isLoading: contractorsQuery.isLoading,
+    isError: contractorsQuery.isError,
+    data: contractorsQuery.data?.length,
+    enabled: contractorsQuery.enabled
+  });
+  
   // Check if there's valid data to display
   const isValidPage = !!category && !!decodedLocation;
   
