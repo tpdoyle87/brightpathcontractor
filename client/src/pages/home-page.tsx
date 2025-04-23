@@ -53,6 +53,8 @@ const HomePage = () => {
       <Helmet>
         <title>BrightPath Contractors - Find Local Contractors for Your Project</title>
         <meta name="description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
+        
+        {/* Schema.org Organization markup for better branding in search results */}
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -64,6 +66,11 @@ const HomePage = () => {
               "https://www.facebook.com/brightpathcontractor",
               "https://twitter.com/brightpathcontractor"
             ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "telephone": "+1-555-123-4567",
+              "contactType": "customer service"
+            },
             "potentialAction": {
               "@type": "SearchAction",
               "target": "https://brightpathcontractor.com/directory?q={search_term}",
@@ -71,6 +78,8 @@ const HomePage = () => {
             }
           })}
         </script>
+        
+        {/* Schema.org WebSite markup to help with sitelinks searchbox */}
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",
@@ -84,6 +93,8 @@ const HomePage = () => {
             }
           })}
         </script>
+        
+        {/* Schema.org BreadcrumbList for homepage */}
         <script type="application/ld+json">
           {JSON.stringify({
             "@context": "https://schema.org",

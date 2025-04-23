@@ -8,7 +8,7 @@ import {
 import { Category } from '@shared/schema';
 
 // FAQ content for each category
-const categoryFaqs: Record<string, { question: string; answer: string }[]> = {
+export const categoryFaqs: Record<string, { question: string; answer: string }[]> = {
   // Default FAQs for any category
   default: [
     {

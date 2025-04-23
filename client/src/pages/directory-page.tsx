@@ -40,6 +40,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import CategoryFAQs, { categoryFaqs } from "@/components/category/category-faqs";
 
 // Custom hook for debouncing values
 function useDebounce<T>(value: T, delay: number): T {
@@ -228,6 +229,59 @@ const DirectoryPage = () => {
         {(searchLocation || categoryFilter) && (
           <meta name="robots" content="noindex, follow" />
         )}
+        
+        {/* Schema.org markup for breadcrumbs */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://brightpathcontractor.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Directory",
+                "item": "https://brightpathcontractor.com/directory"
+              },
+              ...(categoryFilter ? [{
+                "@type": "ListItem",
+                "position": 3,
+                "name": categories?.find((c: Category) => c.id === categoryFilter)?.name || 'Category',
+                "item": `https://brightpathcontractor.com/directory?category=${categoryFilter}`
+              }] : []),
+              ...(searchLocation ? [{
+                "@type": "ListItem",
+                "position": categoryFilter ? 4 : 3,
+                "name": searchLocation,
+                "item": `https://brightpathcontractor.com/directory?location=${encodeURIComponent(searchLocation)}`
+              }] : [])
+            ]
+          })}
+        </script>
+        
+        {/* Schema.org markup for FAQs */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": (categoryFilter && categories 
+              ? categoryFaqs[categories.find(c => c.id === categoryFilter)?.slug.toLowerCase() || 'default'] || categoryFaqs.default
+              : categoryFaqs.default
+            ).map(faq => ({
+              "@type": "Question",
+              "name": faq.question,
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": faq.answer
+              }
+            }))
+          })}
+        </script>
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">
@@ -586,6 +640,14 @@ const DirectoryPage = () => {
                   )}
                 </div>
                 
+                {/* Display FAQs for the selected category */}
+                <div className="mt-12">
+                  {categoryFilter && categories ? (
+                    <CategoryFAQs category={categories.find(c => c.id === categoryFilter) || null} />
+                  ) : (
+                    <CategoryFAQs category={null} />
+                  )}
+                </div>
 
               </>
             ) : (
