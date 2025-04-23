@@ -11,7 +11,7 @@ const LatestBlogPosts = lazy(() => import("@/components/home/latest-blog-posts")
 import { useQuery } from "@tanstack/react-query";
 import { Category, Contractor, BlogPost } from "@shared/schema";
 import { Loader2 } from "lucide-react";
-import BannerAd from "@/components/ads/BannerAd";
+
 
 const HomePage = () => {
   // Prioritize categories fetch
@@ -64,11 +64,6 @@ const HomePage = () => {
           {/* Critical content loads first */}
           <CategoriesSection categories={categories || []} />
           
-          {/* Top banner ad after categories section */}
-          <div className="container mx-auto px-4">
-            <BannerAd slot="1234567898" position="top" />
-          </div>
-          
           {/* Lazy-loaded content with Suspense fallbacks */}
           {blogPosts && blogPosts.length > 0 && (
             <Suspense fallback={<div className="py-16 bg-gray-50"></div>}>
@@ -80,19 +75,9 @@ const HomePage = () => {
             <HowItWorks />
           </Suspense>
           
-          {/* Middle banner ad before testimonials */}
-          <div className="container mx-auto px-4">
-            <BannerAd slot="1234567899" position="middle" />
-          </div>
-          
           <Suspense fallback={<div className="py-16 bg-gray-50"></div>}>
             <Testimonials />
           </Suspense>
-          
-          {/* Bottom banner ad before footer */}
-          <div className="container mx-auto px-4">
-            <BannerAd slot="1234567900" position="bottom" />
-          </div>
         </main>
         
         <Footer />
