@@ -81,12 +81,12 @@ const AddEditBlog = () => {
   
   // Fetch blog post data if editing
   const { data: blogPost, isLoading } = useQuery({
-    queryKey: ["/api/admin/blog", blogId],
+    queryKey: ["/api/blog", blogId],
     queryFn: async () => {
       if (!blogId) return undefined;
       
       setIsEditing(true);
-      const res = await apiRequest("GET", `/api/admin/blog/${blogId}`);
+      const res = await apiRequest("GET", `/api/blog/${blogId}`);
       const data = await res.json();
       return data;
     },
