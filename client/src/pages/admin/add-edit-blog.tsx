@@ -232,7 +232,12 @@ const AddEditBlog = () => {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate all blog-related queries to update lists
       queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
       toast({
         title: "Blog post updated",
         description: "The blog post has been successfully updated.",
