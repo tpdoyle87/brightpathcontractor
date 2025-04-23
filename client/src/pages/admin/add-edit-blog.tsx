@@ -185,7 +185,7 @@ const AddEditBlog = () => {
       form.reset({
         ...blogPost,
         // Ensure proper types for form values
-        publishedAt: new Date(blogPost.publishedAt).toISOString(),
+        publishedAt: blogPost.publishedAt ? new Date(blogPost.publishedAt).toISOString() : new Date().toISOString(),
       });
     }
   }, [blogPost, form, isEditing]);
@@ -203,7 +203,12 @@ const AddEditBlog = () => {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate all blog-related queries to update lists
       queryClient.invalidateQueries({ queryKey: ["/api/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/published"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/scheduled"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/blog/draft"] });
       toast({
         title: "Blog post created",
         description: "The blog post has been successfully created.",
@@ -443,6 +448,7 @@ const AddEditBlog = () => {
                             <FormControl>
                               <Input 
                                 {...field} 
+                                value={field.value || ''}
                                 placeholder="https://images.unsplash.com/photo-123..."
                               />
                             </FormControl>
