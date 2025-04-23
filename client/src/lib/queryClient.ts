@@ -43,7 +43,30 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
+    // Extract the URL from the first element of the queryKey
+    const baseUrl = queryKey[0] as string;
+    
+    // Check if there are query parameters (the second element is an object)
+    let url = baseUrl;
+    if (queryKey.length > 1 && typeof queryKey[1] === 'object') {
+      const queryParams = new URLSearchParams();
+      const paramsObj = queryKey[1] as Record<string, any>;
+      
+      // Add each param to the URLSearchParams
+      Object.entries(paramsObj).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          queryParams.append(key, value.toString());
+        }
+      });
+      
+      // Append the query string to the URL if there are parameters
+      const queryString = queryParams.toString();
+      if (queryString) {
+        url = `${baseUrl}?${queryString}`;
+      }
+    }
+    
+    const res = await fetch(url, {
       credentials: "include",
     });
 
