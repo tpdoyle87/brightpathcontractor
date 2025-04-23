@@ -37,6 +37,16 @@ const BlogPage = () => {
         
         <main className="flex-grow py-16">
           <section className="container mx-auto px-4">
+            {/* Top horizontal ad banner */}
+            <div className="mb-8">
+              <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
+              <AdSenseAd 
+                slot="1234567895" 
+                format="horizontal"
+                className="min-h-[90px] w-full"
+              />
+            </div>
+            
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
               <div>
                 <h1 className="font-heading font-bold text-3xl md:text-4xl mb-2">
@@ -61,16 +71,6 @@ const BlogPage = () => {
                   ))}
                 </select>
               </div>
-            </div>
-
-            {/* Top horizontal ad banner */}
-            <div className="mb-8">
-              <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
-              <AdSenseAd 
-                slot="1234567895" 
-                format="horizontal"
-                className="min-h-[90px] w-full"
-              />
             </div>
             
             {isLoading ? (
