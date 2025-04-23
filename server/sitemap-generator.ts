@@ -62,29 +62,19 @@ export async function generateSitemaps() {
       priority: PRIORITY.CATEGORY
     });
     
-    // Categories
-    for (const category of categories) {
-      links.push({
-        url: `/directory?category=${category.id}`,
-        changefreq: CHANGEFREQ.CATEGORY,
-        priority: PRIORITY.CATEGORY
-      });
-    }
+    // Categories - REMOVED from sitemap due to noindex tag on filtered search results
+    // We now only include the SEO-friendly category-near-me URLs
     
     // Categories + Locations
     for (const category of categories) {
       for (const location of locations) {
         if (location) {
-          // Add both directory link and SEO-friendly URL
-          links.push({
-            url: `/directory?category=${category.id}&location=${encodeURIComponent(location)}`,
-            changefreq: CHANGEFREQ.CATEGORY_LOCATION,
-            priority: PRIORITY.CATEGORY_LOCATION
-          });
+          // We're no longer including the directory?params URLs since we added noindex to them
           
-          // Add SEO-friendly category-near-me page
+          // Only add SEO-friendly category-near-me page which are indexed
+          const locationSlug = location.toLowerCase().replace(/[^a-z0-9]+/g, '-');
           links.push({
-            url: `/category/${category.slug}/${encodeURIComponent(location)}`,
+            url: `/category/${category.slug}/${locationSlug}`,
             changefreq: CHANGEFREQ.CATEGORY_LOCATION,
             priority: PRIORITY.CATEGORY_LOCATION
           });
@@ -94,13 +84,14 @@ export async function generateSitemaps() {
     
     // Contractors
     for (const contractor of contractors) {
-      // Generate a slug from the contractor name
-      const slug = contractor.name ? 
-        contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : 
-        `contractor-${contractor.id}`;
-        
+      // Generate SEO-friendly URL: category-municipality/business-name-with-hyphens
+      const category = categories.find(c => c.id === contractor.categoryId);
+      const categorySlug = category?.slug || 'general';
+      const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
+      const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      
       links.push({
-        url: `/contractor/${contractor.id}/${slug}`,
+        url: `/contractor/${categorySlug}-${citySlug}/${nameSlug}`,
         changefreq: CHANGEFREQ.CONTRACTOR,
         priority: PRIORITY.CONTRACTOR,
         lastmod: contractor.createdAt ? new Date(contractor.createdAt).toISOString() : undefined
@@ -115,13 +106,13 @@ export async function generateSitemaps() {
     });
     
     for (const post of blogPosts) {
-      // Generate a slug from the post title if needed
+      // Use the slug from the post or generate one from the title
       const postSlug = post.slug || 
         (post.title ? post.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : 
         `post-${post.id}`);
           
       links.push({
-        url: `/blog/${post.id}/${postSlug}`,
+        url: `/blog/${postSlug}`,
         changefreq: CHANGEFREQ.BLOG,
         priority: PRIORITY.BLOG,
         lastmod: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined
