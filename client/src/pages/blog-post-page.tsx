@@ -122,11 +122,11 @@ const BlogPostPage = () => {
                               <div key={index}>
                                 <div dangerouslySetInnerHTML={{ __html: paragraphHtml }} />
                                 
-                                {/* Add an ad after every 3-4 paragraphs */}
-                                {index > 0 && (index + 1) % 4 === 0 && index < array.length - 2 && (
+                                {/* Add a single ad after the 4th paragraph */}
+                                {index === 4 && (
                                   <InArticleAd 
                                     slot="1234567891" 
-                                    key={`ad-${index}`} 
+                                    key="mid-content-ad" 
                                   />
                                 )}
                               </div>
@@ -135,8 +135,7 @@ const BlogPostPage = () => {
                         </div>
                       )}
                       
-                      {/* Insert bottom in-article ad */}
-                      <InArticleAd slot="1234567892" />
+
                     </div>
                   </div>
                 </div>
@@ -157,8 +156,6 @@ const BlogPostPage = () => {
                         </li>
                       </ul>
                     </div>
-                    
-                    <SidebarAd slot="1234567894" />
                   </div>
                 </div>
               </div>

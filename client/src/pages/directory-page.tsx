@@ -560,10 +560,7 @@ const DirectoryPage = () => {
                   )}
                 </div>
                 
-                {/* Bottom banner ad before footer */}
-                <div className="mt-12">
-                  <BannerAd slot="1234567903" position="bottom" />
-                </div>
+
               </>
             ) : (
               <div className="text-center py-16">
