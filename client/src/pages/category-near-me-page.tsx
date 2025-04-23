@@ -127,10 +127,7 @@ export default function CategoryNearMePage() {
           Browse our curated list of top-rated professionals ready to help with your project.
         </p>
         
-        {/* Top banner ad after intro text */}
-        <div className="my-6">
-          <BannerAd slot="1234567905" position="top" />
-        </div>
+
       </div>
       
       {contractorsQuery.isLoading ? (
@@ -207,10 +204,7 @@ export default function CategoryNearMePage() {
         </div>
       )}
       
-      {/* Middle banner ad before related categories */}
-      <div className="my-10">
-        <BannerAd slot="1234567906" position="middle" />
-      </div>
+
       
       {/* Related categories */}
       <div className="mt-8">
