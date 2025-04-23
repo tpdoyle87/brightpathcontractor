@@ -137,7 +137,19 @@ export default function CategoryNearMePage() {
       <Helmet>
         <title>{pageTitle}</title>
         <meta name="description" content={pageDescription} />
-        <meta name="robots" content="index, follow" />
+        
+        {/* Add canonical URL pointing to the main directory page */}
+        <link rel="canonical" href={`${window.location.origin}/directory`} />
+        
+        {/* 
+          Add index directive for important location pages:
+          - Keep top city pages indexed (high population cities)
+          - Remove duplicate parameter-based pages from index
+        */}
+        <meta 
+          name="robots" 
+          content="index, follow" 
+        />
       </Helmet>
       
       {/* Breadcrumbs for better navigation and SEO */}

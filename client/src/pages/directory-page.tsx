@@ -200,8 +200,34 @@ const DirectoryPage = () => {
   return (
     <>
       <Helmet>
-        <title>Contractor Directory - BrightPath Contractors</title>
-        <meta name="description" content="Browse our comprehensive directory of qualified contractors in your area. Find contractors by category, location, and ratings." />
+        {/* Generate dynamic page title and description for better SEO */}
+        <title>
+          {searchLocation && categoryFilter 
+            ? `${categories?.find((c: Category) => c.id === categoryFilter)?.name || 'Contractors'} in ${searchLocation} - Directory` 
+            : searchLocation 
+              ? `Contractors in ${searchLocation} - Directory`
+              : categoryFilter
+                ? `${categories?.find((c: Category) => c.id === categoryFilter)?.name || 'Contractors'} - Directory`
+                : 'Contractor Directory - BrightPath Contractors'
+          }
+        </title>
+        <meta name="description" content={
+          searchLocation && categoryFilter 
+            ? `Find reliable ${categories?.find((c: Category) => c.id === categoryFilter)?.name?.toLowerCase() || 'contractors'} in ${searchLocation}. Compare ratings, reviews, and contact information.` 
+            : searchLocation 
+              ? `Browse trusted contractors serving ${searchLocation}. Get detailed information, contact details, and service areas.`
+              : categoryFilter
+                ? `Find top-rated ${categories?.find((c: Category) => c.id === categoryFilter)?.name?.toLowerCase() || 'contractors'} for your project. Compare qualifications and specialties.`
+                : "Browse our comprehensive directory of qualified contractors in your area. Find contractors by category, location, and ratings."
+        } />
+        
+        {/* Add canonical URL - always points to the main directory page without parameters */}
+        <link rel="canonical" href={`${window.location.origin}/directory`} />
+        
+        {/* Add noindex for search results to prevent duplication */}
+        {(searchLocation || categoryFilter) && (
+          <meta name="robots" content="noindex, follow" />
+        )}
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">
