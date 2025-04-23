@@ -7,12 +7,13 @@ import {
   //Twitter,
   //Instagram
 } from "lucide-react";
+import PopularCities from "./popular-cities";
 
 const Footer = () => {
   return (
     <footer className="bg-gray-900 text-white">
       <div className="container mx-auto px-4 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
           <div>
             <div className="font-heading font-bold text-2xl mb-4 flex items-center">
               <HardHat className="text-yellow-500 mr-2" />
@@ -108,6 +109,11 @@ const Footer = () => {
                 <span className="text-gray-400">info@brightpathcontractors.com</span>
               </li>
             </ul>
+          </div>
+          
+          {/* Popular Cities Column */}
+          <div>
+            <PopularCities />
           </div>
         </div>
 
