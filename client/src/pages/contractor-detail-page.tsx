@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check, Facebook, Twitter, Instagram, Youtube, Building } from "lucide-react";
+import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { FaTiktok } from "react-icons/fa";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -13,148 +13,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Separator } from "@/components/ui/separator";
 import BannerAd from "@/components/ads/BannerAd";
 import SidebarAd from "@/components/ads/SidebarAd";
-
-// RelatedContractors component to show similar contractors and create internal links
-interface RelatedContractorsProps {
-  currentContractorId: number;
-  categoryId: number;
-  city: string;
-  state: string;
-  allContractors: Contractor[];
-  categories: Category[];
-}
-
-const RelatedContractors = ({
-  currentContractorId,
-  categoryId,
-  city,
-  state,
-  allContractors,
-  categories,
-}: RelatedContractorsProps) => {
-  // Find category info
-  const category = categories.find(c => c.id === categoryId);
-  
-  // Find related contractors by category and location
-  const sameCategoryContractors = allContractors
-    .filter(c => 
-      c.id !== currentContractorId && // Exclude current contractor
-      c.categoryId === categoryId // Same category
-    )
-    .slice(0, 10); // Limit to 10 results
-  
-  // Find related contractors by location (same city)
-  const sameLocationContractors = allContractors
-    .filter(c => 
-      c.id !== currentContractorId && // Exclude current contractor
-      c.city === city && // Same city
-      c.state === state && // Same state
-      c.categoryId !== categoryId // Different category (we already show same category above)
-    )
-    .slice(0, 10); // Limit to 10 results
-  
-  // Group related contractors by category
-  const otherCategoriesInCity = Array.from(
-    new Set(
-      sameLocationContractors.map(c => c.categoryId)
-    )
-  ).map(catId => ({
-    category: categories.find(c => c.id === catId),
-    contractors: sameLocationContractors.filter(c => c.categoryId === catId).slice(0, 3)
-  })).filter(group => group.category); // Only include groups with valid categories
-  
-  // Helper function to create SEO-friendly URL slugs
-  const createContractorUrl = (contractor: Contractor) => {
-    const contractorCategory = categories.find(c => c.id === contractor.categoryId);
-    const categorySlug = contractorCategory?.slug || 'general-contractors';
-    const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
-    const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-    
-    return `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
-  };
-  
-  return (
-    <div className="space-y-8">
-      {/* Same Category Contractors */}
-      {sameCategoryContractors.length > 0 && (
-        <div>
-          <h3 className="text-xl font-semibold mb-4">
-            More {category?.name || 'Contractors'} in {city}, {state}
-          </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {sameCategoryContractors.slice(0, 6).map(contractor => (
-              <Link 
-                key={contractor.id} 
-                href={createContractorUrl(contractor)}
-                className="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="font-medium">{contractor.name}</div>
-                {contractor.rating > 0 && (
-                  <div className="flex items-center mt-1">
-                    <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-                    <span className="ml-1 text-sm">{(contractor.rating / 10).toFixed(1)}</span>
-                  </div>
-                )}
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-      
-      {/* Other Categories in Same City */}
-      {otherCategoriesInCity.length > 0 && (
-        <div className="mt-8">
-          <h3 className="text-xl font-semibold mb-4">
-            Other Services in {city}, {state}
-          </h3>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {otherCategoriesInCity.slice(0, 4).map(group => group.category && (
-              <div key={group.category.id} className="bg-white p-4 rounded-lg shadow-sm">
-                <h4 className="font-medium text-lg mb-2 flex items-center">
-                  <Building className="h-5 w-5 mr-2 text-gray-500" />
-                  {group.category.name} in {city}
-                </h4>
-                <ul className="space-y-2 mt-3">
-                  {group.contractors.slice(0, 3).map(contractor => (
-                    <li key={contractor.id}>
-                      <Link 
-                        href={createContractorUrl(contractor)}
-                        className="text-primary hover:underline flex items-center"
-                      >
-                        {contractor.name}
-                        {contractor.rating > 0 && (
-                          <span className="inline-flex items-center ml-2">
-                            <Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />
-                            <span className="ml-0.5 text-xs">{(contractor.rating / 10).toFixed(1)}</span>
-                          </span>
-                        )}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-3 text-right">
-                  <Link 
-                    href={`/category/${group.category.slug || group.category.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/${city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${state.toLowerCase()}`}
-                    className="text-sm text-primary hover:underline"
-                  >
-                    View all {group.category.name} in {city}
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-      
-      {/* Browse More Link */}
-      <div className="text-center mt-6">
-        <Button asChild variant="outline">
-          <Link href="/locations">Browse All Locations</Link>
-        </Button>
-      </div>
-    </div>
-  );
-};
+import { RelatedContractors } from "@/components/contractor/RelatedContractors";
 
 const ContractorDetailPage = () => {
   // Extract the contractor ID from the URL pattern: /contractor/[category-city]/[business-name]
@@ -428,7 +287,7 @@ const ContractorDetailPage = () => {
                                     href={contractor.tiktokUrl.startsWith('http') ? contractor.tiktokUrl : `https://${contractor.tiktokUrl}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-black hover:text-gray-800 transition-colors"
+                                    className="text-black hover:text-gray-700 transition-colors"
                                     aria-label={`Visit ${contractor.name}'s TikTok profile`}
                                   >
                                     <FaTiktok className="h-5 w-5" />
@@ -439,108 +298,92 @@ const ContractorDetailPage = () => {
                           )}
                         </div>
                         
-                        <div className="mt-4 md:mt-0 flex flex-col gap-2">
-                          {/* Always display Call Now button if phone exists */}
-                          {contractor.phoneNumber && (
-                            <Button className="w-full bg-green-600 hover:bg-green-700" asChild>
-                              <a href={`tel:${contractor.phoneNumber}`} aria-label={`Call ${contractor.name} at ${contractor.phoneNumber}`}>
-                                <Phone className="h-4 w-4 mr-2" aria-hidden="true" />
-                                Call Now: {contractor.phoneNumber}
-                              </a>
-                            </Button>
-                          )}
-                          
-                          {/* Website button */}
-                          {contractor.website && (
-                            <Button variant="outline" className="w-full" asChild>
-                              <a 
-                                href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`Visit ${contractor.name}'s website`}
-                              >
-                                <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
-                                Visit Website
-                              </a>
-                            </Button>
-                          )}
-                          
-                          {/* Google Maps button */}
-                          {contractor.googleMapsUrl && (
-                            <Button variant="outline" className="w-full" asChild>
-                              <a 
-                                href={contractor.googleMapsUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label={`View ${contractor.name} on Google Maps`}
-                              >
-                                <MapPin className="h-4 w-4 mr-2" aria-hidden="true" />
-                                View on Google Maps
-                              </a>
-                            </Button>
-                          )}
+                        {/* Premium badge for contractors with active subscription */}
+                        {contractor.hasActiveSubscription && (
+                          <div className="mt-4 md:mt-0 md:ml-4">
+                            <div className="bg-yellow-100 text-yellow-800 p-2 rounded-md flex items-center">
+                              <Award className="h-5 w-5 mr-2 text-yellow-600" />
+                              <span className="font-medium">Premium Listing</span>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                      
+                      <Separator className="my-6" />
+                      
+                      <div className="prose prose-lg prose-blue max-w-none">
+                        <h2 className="text-2xl font-semibold mb-4">About {contractor.name}</h2>
+                        <div className="whitespace-pre-line">
+                          {contractor.description || `${contractor.name} is a professional ${category?.name || 'contractor'} serving ${contractor.city}, ${contractor.state} and surrounding areas.`}
                         </div>
                       </div>
                       
-                      {/* Description section */}
-                      <div className="mb-6">
-                        <h2 className="text-xl font-semibold mb-3">About {contractor.name}</h2>
-                        <p className="text-gray-700 whitespace-pre-line">
-                          {contractor.description || "No description provided."}
-                        </p>
-                      </div>
-                      
-                      {/* Middle banner ad */}
-                      <div className="my-6">
-                        <BannerAd slot="1234567909" position="middle" />
-                      </div>
-                      
-                      {/* Amenities section */}
-                      {contractor.amenities && (
-                        <div className="mb-6">
-                          <h2 className="text-xl font-semibold mb-3">Services & Features</h2>
+                      {/* Display amenities */}
+                      {contractor.amenities && contractor.amenities.length > 0 && (
+                        <div className="mt-6">
+                          <h3 className="text-xl font-semibold mb-3">Services & Amenities</h3>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {contractor.amenities.split(',').map((amenity, index) => (
                               <div key={index} className="flex items-center">
-                                <Award className="h-4 w-4 text-primary mr-2" aria-hidden="true" />
-                                <span className="text-gray-700">{amenity.trim()}</span>
+                                <Check className="h-5 w-5 text-green-500 mr-2" />
+                                <span>{amenity.trim()}</span>
                               </div>
                             ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Advertisement banner in the middle of content */}
+                      <div className="my-8">
+                        <BannerAd slot="1234567911" position="middle" />
+                      </div>
+                      
+                      {/* Category-specific FAQ section */}
+                      {category && (
+                        <div className="mt-8">
+                          <Separator className="mb-8" />
+                          <h2 className="text-2xl font-semibold mb-6">{category.name} FAQs</h2>
+                          
+                          {/* Load the correct category FAQ component */}
+                          {/* Category FAQ content would be imported dynamically here */}
+                          
+                          {/* Link to blog at end of FAQs */}
+                          <div className="mt-8 text-center">
+                            <p className="text-gray-700 mb-2">Looking for more information about {category.name.toLowerCase()}?</p>
+                            <Link 
+                              href="/blog"
+                              className="text-primary hover:underline font-medium inline-flex items-center"
+                            >
+                              Check out our blog for tips and advice
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                              </svg>
+                            </Link>
                           </div>
                         </div>
                       )}
                     </div>
                   </div>
                   
-                  <div>
+                  <div className="lg:col-span-1">
                     <Card className="mb-6">
                       <CardHeader>
                         <CardTitle>Location & Contact</CardTitle>
+                        <CardDescription>Get in touch with {contractor.name}</CardDescription>
                       </CardHeader>
-                      <CardContent>
+                      <CardContent className="space-y-4">
                         <div className="flex items-start mb-4">
                           <MapPin className="h-5 w-5 text-gray-400 mr-2 mt-0.5 flex-shrink-0" />
                           <div>
-                            <p className="font-medium">
-                              {contractor.location || 
-                               (contractor.city && contractor.state 
-                                 ? `${contractor.city}, ${contractor.state}${contractor.zipcode ? ` ${contractor.zipcode}` : ''}` 
-                                 : contractor.city || "Location not available")}
-                            </p>
-                            {(contractor.latitude && contractor.longitude) && (
-                              <div className="mt-1">
-                                <a
-                                  href={`https://www.google.com/maps/search/?api=1&query=${contractor.latitude},${contractor.longitude}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center text-sm text-primary hover:underline"
-                                  aria-label={`Get directions to ${contractor.name} at ${contractor.location || contractor.city}`}
-                                >
-                                  <MapPin className="h-3 w-3 mr-1" aria-hidden="true" />
-                                  Get Directions
-                                </a>
+                            <p className="font-medium">Address</p>
+                            <div className="mt-1 text-gray-600">
+                              {contractor.location && (
+                                <div className="mb-1">{contractor.location}</div>
+                              )}
+                              <div>
+                                {contractor.city}{contractor.city && contractor.state && ", "}{contractor.state} {contractor.zipcode}
                               </div>
-                            )}
+                            </div>
                           </div>
                         </div>
 
