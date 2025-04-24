@@ -17,7 +17,7 @@ import {
   ChevronsLeft as ChevronFirst,
   ChevronsRight as ChevronLast
 } from "lucide-react";
-import BannerAd from "@/components/ads/BannerAd";
+// Banner ads removed as requested
 import { useLocation } from "wouter";
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@/components/ui/pagination";
 import { Button } from "@/components/ui/button";
@@ -565,7 +565,7 @@ const DirectoryPage = () => {
                 
                 {/* Middle banner ad before pagination */}
                 <div className="mt-8 mb-8">
-                  <BannerAd slot="1234567902" position="middle" />
+                  {/* Ad removed as requested */}
                 </div>
                 
                 <div className="mt-6">
@@ -686,7 +686,7 @@ const DirectoryPage = () => {
                 
                 {/* Banner ad for directory before pagination */}
                 <div className="my-8">
-                  <BannerAd slot="1234567903" position="bottom" />
+                  {/* Ad removed as requested */}
                 </div>
                 
                 {/* Display FAQs for the selected category */}
@@ -708,9 +708,9 @@ const DirectoryPage = () => {
                       : "There are no contractors in this category"}
                 </p>
                 
-                {/* Banner ad for no results view */}
+                {/* Banner ad for no results view - removed as requested */}
                 <div className="mt-8">
-                  <BannerAd slot="1234567904" position="middle" />
+                  {/* Ad removed as requested */}
                 </div>
               </div>
             )}
