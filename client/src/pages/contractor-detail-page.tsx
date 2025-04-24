@@ -117,73 +117,6 @@ const ContractorDetailPage = () => {
     );
   }
   
-  // Create schema data
-  const getSchemaMarkup = () => {
-    if (!contractor || !params) return null;
-    
-    // Build the schema objects outside the JSX
-    const localBusinessSchema = {
-      "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "@id": `https://brightpathcontractor.com/contractor/${params?.slug || ""}/${params?.name || ""}`,
-      "name": contractor.name || "",
-      "description": contractor.description || 
-        `${contractor.name} is a professional ${category?.name || 'contractor'} serving customers in ${contractor.city || 'the local area'}.`,
-      "url": `https://brightpathcontractor.com/contractor/${params?.slug || ""}/${params?.name || ""}`,
-      "telephone": contractor.phoneNumber || undefined,
-      "email": contractor.email || undefined,
-      "priceRange": "$$",
-      "image": contractor.imageUrl || undefined,
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": contractor.location || "",
-        "addressLocality": contractor.city || "",
-        "addressRegion": contractor.state || "",
-        "postalCode": contractor.zipcode || "",
-        "addressCountry": "US"
-      }
-    };
-    
-    const breadcrumbSchema = {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        {
-          "@type": "ListItem",
-          "position": 1,
-          "name": "Home",
-          "item": "https://brightpathcontractor.com"
-        },
-        {
-          "@type": "ListItem",
-          "position": 2,
-          "name": "Directory",
-          "item": "https://brightpathcontractor.com/directory"
-        },
-        {
-          "@type": "ListItem",
-          "position": 3,
-          "name": category ? category.name : "Contractors",
-          "item": `https://brightpathcontractor.com/directory?category=${category ? category.id : ""}`
-        },
-        {
-          "@type": "ListItem",
-          "position": 4,
-          "name": contractor.name,
-          "item": `https://brightpathcontractor.com/contractor/${params?.slug || ""}/${params?.name || ""}`
-        }
-      ]
-    };
-    
-    return {
-      localBusinessSchema: JSON.stringify(localBusinessSchema),
-      breadcrumbSchema: JSON.stringify(breadcrumbSchema)
-    };
-  };
-
-  // Get schema data safely
-  const schemaData = contractor && params ? getSchemaMarkup() : null;
-  
   return (
     <>
       <Helmet>
@@ -196,13 +129,24 @@ const ContractorDetailPage = () => {
         {params && (
           <link rel="canonical" href={`https://brightpathcontractor.com/contractor/${params.slug}/${params.name}`} />
         )}
-        {schemaData && (
-          <>
-            <script type="application/ld+json">{schemaData.localBusinessSchema}</script>
-            <script type="application/ld+json">{schemaData.breadcrumbSchema}</script>
-          </>
-        )}
       </Helmet>
+      
+      {/* Add simplified Schema.org markup directly to the page */}
+      {contractor && (
+        <div style={{ display: 'none' }} dangerouslySetInnerHTML={{
+          __html: `
+            <script type="application/ld+json">
+            {
+              "@context": "https://schema.org",
+              "@type": "LocalBusiness",
+              "name": "${contractor.name}",
+              "url": "${window.location.href}",
+              "description": "${contractor.description || `Professional ${category?.name || 'contractor'} services`}"
+            }
+            </script>
+          `
+        }} />
+      )}
       
       <div className="min-h-screen flex flex-col bg-offwhite">
         <Header />
