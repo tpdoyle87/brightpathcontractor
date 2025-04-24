@@ -11,7 +11,6 @@ interface SidebarAdProps {
 export default function SidebarAd({ slot, className = '' }: SidebarAdProps) {
   return (
     <div className={`mb-6 ${className}`}>
-      <div className="text-xs text-gray-500 mb-1 text-center">Advertisement</div>
       <AdSenseAd
         slot={slot}
         format="vertical"

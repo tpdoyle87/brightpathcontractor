@@ -117,11 +117,11 @@ const ContractorDetailPage = () => {
     );
   }
   
-  // Create separate component for Schema markup to avoid React state issues
-  const SchemaMarkup = () => {
+  // Create schema data
+  const getSchemaMarkup = () => {
     if (!contractor || !params) return null;
-
-    // Create LocalBusiness schema
+    
+    // Build the schema objects outside the JSX
     const localBusinessSchema = {
       "@context": "https://schema.org",
       "@type": "LocalBusiness",
@@ -144,7 +144,6 @@ const ContractorDetailPage = () => {
       }
     };
     
-    // Create breadcrumb schema
     const breadcrumbSchema = {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -176,18 +175,15 @@ const ContractorDetailPage = () => {
       ]
     };
     
-    return (
-      <>
-        <script type="application/ld+json">
-          {JSON.stringify(localBusinessSchema)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(breadcrumbSchema)}
-        </script>
-      </>
-    );
+    return {
+      localBusinessSchema: JSON.stringify(localBusinessSchema),
+      breadcrumbSchema: JSON.stringify(breadcrumbSchema)
+    };
   };
 
+  // Get schema data safely
+  const schemaData = contractor && params ? getSchemaMarkup() : null;
+  
   return (
     <>
       <Helmet>
@@ -200,7 +196,12 @@ const ContractorDetailPage = () => {
         {params && (
           <link rel="canonical" href={`https://brightpathcontractor.com/contractor/${params.slug}/${params.name}`} />
         )}
-        {contractor && <SchemaMarkup />}
+        {schemaData && (
+          <>
+            <script type="application/ld+json">{schemaData.localBusinessSchema}</script>
+            <script type="application/ld+json">{schemaData.breadcrumbSchema}</script>
+          </>
+        )}
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">
