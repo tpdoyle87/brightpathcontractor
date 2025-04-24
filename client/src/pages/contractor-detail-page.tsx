@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import { useQuery } from "@tanstack/react-query";
-import { useRoute } from "wouter";
+import { useRoute, Link } from "wouter";
 import { Contractor, Category } from "@shared/schema";
-import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
+import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check, Facebook, Twitter, Instagram, Youtube, Building } from "lucide-react";
 import { FaTiktok } from "react-icons/fa";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
@@ -539,6 +539,21 @@ const ContractorDetailPage = () => {
                     {/* Sidebar ad below Location & Contact card */}
                     <div className="mb-6">
                       <SidebarAd slot="1234567910" />
+                    </div>
+
+                    {/* Related Contractors (Same Category and Location) */}
+                    <div className="mt-8">
+                      <h2 className="text-2xl font-bold mb-4">Similar Contractors</h2>
+                      {allContractors && contractor && (
+                        <RelatedContractors 
+                          currentContractorId={contractor.id} 
+                          categoryId={contractor.categoryId} 
+                          city={contractor.city || ""} 
+                          state={contractor.state || ""}
+                          allContractors={allContractors}
+                          categories={categories || []}
+                        />
+                      )}
                     </div>
                   </div>
                 </div>
