@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
-import { Switch, Route, useLocation } from "wouter";
+import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Helmet } from "react-helmet";
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home-page";
 import DirectoryPage from "@/pages/directory-page";
@@ -29,47 +28,9 @@ import ImportContractors from "@/pages/admin/import-contractors";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
 
-// DefaultMetaTags component that only applies meta tags on the home page
-function DefaultMetaTags() {
-  const [location] = useLocation();
-  
-  // Only apply these meta tags on the home page
-  if (location !== '/') return null;
-  
-  return (
-    <Helmet>
-      <title>BrightPath Contractors - Find Local Contractors for Your Project</title>
-      <meta name="description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
-      
-      {/* Google AdSense verification code */}
-      <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${import.meta.env.VITE_GOOGLE_ADSENSE_ID}`} crossOrigin="anonymous"></script>
-      
-      {/* Core Web Vitals & Performance optimizations */}
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-      <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
-      
-      {/* Open Graph / Facebook */}
-      <meta property="og:type" content="website" />
-      <meta property="og:url" content="https://brightpathcontractor.com/" />
-      <meta property="og:title" content="BrightPath Contractor - Find Local Contractors" />
-      <meta property="og:description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area for your home improvement projects." />
-      <meta property="og:image" content="/og-image.svg" />
-      
-      {/* Twitter */}
-      <meta property="twitter:card" content="summary_large_image" />
-      <meta property="twitter:url" content="https://brightpathcontractor.com/" />
-      <meta property="twitter:title" content="BrightPath Contractor - Find Local Contractors" />
-      <meta property="twitter:description" content="Connect with trusted local contractors for any job, big or small. Find expert contractors in your area." />
-      <meta property="twitter:image" content="/og-image.svg" />
-    </Helmet>
-  );
-}
-
 function Router() {
   return (
     <>
-      <DefaultMetaTags />
       <Switch>
         <Route path="/" component={HomePage} />
         <Route path="/directory" component={DirectoryPage} />
@@ -110,6 +71,18 @@ function Router() {
 function App() {
   const [hasError, setHasError] = useState(false);
   const [errorInfo, setErrorInfo] = useState<{message: string} | null>(null);
+
+  // Inject AdSense script directly
+  useEffect(() => {
+    // Check if the script is already in the document
+    if (!document.querySelector('script[src*="adsbygoogle.js"]')) {
+      const script = document.createElement('script');
+      script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7042747646918389";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      document.head.appendChild(script);
+    }
+  }, []);
 
   useEffect(() => {
     // Global error handler for unhandled errors

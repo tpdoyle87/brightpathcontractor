@@ -131,22 +131,7 @@ const ContractorDetailPage = () => {
         )}
       </Helmet>
       
-      {/* Add simplified Schema.org markup directly to the page */}
-      {contractor && (
-        <div style={{ display: 'none' }} dangerouslySetInnerHTML={{
-          __html: `
-            <script type="application/ld+json">
-            {
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "name": "${contractor.name}",
-              "url": "${window.location.href}",
-              "description": "${contractor.description || `Professional ${category?.name || 'contractor'} services`}"
-            }
-            </script>
-          `
-        }} />
-      )}
+      {/* Schema.org markup removed for now to fix the page errors */}
       
       <div className="min-h-screen flex flex-col bg-offwhite">
         <Header />

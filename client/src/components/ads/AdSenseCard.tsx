@@ -71,16 +71,11 @@ export default function AdSenseCard({
       )}
       style={style}
     >
-      {/* Small "Ad" label for transparency */}
-      <div className="absolute top-1 right-1 text-xs text-muted-foreground bg-background/80 px-1 rounded z-10">
-        Ad
-      </div>
-      
       <div ref={adRef} className="w-full h-full">
         <ins
           className="adsbygoogle"
           style={{ display: 'block', width: '100%', height: '100%', minHeight: '120px' }}
-          data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" // Replace with your actual AdSense publisher ID
+          data-ad-client="ca-pub-7042747646918389"
           data-ad-slot={slot}
           data-ad-format={format}
           data-full-width-responsive={responsive ? 'true' : 'false'}
