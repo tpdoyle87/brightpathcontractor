@@ -121,18 +121,83 @@ const ContractorDetailPage = () => {
   return (
     <>
       <Helmet>
-        <title>{contractor?.name || "Contractor"} - BrightPath Contractor</title>
+        <title>
+          {contractor 
+            ? `${contractor.name} - ${category?.name || 'Contractor'} in ${contractor.city || ''}, ${contractor.state || ''} | BrightPath Contractor` 
+            : "Find Local Contractors | BrightPath Contractor Directory"
+          }
+        </title>
         <meta 
           name="description" 
-          content={`${contractor?.description?.substring(0, 150) || "View details about this contractor"} - Find qualified professionals on BrightPath Contractor.`} 
+          content={
+            contractor 
+              ? `${contractor.name} is a ${category?.name?.toLowerCase() || 'professional contractor'} in ${contractor.city || ''}, ${contractor.state || ''}. ${contractor?.description?.substring(0, 120) || `Offering quality ${category?.name?.toLowerCase() || 'contractor'} services.`} Find trusted professionals on BrightPath Contractor.`
+              : "Find qualified contractors and service providers in your area on BrightPath Contractor. Connect with trusted professionals for your project needs."
+          } 
         />
-        {/* SEO canonical URL */}
-        {params && (
-          <link rel="canonical" href={`https://brightpathcontractor.com/contractor/${params.slug}/${params.name}`} />
+        {/* SEO canonical URL to prevent duplicate content issues */}
+        {contractor && params && (
+          <link 
+            rel="canonical" 
+            href={`https://brightpathcontractor.com/contractor/${params.slug}/${params.name}`} 
+          />
         )}
       </Helmet>
       
-      {/* Schema.org markup removed for now to fix the page errors */}
+      {/* Schema.org markup for Local Business */}
+      {contractor && (
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": category?.name === "HVAC Technicians" ? "HVACBusiness" :
+                    category?.name === "Plumbers" ? "Plumber" :
+                    category?.name === "Electricians" ? "ElectricalContractor" :
+                    category?.name === "Painters" ? "PaintingContractor" :
+                    category?.name === "Concrete" ? "GeneralContractor" :
+                    category?.name === "Landscapers" ? "LandscapingContractor" : 
+                    "HomeAndConstructionBusiness",
+            "name": contractor.name,
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": contractor.location || "",
+              "addressLocality": contractor.city || "",
+              "addressRegion": contractor.state || "",
+              "postalCode": contractor.zipcode || "",
+              "addressCountry": "US"
+            },
+            "telephone": contractor.phoneNumber || "",
+            "url": contractor.website || `https://brightpathcontractor.com/contractor/${params?.slug}/${params?.name}`,
+            "description": contractor.description || `${contractor.name} is a professional ${category?.name || 'contractor'} serving ${contractor.city}, ${contractor.state} and surrounding areas.`,
+            "geo": contractor.latitude && contractor.longitude ? {
+              "@type": "GeoCoordinates",
+              "latitude": contractor.latitude,
+              "longitude": contractor.longitude
+            } : undefined,
+            "image": contractor.imageUrl || undefined,
+            "openingHoursSpecification": contractor.openingHours ? 
+              formatHours(contractor.openingHours).map(hour => ({
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": hour.day,
+                "opens": hour.hours.includes("AM") ? hour.hours.split("-")[0].trim() : undefined,
+                "closes": hour.hours.includes("PM") ? hour.hours.split("-")[1].trim() : undefined
+              })) : undefined,
+            "priceRange": "$$",
+            "aggregateRating": contractor.rating && contractor.rating > 0 ? {
+              "@type": "AggregateRating",
+              "ratingValue": (contractor.rating / 10).toFixed(1),
+              "reviewCount": contractor.reviewCount || 1
+            } : undefined,
+            "sameAs": [
+              contractor.facebookUrl,
+              contractor.twitterUrl,
+              contractor.instagramUrl,
+              contractor.youtubeUrl,
+              contractor.tiktokUrl,
+              contractor.googleMapsUrl
+            ].filter(Boolean)
+          })}
+        </script>
+      )}
       
       <div className="min-h-screen flex flex-col bg-offwhite">
         <Header />
@@ -314,7 +379,18 @@ const ContractorDetailPage = () => {
                       <div className="prose prose-lg prose-blue max-w-none">
                         <h2 className="text-2xl font-semibold mb-4">About {contractor.name}</h2>
                         <div className="whitespace-pre-line">
-                          {contractor.description || `${contractor.name} is a professional ${category?.name || 'contractor'} serving ${contractor.city}, ${contractor.state} and surrounding areas.`}
+                          {contractor.description 
+                            ? contractor.description 
+                            : <>
+                                <p>{contractor.name} is a {contractor.isVerified ? 'verified ' : ''}professional {category?.name?.toLowerCase() || 'contractor'} serving {contractor.city}, {contractor.state} and surrounding areas.</p>
+                                
+                                {contractor.phoneNumber && <p>Contact {contractor.name} at {contractor.phoneNumber} to discuss your {category?.name?.toLowerCase() || 'contracting'} needs.</p>}
+                                
+                                {category?.name && <p>Looking for quality {category?.name?.toLowerCase()} services in {contractor.city}? {contractor.name} {contractor.hasActiveSubscription ? 'is a premium service provider' : 'offers professional services'} for local residents and businesses.</p>}
+                                
+                                {contractor.amenities && <p>Their services include {contractor.amenities.split(',').slice(0, 3).join(', ')}{contractor.amenities.split(',').length > 3 ? ', and more' : ''}.</p>}
+                              </>
+                          }
                         </div>
                       </div>
                       
