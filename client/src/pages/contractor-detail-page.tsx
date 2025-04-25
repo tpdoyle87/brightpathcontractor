@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Helmet } from "react-helmet";
 import { useQuery } from "@tanstack/react-query";
 import { useRoute, Link } from "wouter";
-import { Contractor, Category } from "@shared/schema";
+import { Contractor, Category, BlogPost } from "@shared/schema";
 import { Loader2, MapPin, Phone, ExternalLink, Star, Clock, Award, Check, Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { FaTiktok } from "react-icons/fa";
 import Header from "@/components/layout/header";
@@ -14,6 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import BannerAd from "@/components/ads/BannerAd";
 import SidebarAd from "@/components/ads/SidebarAd";
 import { RelatedContractors } from "@/components/contractor/RelatedContractors";
+import { RelatedBlogArticles } from "@/components/contractor/RelatedBlogArticles";
 
 const ContractorDetailPage = () => {
   // Extract the contractor ID from the URL pattern: /contractor/[category-city]/[business-name]
@@ -27,6 +28,11 @@ const ContractorDetailPage = () => {
   
   const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+  });
+  
+  // Get published blog posts to show related content
+  const { data: blogPosts, isLoading: blogPostsLoading } = useQuery<BlogPost[]>({
+    queryKey: ["/api/blog"],
   });
   
   // Find the contractor that matches the URL pattern
@@ -75,7 +81,7 @@ const ContractorDetailPage = () => {
       undefined
   });
   
-  const isLoading = contractorsLoading || categoriesLoading || contractorLoading;
+  const isLoading = contractorsLoading || categoriesLoading || contractorLoading || blogPostsLoading;
   
   type HoursItem = {
     day: string;
@@ -413,6 +419,17 @@ const ContractorDetailPage = () => {
                       <div className="my-8">
                         <BannerAd slot="1234567911" position="middle" />
                       </div>
+                      
+                      {/* Related Blog Articles */}
+                      {category && blogPosts && blogPosts.length > 0 && (
+                        <div className="mt-8">
+                          <Separator className="mb-8" />
+                          <RelatedBlogArticles 
+                            categoryName={category.name}
+                            articles={blogPosts}
+                          />
+                        </div>
+                      )}
                       
                       {/* Category-specific FAQ section */}
                       {category && (
