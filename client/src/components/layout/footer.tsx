@@ -88,6 +88,11 @@ const Footer = () => {
                   Concrete
                 </Link>
               </li>
+              <li>
+                <Link href="/all-contractors" className="text-gray-400 hover:text-white transition-colors font-medium">
+                  View All Contractors »
+                </Link>
+              </li>
             </ul>
           </div>
 

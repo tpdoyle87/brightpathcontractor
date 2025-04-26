@@ -114,6 +114,53 @@ export async function generateSitemaps() {
       priority: PRIORITY.CATEGORY
     });
     
+    // Add directory pages for all cities and all contractors with pagination
+    // These pages address the orphaned pages issue by providing crawlable links to all content
+    links.push({
+      url: '/all-cities',
+      changefreq: CHANGEFREQ.CATEGORY,
+      priority: PRIORITY.CATEGORY
+    });
+    
+    links.push({
+      url: '/all-contractors',
+      changefreq: CHANGEFREQ.CATEGORY,
+      priority: PRIORITY.CATEGORY
+    });
+    
+    // Add paginated links for all contractors (first 10 pages)
+    const totalContractorPages = Math.ceil(contractors.length / 24); // 24 per page
+    const maxPagesToInclude = Math.min(totalContractorPages, 20);
+    
+    for (let i = 2; i <= maxPagesToInclude; i++) {
+      links.push({
+        url: `/all-contractors?page=${i}`,
+        changefreq: CHANGEFREQ.CONTRACTOR,
+        priority: PRIORITY.CONTRACTOR * 0.9 // Slightly lower priority for pagination pages
+      });
+    }
+    
+    // Calculate total cities from contractors
+    const cityMap = new Map();
+    contractors.forEach(contractor => {
+      if (contractor.city && contractor.state) {
+        const key = `${contractor.city.toLowerCase()}-${contractor.state.toLowerCase()}`;
+        cityMap.set(key, true);
+      }
+    });
+    
+    // Add paginated links for all cities (first 10 pages)
+    const totalCityPages = Math.ceil(cityMap.size / 50); // 50 cities per page
+    const maxCityPagesToInclude = Math.min(totalCityPages, 20);
+    
+    for (let i = 2; i <= maxCityPagesToInclude; i++) {
+      links.push({
+        url: `/all-cities?page=${i}`,
+        changefreq: CHANGEFREQ.CATEGORY,
+        priority: PRIORITY.CATEGORY * 0.9 // Slightly lower priority for pagination pages
+      });
+    }
+    
     // Static pages
     const staticPages = [
       '/contact',

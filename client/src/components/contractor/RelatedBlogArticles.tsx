@@ -1,85 +1,115 @@
-import { Link } from "wouter";
-import { BlogPost } from "@shared/schema";
-import { Calendar, ChevronRight } from "lucide-react";
-import { format } from "date-fns";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { Link } from 'wouter';
+import { CalendarIcon } from 'lucide-react';
+import { BlogPost } from '@shared/schema';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { format } from 'date-fns';
 
 interface RelatedBlogArticlesProps {
-  categoryName: string;
-  articles: BlogPost[];
+  categoryId: number;
+  categoryName?: string;
+  count?: number;
 }
 
-export const RelatedBlogArticles = ({
-  categoryName,
-  articles
-}: RelatedBlogArticlesProps) => {
-  // Define category-related keywords
-  const categoryKeywords: Record<string, string[]> = {
-    "Landscapers": ["landscaping", "landscape", "garden", "yard", "outdoor"],
-    "Plumbers": ["plumbing", "plumber", "water", "pipe", "leak", "faucet"],
-    "Electricians": ["electrical", "electric", "wiring", "power"],
-    "Painters": ["painting", "paint", "wall", "color", "interior"],
-    "Concrete": ["concrete", "driveway", "foundation", "patio"],
-    "HVAC Technicians": ["hvac", "air conditioning", "heating", "cooling", "ventilation"],
-    "Roofers": ["roof", "roofing", "shingle", "leak"],
-  };
+const RelatedBlogArticles = ({ categoryId, categoryName, count = 3 }: RelatedBlogArticlesProps) => {
+  const [relatedPosts, setRelatedPosts] = useState<BlogPost[]>([]);
 
-  // Get keywords for the current category
-  const keywords = categoryKeywords[categoryName] || [];
-
-  // Filter articles that match the current category keywords
-  const filteredArticles = articles.filter(article => {
-    // Check if any keyword is in the title, content, excerpt, or categoryName
-    return keywords.some(keyword => 
-      article.title.toLowerCase().includes(keyword) ||
-      article.content.toLowerCase().includes(keyword) ||
-      article.excerpt.toLowerCase().includes(keyword) ||
-      article.categoryName.toLowerCase().includes(keyword)
-    );
+  // Get all blog posts
+  const { data: blogPosts, isLoading } = useQuery<BlogPost[]>({
+    queryKey: ['/api/blog'],
   });
 
-  // Use filtered articles if available, otherwise use all articles (limited to 3)
-  const relatedArticles = filteredArticles.length > 0 ? filteredArticles.slice(0, 3) : articles.slice(0, 3);
+  // Filter blog posts by category when data is available
+  useEffect(() => {
+    if (blogPosts && blogPosts.length > 0 && categoryName) {
+      // Filter by categoryName and ensure it's published
+      const categoryPosts = blogPosts.filter(
+        post => post.categoryName === categoryName && post.status === 'published'
+      );
+
+      // Sort by publish date (most recent first) and take requested count
+      const sorted = [...categoryPosts].sort(
+        (a, b) => new Date(b.publishedAt || 0).getTime() - new Date(a.publishedAt || 0).getTime()
+      );
+
+      setRelatedPosts(sorted.slice(0, count));
+    }
+  }, [blogPosts, categoryName, count]);
+
+  // Don't render anything if there are no related posts
+  if (!isLoading && (!relatedPosts || relatedPosts.length === 0)) {
+    return null;
+  }
 
   return (
-    <div className="mt-8">
-      <h3 className="text-2xl font-semibold mb-4">Related Articles</h3>
-      {relatedArticles.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {relatedArticles.map(article => (
-            <Card key={article.id} className="h-full flex flex-col">
-              <CardHeader className="pb-2">
-                <CardTitle className="text-lg">
-                  <Link href={`/blog/${article.slug}`} className="hover:text-primary transition-colors">
-                    {article.title}
-                  </Link>
-                </CardTitle>
-                <CardDescription className="flex items-center text-xs mt-2">
-                  <Calendar className="h-3 w-3 mr-1" />
-                  {article.publishedAt ? format(new Date(article.publishedAt), 'MMM d, yyyy') : 'Coming soon'}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <p className="text-sm text-gray-600 line-clamp-3">{article.excerpt}</p>
+    <div className="mt-8 mb-12">
+      <h2 className="text-2xl font-bold mb-4">Related Articles</h2>
+      {isLoading ? (
+        // Loading skeleton
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {Array(3).fill(null).map((_, i) => (
+            <Card key={i}>
+              <CardContent className="p-4">
+                <Skeleton className="h-4 w-3/4 mb-2" />
+                <Skeleton className="h-3 w-1/2 mb-4" />
+                <Skeleton className="h-3 w-full mb-2" />
+                <Skeleton className="h-3 w-full mb-2" />
+                <Skeleton className="h-3 w-4/5" />
               </CardContent>
-              <CardFooter>
-                <Link href={`/blog/${article.slug}`} className="text-primary text-sm font-medium hover:underline flex items-center">
-                  Read more <ChevronRight className="h-4 w-4 ml-1" />
-                </Link>
-              </CardFooter>
             </Card>
           ))}
         </div>
       ) : (
-        <p className="text-gray-600 mb-4">No related articles found.</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedPosts.map(post => (
+            <Card key={post.id} className="h-full flex flex-col hover:shadow-md transition-shadow overflow-hidden">
+              <CardContent className="p-0 flex-grow flex flex-col">
+                {post.imageUrl && (
+                  <div className="relative h-40 overflow-hidden">
+                    <img 
+                      src={post.imageUrl} 
+                      alt={post.title} 
+                      className="object-cover w-full h-full" 
+                    />
+                  </div>
+                )}
+                <div className="p-4 flex-grow flex flex-col">
+                  <h3 className="text-lg font-semibold mb-2 line-clamp-2">
+                    <Link href={`/blog/${post.slug}`}>
+                      <a className="hover:text-primary transition-colors">{post.title}</a>
+                    </Link>
+                  </h3>
+                  
+                  {post.publishedAt && (
+                    <div className="flex items-center text-sm text-gray-500 mb-2">
+                      <CalendarIcon className="h-4 w-4 mr-1" />
+                      <time dateTime={new Date(post.publishedAt).toISOString()}>
+                        {format(new Date(post.publishedAt), 'MMM d, yyyy')}
+                      </time>
+                    </div>
+                  )}
+                  
+                  <p className="text-gray-600 line-clamp-3 text-sm mb-4">
+                    {post.excerpt || post.content?.substring(0, 120) + '...'}
+                  </p>
+                  
+                  <div className="mt-auto">
+                    <Link href={`/blog/${post.slug}`}>
+                      <a className="text-primary hover:text-primary-dark font-medium text-sm">
+                        Read article →
+                      </a>
+                    </Link>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       )}
-      
-      <div className="mt-6 text-center">
-        <Button asChild variant="outline">
-          <Link href="/blog">View All Articles</Link>
-        </Button>
-      </div>
     </div>
   );
 };
+
+export default RelatedBlogArticles;

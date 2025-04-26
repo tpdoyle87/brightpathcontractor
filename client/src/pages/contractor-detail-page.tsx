@@ -14,7 +14,7 @@ import { Separator } from "@/components/ui/separator";
 import BannerAd from "@/components/ads/BannerAd";
 import SidebarAd from "@/components/ads/SidebarAd";
 import { RelatedContractors } from "@/components/contractor/RelatedContractors";
-import { RelatedBlogArticles } from "@/components/contractor/RelatedBlogArticles";
+import RelatedBlogArticles from "@/components/contractor/RelatedBlogArticles";
 
 const ContractorDetailPage = () => {
   // Extract the contractor ID from the URL pattern: /contractor/[category-city]/[business-name]
@@ -633,6 +633,15 @@ const ContractorDetailPage = () => {
                         />
                       )}
                     </div>
+                    
+                    {/* Related Blog Articles in Same Category */}
+                    {contractor && category && (
+                      <RelatedBlogArticles 
+                        categoryId={contractor.categoryId}
+                        categoryName={category.name}
+                        count={3}
+                      />
+                    )}
                   </div>
                 </div>
               </>

@@ -19,6 +19,8 @@ import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import CookiePolicy from "@/pages/cookie-policy";
 import LocationsPage from "@/pages/locations-page";
+import AllCitiesPage from "@/pages/all-cities-page";
+import AllContractorsPage from "@/pages/all-contractors-page";
 import AdminDashboard from "@/pages/admin/index";
 import AdminContractors from "@/pages/admin/contractors";
 import AdminBlog from "@/pages/admin/blog";
@@ -57,6 +59,10 @@ function Router() {
         <Route path="/terms-of-service" component={TermsOfService} />
         <Route path="/cookie-policy" component={CookiePolicy} />
         <Route path="/locations" component={LocationsPage} />
+        
+        {/* SEO-optimized directory pages */}
+        <Route path="/all-cities" component={AllCitiesPage} />
+        <Route path="/all-contractors" component={AllContractorsPage} />
         
         {/* Category by location pages - SEO-optimized landing pages */}
         <Route path="/category/:categorySlug/:location" component={CategoryNearMePage} />

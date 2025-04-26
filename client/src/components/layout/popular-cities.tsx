@@ -62,8 +62,8 @@ const PopularCities = () => {
         ))}
         
         <li className="pt-2">
-          <Link href="/locations" className="text-primary hover:text-primary-dark transition-colors font-medium">
-            View All Locations
+          <Link href="/all-cities" className="text-primary hover:text-primary-dark transition-colors font-medium">
+            View All Cities »
           </Link>
         </li>
       </ul>
