@@ -4,7 +4,6 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import HeroSection from "@/components/home/hero-section";
 import CategoriesSection from "@/components/home/categories-section";
-import BrowseSection from "@/components/home/browse-section";
 // Lazy load non-critical components
 const HowItWorks = lazy(() => import("@/components/home/how-it-works"));
 const Testimonials = lazy(() => import("@/components/home/testimonials"));
@@ -131,11 +130,6 @@ const HomePage = () => {
           
           {/* Critical content loads first */}
           <CategoriesSection categories={categories || []} />
-
-          {/* Browse Section for enhanced crawl paths */}
-          {categories && contractors && (
-            <BrowseSection categories={categories} contractors={contractors} />
-          )}
           
           {/* Lazy-loaded content with Suspense fallbacks */}
           {blogPosts && blogPosts.length > 0 && (
