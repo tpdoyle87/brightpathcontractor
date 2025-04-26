@@ -75,9 +75,9 @@ const BrowseSection = ({ categories, contractors }: BrowseSectionProps) => {
                   >
                     <ChevronRight className="h-4 w-4 mr-2 text-gray-400 group-hover:text-primary" />
                     <span>{category.name}</span>
-                    {category.count && (
-                      <span className="ml-2 text-xs text-gray-500">({category.count})</span>
-                    )}
+                    <span className="ml-2 text-xs text-gray-500">
+                      ({category.count || 0})
+                    </span>
                   </Link>
                 </li>
               ))}
