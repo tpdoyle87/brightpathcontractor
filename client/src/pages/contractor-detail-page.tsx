@@ -161,7 +161,7 @@ const ContractorDetailPage = () => {
           name="description" 
           content={
             contractor 
-              ? `${contractor.name} is a ${category?.name?.toLowerCase() || 'professional contractor'} in ${contractor.city || ''}, ${contractor.state || ''}. ${contractor?.description?.substring(0, 120) || `Offering quality ${category?.name?.toLowerCase() || 'contractor'} services.`} Find trusted professionals on BrightPath Contractor.`
+              ? `${contractor.name} is a ${category?.name?.toLowerCase() || 'professional contractor'} in ${contractor.city || ''}, ${contractor.state || ''}. ${contractor?.description?.substring(0, 120) || `Offering quality ${getCategoryServices(category?.name)}.`} Contact ${contractor.phoneNumber || 'now'} for reliable, trusted service. Rated ${Number(contractor.rating) ? (Number(contractor.rating) / 10).toFixed(1) : "highly"} with ${contractor.reviewCount || 'positive'} reviews.`
               : "Find qualified contractors and service providers in your area on BrightPath Contractor. Connect with trusted professionals for your project needs."
           } 
         />
@@ -285,7 +285,9 @@ const ContractorDetailPage = () => {
                     <div className="bg-white rounded-lg shadow-md p-6 mb-6">
                       <div className="flex flex-col md:flex-row md:items-start justify-between mb-6">
                         <div>
-                          <h1 className="text-3xl font-bold mb-2">{contractor.name}</h1>
+                          <h1 className="text-3xl font-bold mb-2">
+                            {contractor.name} {category && `- ${category.name} in ${contractor.city || ''}`}
+                          </h1>
                           <div className="flex flex-wrap items-center gap-2 mb-4">
                             {category && (
                               <Badge variant="secondary" className="bg-gray-100 text-gray-800">
