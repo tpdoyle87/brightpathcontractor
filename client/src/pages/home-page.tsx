@@ -35,7 +35,7 @@ const HomePage = () => {
     enabled: categories !== undefined, // Only load after categories
   });
   
-  // Load all contractors for the browse section (needed for the location counts)
+  // Load all contractors for getting overall stats
   const { data: contractors } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors"],
     staleTime: 5 * 60 * 1000, // 5 minutes
