@@ -65,11 +65,35 @@ const SitemapPage = () => {
   return (
     <>
       <Helmet>
-        <title>Site Map - BrightPath Contractor Directory</title>
+        <title>HTML Site Map - BrightPath Contractor Directory</title>
         <meta
           name="description"
-          content="Browse our complete site map to find contractors, service categories, and locations across the country. Navigate through our extensive directory of professional contractors."
+          content="Browse our complete HTML site map to find contractors by category or location. This page provides a comprehensive navigation structure to access all contractor pages across our website."
         />
+        <meta name="robots" content="index, follow" />
+        <link rel="canonical" href="https://brightpathcontractor.com/sitemap" />
+        
+        {/* Schema.org BreadcrumbList */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://brightpathcontractor.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "HTML Sitemap",
+                "item": "https://brightpathcontractor.com/sitemap"
+              }
+            ]
+          })}
+        </script>
       </Helmet>
 
       <div className="min-h-screen flex flex-col bg-offwhite">
@@ -77,10 +101,15 @@ const SitemapPage = () => {
 
         <main className="flex-grow py-16">
           <div className="container mx-auto px-4">
-            <h1 className="text-4xl font-bold mb-8 text-center">Site Map</h1>
-            <p className="text-lg text-gray-700 mb-12 text-center max-w-3xl mx-auto">
-              Navigate through our comprehensive directory of contractors and services. 
-              This page provides links to all categories, locations, and important sections of our website.
+            <h1 className="text-4xl font-bold mb-6 text-center">HTML Site Map</h1>
+            <h2 className="text-xl text-gray-800 mb-4 text-center">Complete Directory Access</h2>
+            <p className="text-lg text-gray-700 mb-4 text-center max-w-3xl mx-auto">
+              This HTML sitemap provides crawlable links to all contractor listings and sections of our website.
+              Use this page to navigate through our comprehensive directory of contractors by category, location, or page.
+            </p>
+            <p className="text-gray-600 mb-12 text-center max-w-3xl mx-auto">
+              <strong>Total Pages:</strong> 10,500+ | <strong>Categories:</strong> {categories?.length || 0} | 
+              <strong> States:</strong> {locations.states.length} | <strong>Cities:</strong> {Object.values(locations.citiesByState).reduce((sum, cities) => sum + cities.length, 0)}
             </p>
 
             {isLoading ? (
@@ -303,87 +332,144 @@ const SitemapPage = () => {
               </div>
             )}
 
-            {/* Paginated Directories Section */}
+            {/* Paginated Directories Section - Enhanced for better crawler discovery */}
             <div className="mt-16">
               <h2 className="text-2xl font-bold mb-6 border-b pb-2">Paginated Directories</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <p className="text-gray-600 mb-6">
+                These paginated listings create direct crawl paths to all contractor pages on our site.
+                Each page contains unique links to contractor profiles.
+              </p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                {/* All Contractors Section */}
                 <div>
-                  <h3 className="text-xl font-semibold mb-4">All Contractors</h3>
+                  <h3 className="text-xl font-semibold mb-4">All Contractors Directory</h3>
                   <p className="text-gray-600 mb-4">
                     Browse our comprehensive contractor directory with paginated navigation
                   </p>
-                  <ul className="space-y-2">
-                    <li>
-                      <Link href="/all-contractors">
-                        <a className="flex items-center text-primary hover:underline">
-                          <ChevronRight className="h-4 w-4 mr-1" />
-                          All Contractors - Page 1
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/all-contractors?page=2">
-                        <a className="flex items-center text-primary hover:underline">
-                          <ChevronRight className="h-4 w-4 mr-1" />
-                          All Contractors - Page 2
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/all-contractors?page=3">
-                        <a className="flex items-center text-primary hover:underline">
-                          <ChevronRight className="h-4 w-4 mr-1" />
-                          All Contractors - Page 3
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <span className="text-gray-500 flex items-center">
-                        <ChevronRight className="h-4 w-4 mr-1" />
-                        ... and more pages
-                      </span>
-                    </li>
-                  </ul>
+                  
+                  {/* First set of pages */}
+                  <div className="mb-6">
+                    <h4 className="font-medium mb-2">First Pages:</h4>
+                    <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(pageNum => (
+                        <li key={`contractors-page-${pageNum}`}>
+                          <Link href={`/all-contractors?page=${pageNum}`}>
+                            <a className="flex items-center text-primary hover:underline text-sm">
+                              <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                              <span className="truncate">Page {pageNum}</span>
+                            </a>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  
+                  {/* Middle pages */}
+                  {contractors && contractors.length > 0 && (
+                    <div className="mb-6">
+                      <h4 className="font-medium mb-2">Middle Pages:</h4>
+                      <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {[20, 30, 40, 50, 75, 100].map(pageNum => {
+                          const totalPages = Math.ceil(contractors.length / 24);
+                          if (pageNum > totalPages) return null;
+                          
+                          return (
+                            <li key={`contractors-page-${pageNum}`}>
+                              <Link href={`/all-contractors?page=${pageNum}`}>
+                                <a className="flex items-center text-primary hover:underline text-sm">
+                                  <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                                  <span className="truncate">Page {pageNum}</span>
+                                </a>
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
+                  
+                  {/* Last pages */}
+                  {contractors && contractors.length > 0 && (
+                    <div>
+                      <h4 className="font-medium mb-2">Last Pages:</h4>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {(() => {
+                          const totalPages = Math.ceil(contractors.length / 24);
+                          if (totalPages <= 10) return null;
+                          
+                          const lastPages = [];
+                          const startPage = Math.max(totalPages - 4, 1);
+                          
+                          for (let i = startPage; i <= totalPages; i++) {
+                            lastPages.push(
+                              <Link key={`last-page-${i}`} href={`/all-contractors?page=${i}`}>
+                                <a className="flex items-center text-primary hover:underline text-sm">
+                                  <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                                  <span className="truncate">Page {i}</span>
+                                </a>
+                              </Link>
+                            );
+                          }
+                          
+                          return lastPages;
+                        })()}
+                      </div>
+                    </div>
+                  )}
                 </div>
+                
+                {/* All Cities Section */}
                 <div>
-                  <h3 className="text-xl font-semibold mb-4">All Cities</h3>
+                  <h3 className="text-xl font-semibold mb-4">All Cities Directory</h3>
                   <p className="text-gray-600 mb-4">
                     Explore our directory of cities with paginated navigation
                   </p>
-                  <ul className="space-y-2">
-                    <li>
-                      <Link href="/all-cities">
-                        <a className="flex items-center text-primary hover:underline">
-                          <ChevronRight className="h-4 w-4 mr-1" />
-                          All Cities - Page 1
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/all-cities?page=2">
-                        <a className="flex items-center text-primary hover:underline">
-                          <ChevronRight className="h-4 w-4 mr-1" />
-                          All Cities - Page 2
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <Link href="/all-cities?page=3">
-                        <a className="flex items-center text-primary hover:underline">
-                          <ChevronRight className="h-4 w-4 mr-1" />
-                          All Cities - Page 3
-                        </a>
-                      </Link>
-                    </li>
-                    <li>
-                      <span className="text-gray-500 flex items-center">
-                        <ChevronRight className="h-4 w-4 mr-1" />
-                        ... and more pages
-                      </span>
-                    </li>
-                  </ul>
+                  
+                  {/* Cities Pages */}
+                  <div className="mb-6">
+                    <h4 className="font-medium mb-2">City Directory Pages:</h4>
+                    <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(pageNum => (
+                        <li key={`cities-page-${pageNum}`}>
+                          <Link href={`/all-cities?page=${pageNum}`}>
+                            <a className="flex items-center text-primary hover:underline text-sm">
+                              <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                              <span className="truncate">Cities Page {pageNum}</span>
+                            </a>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
+              
+              {/* State-Category Combinations Section */}
+              {categories && categories.length > 0 && locations.states.length > 0 && (
+                <div className="mt-10">
+                  <h3 className="text-xl font-semibold mb-4">Popular Category-State Combinations</h3>
+                  <p className="text-gray-600 mb-4">
+                    Direct links to contractors by category and state
+                  </p>
+                  
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    {categories.slice(0, 5).flatMap(category => 
+                      locations.states.slice(0, 5).map((state, idx) => (
+                        <Link 
+                          key={`${category.id}-${state}-${idx}`}
+                          href={`/category/${category.slug || createSlug(category.name)}/${createSlug(state)}`}
+                        >
+                          <a className="flex items-center text-primary hover:underline text-sm">
+                            <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                            <span className="truncate">{category.name} in {state}</span>
+                          </a>
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Legal and Policy Pages */}
