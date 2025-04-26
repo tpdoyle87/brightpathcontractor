@@ -5,5 +5,4 @@ Allow: /
 Disallow: /directory?*
 Disallow: /search?*
 
-# Sitemap location
-Sitemap: https://brightpathcontractor.com/sitemap.xml
+# No sitemap provided

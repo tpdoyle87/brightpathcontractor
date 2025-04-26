@@ -31,270 +31,39 @@ const CHANGEFREQ = {
 };
 
 /**
- * Generate and save sitemaps for the entire site
+ * Generate and save sitemaps for the entire site - DISABLED
  */
 export async function generateSitemaps() {
-  try {
-    console.log('Generating sitemaps...');
-    
-    // Get all data needed for sitemaps
-    const categories = await storage.getCategories();
-    const contractors = await storage.getContractors();
-    const blogPosts = await storage.getPublishedBlogPosts();
-    
-    // Extract unique locations from contractors
-    const locations = new Set(contractors.map(c => c.city).filter(Boolean));
-    
-    // Create and organize links
-    const links = [];
-    
-    // Home page
-    links.push({
-      url: '/',
-      changefreq: CHANGEFREQ.HOME,
-      priority: PRIORITY.HOME
-    });
-    
-    // Directory page
-    links.push({
-      url: '/directory',
-      changefreq: CHANGEFREQ.CATEGORY,
-      priority: PRIORITY.CATEGORY
-    });
-    
-    // Categories - REMOVED from sitemap due to noindex tag on all filtered search results
-    // This includes both /directory?params pages and category-near-me pages
-    
-    // Categories + Locations (REMOVED)
-    // We previously included all category-near-me URLs, but we've now added noindex meta tags to these pages
-    // to prevent duplicate content issues with the main directory page.
-    // By removing these URLs from the sitemap, we're being consistent with our noindex directives.
-    
-    // Contractors
-    for (const contractor of contractors) {
-      // Generate SEO-friendly URL: category-municipality/business-name-with-hyphens
-      const category = categories.find(c => c.id === contractor.categoryId);
-      const categorySlug = category?.slug || 'general';
-      const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
-      const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-      const url = `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
-      
-      // Add the direct contractor page URL to the sitemap
-      links.push({
-        url,
-        changefreq: CHANGEFREQ.CONTRACTOR,
-        priority: PRIORITY.CONTRACTOR,
-        lastmod: contractor.createdAt ? new Date(contractor.createdAt).toISOString() : undefined
-      });
-      
-      // We no longer use fragment identifiers (#contractor-id) in sitemap
-      // as these aren't crawlable effectively
-      // Instead we now have proper links to individual contractor pages
-    }
-    
-    // Blog posts
-    links.push({
-      url: '/blog',
-      changefreq: CHANGEFREQ.BLOG,
-      priority: PRIORITY.BLOG
-    });
-    
-    for (const post of blogPosts) {
-      // Use the slug from the post or generate one from the title
-      const postSlug = post.slug || 
-        (post.title ? post.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') : 
-        `post-${post.id}`);
-          
-      links.push({
-        url: `/blog/${postSlug}`,
-        changefreq: CHANGEFREQ.BLOG,
-        priority: PRIORITY.BLOG,
-        lastmod: post.publishedAt ? new Date(post.publishedAt).toISOString() : undefined
-      });
-    }
-    
-    // Locations page
-    links.push({
-      url: '/locations',
-      changefreq: CHANGEFREQ.CATEGORY,
-      priority: PRIORITY.CATEGORY
-    });
-    
-    // Add directory pages for all cities and all contractors with pagination
-    // These pages address the orphaned pages issue by providing crawlable links to all content
-    links.push({
-      url: '/all-cities',
-      changefreq: CHANGEFREQ.CATEGORY,
-      priority: PRIORITY.CATEGORY
-    });
-    
-    links.push({
-      url: '/all-contractors',
-      changefreq: CHANGEFREQ.CATEGORY,
-      priority: PRIORITY.CATEGORY
-    });
-    
-    // Include all pagination pages for all-contractors (not just the first 20)
-    // This ensures all contractors are reachable via crawlable links
-    const totalContractorPages = Math.ceil(contractors.length / 24); // 24 per page
-    
-    // Include all pagination pages to make sure all contractors are accessible
-    for (let i = 2; i <= totalContractorPages; i++) {
-      links.push({
-        url: `/all-contractors?page=${i}`,
-        changefreq: CHANGEFREQ.CONTRACTOR,
-        priority: PRIORITY.CONTRACTOR * 0.9 // Slightly lower priority for pagination pages
-      });
-    }
-    
-    // Calculate total cities from contractors
-    const cityMap = new Map();
-    contractors.forEach(contractor => {
-      if (contractor.city && contractor.state) {
-        const key = `${contractor.city.toLowerCase()}-${contractor.state.toLowerCase()}`;
-        cityMap.set(key, true);
-      }
-    });
-    
-    // Include all pagination pages for all cities
-    const totalCityPages = Math.ceil(cityMap.size / 50); // 50 cities per page
-    
-    // Include all pagination pages to make sure all cities are accessible
-    for (let i = 2; i <= totalCityPages; i++) {
-      links.push({
-        url: `/all-cities?page=${i}`,
-        changefreq: CHANGEFREQ.CATEGORY,
-        priority: PRIORITY.CATEGORY * 0.9 // Slightly lower priority for pagination pages
-      });
-    }
-    
-    // Add our sitemap page for better crawl guidance
-    links.push({
-      url: '/sitemap',
-      changefreq: CHANGEFREQ.STATIC,
-      priority: PRIORITY.CATEGORY // Higher priority for the sitemap page as it's a primary navigation hub
-    });
-    
-    // Static pages
-    const staticPages = [
-      '/contact',
-      '/privacy-policy',
-      '/terms-of-service',
-      '/cookie-policy'
-    ];
-    
-    for (const page of staticPages) {
-      links.push({
-        url: page,
-        changefreq: CHANGEFREQ.STATIC,
-        priority: PRIORITY.STATIC
-      });
-    }
-    
-    // Create stream
-    const stream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractor.com' });
-    
-    // Split sitemaps if needed (50,000 URLs per sitemap is the limit)
-    const URLS_PER_SITEMAP = 40000;
-    const totalSitemaps = Math.ceil(links.length / URLS_PER_SITEMAP);
-    
-    if (totalSitemaps > 1) {
-      // Create sitemap index
-      const sitemapIndex = [];
-      
-      // Generate multiple sitemaps
-      for (let i = 0; i < totalSitemaps; i++) {
-        const startIdx = i * URLS_PER_SITEMAP;
-        const endIdx = Math.min(startIdx + URLS_PER_SITEMAP, links.length);
-        const sitemapLinks = links.slice(startIdx, endIdx);
-        
-        const partialStream = new SitemapStream({ hostname: process.env.SITE_URL || 'https://brightpathcontractor.com' });
-        const sitemapData = await streamToPromise(
-          Readable.from(sitemapLinks).pipe(partialStream)
-        );
-        
-        const filename = `sitemap-${i + 1}.xml`;
-        fs.writeFileSync(path.join(process.cwd(), 'public', filename), sitemapData);
-        
-        sitemapIndex.push(`${process.env.SITE_URL || 'https://brightpathcontractor.com'}/${filename}`);
-      }
-      
-      // Create sitemap index file
-      const indexContent = `<?xml version="1.0" encoding="UTF-8"?>
-<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapIndex.map(url => `  <sitemap>
-    <loc>${url}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-  </sitemap>`).join('\n')}
-</sitemapindex>`;
-      
-      fs.writeFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), indexContent);
-    } else {
-      // Create a single sitemap
-      const sitemap = await streamToPromise(
-        Readable.from(links).pipe(stream)
-      );
-      
-      fs.writeFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'), sitemap);
-    }
-    
-    console.log(`Sitemaps generated successfully (${links.length} URLs).`);
-    return { success: true, urlCount: links.length };
-  } catch (error) {
-    console.error('Error generating sitemaps:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
-    return { success: false, error: errorMessage };
-  }
+  console.log('Sitemap generation disabled');
+  return { success: true, disabled: true };
 }
 
 /**
- * Set up routes for sitemap generation and access
+ * Set up routes for sitemap generation and access - DISABLED
  */
 export function setupSitemapRoutes(app: Express) {
-  // Route to manually regenerate sitemaps (admin only)
+  // Route to manually regenerate sitemaps (admin only) - DISABLED
   app.post('/api/admin/generate-sitemaps', async (req, res) => {
     if (!req.isAuthenticated() || !req.user.isAdmin) {
       return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
     
-    try {
-      const result = await generateSitemaps();
-      res.json(result);
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      res.status(500).json({ success: false, error: errorMessage });
-    }
+    res.json({ success: false, message: 'Sitemap generation has been disabled' });
   });
   
-  // Route to serve sitemap.xml
+  // Route to serve sitemap.xml - DISABLED
   app.get('/sitemap.xml', (req, res) => {
-    try {
-      const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', 'sitemap.xml'));
-      res.header('Content-Type', 'application/xml');
-      res.send(sitemap);
-    } catch (error) {
-      res.status(404).send('Sitemap not found');
-    }
+    res.status(404).send('Sitemap not found');
   });
   
-  // Route to serve partial sitemaps
+  // Route to serve partial sitemaps - DISABLED
   app.get('/sitemap-:id.xml', (req, res) => {
-    try {
-      const sitemap = fs.readFileSync(path.join(process.cwd(), 'public', `sitemap-${req.params.id}.xml`));
-      res.header('Content-Type', 'application/xml');
-      res.send(sitemap);
-    } catch (error) {
-      res.status(404).send('Sitemap not found');
-    }
+    res.status(404).send('Sitemap not found');
   });
 }
 
-// Enable scheduled sitemap generation (weekly)
+// Sitemap generation scheduler - DISABLED
 export function scheduleSitemapGeneration() {
-  // Generate immediately on startup
-  generateSitemaps();
-  
-  // Then schedule weekly generation
-  const ONE_WEEK = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
-  setInterval(generateSitemaps, ONE_WEEK);
+  // Scheduler disabled
+  console.log('Sitemap scheduler disabled');
 }
