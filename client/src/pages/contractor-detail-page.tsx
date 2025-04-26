@@ -16,6 +16,30 @@ import SidebarAd from "@/components/ads/SidebarAd";
 import { RelatedContractors } from "@/components/contractor/RelatedContractors";
 import RelatedBlogArticles from "@/components/contractor/RelatedBlogArticles";
 
+// Helper function to generate category-specific services for rich content
+function getCategoryServices(categoryName?: string): string {
+  if (!categoryName) return "professional contractor services";
+  
+  switch(categoryName.toLowerCase()) {
+    case "landscapers":
+      return "lawn care, garden design, hardscaping, irrigation systems, tree services, or seasonal maintenance";
+    case "electricians":
+      return "residential wiring, lighting installation, panel upgrades, home automation, electrical repairs, or emergency services";
+    case "plumbers":
+      return "pipe installation, leak detection, water heater services, bathroom remodeling, drain cleaning, or emergency repairs";
+    case "hvac technicians":
+      return "heating system installation, air conditioning maintenance, ventilation solutions, duct cleaning, furnace repair, or indoor air quality assessments";
+    case "painters":
+      return "interior painting, exterior finishes, wall treatments, cabinet refinishing, deck staining, or color consulting";
+    case "concrete":
+      return "foundation work, driveway installation, patio construction, decorative concrete, retaining walls, or concrete repairs";
+    case "general contractors":
+      return "home renovations, additions, remodeling, project management, kitchen updates, or bathroom renovations";
+    default:
+      return `professional ${categoryName.toLowerCase()} services`;
+  }
+}
+
 const ContractorDetailPage = () => {
   // Extract the contractor ID from the URL pattern: /contractor/[category-city]/[business-name]
   const [, params] = useRoute<{ slug: string, name: string }>("/contractor/:slug/:name");
@@ -427,13 +451,25 @@ const ContractorDetailPage = () => {
                           {contractor.description 
                             ? contractor.description 
                             : <>
-                                <p>{contractor.name} is a {contractor.isVerified ? 'verified ' : ''}professional {category?.name?.toLowerCase() || 'contractor'} serving {contractor.city}, {contractor.state} and surrounding areas.</p>
+                                <p>{contractor.name} is a {contractor.isVerified ? 'verified ' : ''}professional {category?.name?.toLowerCase() || 'contractor'} serving {contractor.city}, {contractor.state} and surrounding areas. With a commitment to quality workmanship and customer satisfaction, they have established themselves as a trusted service provider in the local community.</p>
                                 
-                                {contractor.phoneNumber && <p>Contact {contractor.name} at {contractor.phoneNumber} to discuss your {category?.name?.toLowerCase() || 'contracting'} needs.</p>}
+                                <p>Specializing in {getCategoryServices(category?.name)}, {contractor.name} offers comprehensive solutions for both residential and commercial clients. Their team of experienced professionals is dedicated to delivering exceptional results on every project, no matter the size or complexity.</p>
                                 
-                                {category?.name && <p>Looking for quality {category?.name?.toLowerCase()} services in {contractor.city}? {contractor.name} {contractor.hasActiveSubscription ? 'is a premium service provider' : 'offers professional services'} for local residents and businesses.</p>}
+                                {contractor.hasActiveSubscription && 
+                                  <p>As a premium service provider in {contractor.city}, {contractor.name} maintains high standards of professionalism, reliability, and craftsmanship. They are committed to using quality materials and employing industry best practices to ensure customer satisfaction on every job.</p>
+                                }
                                 
-                                {contractor.amenities && <p>Their services include {contractor.amenities.split(',').slice(0, 3).join(', ')}{contractor.amenities.split(',').length > 3 ? ', and more' : ''}.</p>}
+                                {contractor.amenities && 
+                                  <p>Their services include {contractor.amenities.split(',').join(', ')}, all delivered with attention to detail and a focus on customer needs. Whether you need routine maintenance or a complete project from start to finish, their team has the expertise to handle your requirements efficiently.</p>
+                                }
+                                
+                                <p>{contractor.name} understands that choosing a {category?.name?.toLowerCase() || 'contractor'} is an important decision. That's why they prioritize clear communication, transparent pricing, and timely project completion to ensure a positive experience for every client.</p>
+                                
+                                {contractor.phoneNumber && 
+                                  <p>For more information about their services or to schedule a consultation, contact {contractor.name} at <a href={`tel:${contractor.phoneNumber}`} className="text-primary hover:underline">{contractor.phoneNumber}</a>. Their friendly staff is ready to answer your questions and help you find the right solutions for your needs.</p>
+                                }
+                                
+                                <p>Serving {contractor.city}, {contractor.state} and nearby communities, {contractor.name} is your reliable partner for all {category?.name?.toLowerCase() || 'contracting'} projects. They look forward to the opportunity to demonstrate their commitment to excellence and to helping you achieve your goals.</p>
                               </>
                           }
                         </div>
@@ -460,12 +496,13 @@ const ContractorDetailPage = () => {
                       </div>
                       
                       {/* Related Blog Articles */}
-                      {category && blogPosts && blogPosts.length > 0 && (
+                      {category && (
                         <div className="mt-8">
                           <Separator className="mb-8" />
                           <RelatedBlogArticles 
+                            categoryId={category.id}
                             categoryName={category.name}
-                            articles={blogPosts}
+                            count={3}
                           />
                         </div>
                       )}
