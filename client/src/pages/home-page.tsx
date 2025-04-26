@@ -4,6 +4,7 @@ import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import HeroSection from "@/components/home/hero-section";
 import CategoriesSection from "@/components/home/categories-section";
+import BrowseSection from "@/components/home/browse-section";
 // Lazy load non-critical components
 const HowItWorks = lazy(() => import("@/components/home/how-it-works"));
 const Testimonials = lazy(() => import("@/components/home/testimonials"));
@@ -27,6 +28,17 @@ const HomePage = () => {
   // Lower priority for featured contractors
   const { data: featuredContractors } = useQuery<Contractor[]>({
     queryKey: ["/api/contractors/featured"],
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+    placeholderData: [],
+    meta: { priority: 0 }, // Lowest priority
+    enabled: categories !== undefined, // Only load after categories
+  });
+  
+  // Load all contractors for the browse section (needed for the location counts)
+  const { data: contractors } = useQuery<Contractor[]>({
+    queryKey: ["/api/contractors"],
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnMount: false,
     refetchOnWindowFocus: false,
@@ -119,6 +131,11 @@ const HomePage = () => {
           
           {/* Critical content loads first */}
           <CategoriesSection categories={categories || []} />
+
+          {/* Browse Section for enhanced crawl paths */}
+          {categories && contractors && (
+            <BrowseSection categories={categories} contractors={contractors} />
+          )}
           
           {/* Lazy-loaded content with Suspense fallbacks */}
           {blogPosts && blogPosts.length > 0 && (
