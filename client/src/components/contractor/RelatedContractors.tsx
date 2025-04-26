@@ -29,7 +29,22 @@ export const RelatedContractors = ({
       c.id !== currentContractorId && // Exclude current contractor
       c.categoryId === categoryId // Same category
     )
-    .slice(0, 10); // Limit to 10 results
+    .sort((a, b) => {
+      // First by matching city and state
+      const aMatchesCity = a.city === city && a.state === state;
+      const bMatchesCity = b.city === city && b.state === state;
+      
+      if (aMatchesCity && !bMatchesCity) return -1;
+      if (!aMatchesCity && bMatchesCity) return 1;
+      
+      // Then by subscription status
+      if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
+      if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
+      
+      // Then by rating
+      return (b.rating || 0) - (a.rating || 0);
+    })
+    .slice(0, 12); // Increased from 10 to 12 for better internal linking
   
   // Find related contractors by location (same city)
   const sameLocationContractors = allContractors
@@ -39,7 +54,29 @@ export const RelatedContractors = ({
       c.state === state && // Same state
       c.categoryId !== categoryId // Different category (we already show same category above)
     )
-    .slice(0, 10); // Limit to 10 results
+    .slice(0, 12); // Increased from 10 to 12 for better internal linking
+    
+  // If we don't have enough related contractors in same location, add more from anywhere
+  const totalRelatedContractors = sameCategoryContractors.length + sameLocationContractors.length;
+  let otherContractors: Contractor[] = [];
+  
+  if (totalRelatedContractors < 12) {
+    otherContractors = allContractors
+      .filter(c => 
+        c.id !== currentContractorId &&
+        !sameCategoryContractors.some(sc => sc.id === c.id) &&
+        !sameLocationContractors.some(lc => lc.id === c.id)
+      )
+      .sort((a, b) => {
+        // First by subscription status
+        if (a.hasActiveSubscription && !b.hasActiveSubscription) return -1;
+        if (!a.hasActiveSubscription && b.hasActiveSubscription) return 1;
+        
+        // Then by rating
+        return (b.rating || 0) - (a.rating || 0);
+      })
+      .slice(0, 12 - totalRelatedContractors);
+  }
   
   // Group related contractors by category
   const otherCategoriesInCity = Array.from(
@@ -134,10 +171,45 @@ export const RelatedContractors = ({
         </div>
       )}
       
+      {/* Other Recommended Contractors (from different categories/cities) */}
+      {otherContractors.length > 0 && (
+        <div className="mt-8">
+          <h3 className="text-xl font-semibold mb-4">
+            You Might Also Like
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {otherContractors.map(contractor => {
+              const contractorCategory = categories.find(c => c.id === contractor.categoryId);
+              return (
+                <Link 
+                  key={contractor.id} 
+                  href={createContractorUrl(contractor)}
+                  className="bg-white p-4 rounded-lg shadow-sm hover:shadow-md transition-shadow"
+                >
+                  <div className="font-medium">{contractor.name}</div>
+                  <div className="text-xs text-gray-500 mt-1">
+                    {contractorCategory?.name || 'Contractor'} in {contractor.city}, {contractor.state}
+                  </div>
+                  {contractor.rating > 0 && (
+                    <div className="flex items-center mt-1">
+                      <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
+                      <span className="ml-1 text-sm">{(contractor.rating / 10).toFixed(1)}</span>
+                    </div>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      
       {/* Browse More Link */}
       <div className="text-center mt-6">
+        <Button asChild variant="outline" className="mr-2">
+          <Link href="/locations">Browse Locations</Link>
+        </Button>
         <Button asChild variant="outline">
-          <Link href="/locations">Browse All Locations</Link>
+          <Link href="/all-contractors">View All Contractors</Link>
         </Button>
       </div>
     </div>

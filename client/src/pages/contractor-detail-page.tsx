@@ -216,6 +216,45 @@ const ContractorDetailPage = () => {
               </div>
             ) : contractor ? (
               <>
+                {/* Breadcrumbs for enhanced navigation and SEO */}
+                <nav className="mb-6">
+                  <ol className="flex flex-wrap items-center text-sm text-gray-500">
+                    <li className="flex items-center">
+                      <a href="/" className="hover:text-primary transition-colors">Home</a>
+                      <span className="mx-2">/</span>
+                    </li>
+                    <li className="flex items-center">
+                      <a href="/directory" className="hover:text-primary transition-colors">Directory</a>
+                      <span className="mx-2">/</span>
+                    </li>
+                    {category && (
+                      <li className="flex items-center">
+                        <a 
+                          href={`/category/${category.slug}`} 
+                          className="hover:text-primary transition-colors"
+                        >
+                          {category.name}
+                        </a>
+                        <span className="mx-2">/</span>
+                      </li>
+                    )}
+                    {contractor?.city && (
+                      <li className="flex items-center">
+                        <a 
+                          href={`/location/${contractor.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${contractor.state?.toLowerCase()}`} 
+                          className="hover:text-primary transition-colors"
+                        >
+                          {contractor.city}, {contractor.state}
+                        </a>
+                        <span className="mx-2">/</span>
+                      </li>
+                    )}
+                    <li className="text-primary font-medium truncate">
+                      {contractor?.name}
+                    </li>
+                  </ol>
+                </nav>
+                
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                   <div className="lg:col-span-2">
                     

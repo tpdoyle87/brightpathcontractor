@@ -93,7 +93,11 @@ const AllContractorsPage = () => {
                     const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
                     
                     return (
-                      <Card key={contractor.id} className="h-full flex flex-col hover:shadow-lg transition-shadow">
+                      <Card 
+                        key={contractor.id} 
+                        id={`contractor-${contractor.id}`}
+                        className="h-full flex flex-col hover:shadow-lg transition-shadow scroll-mt-16"
+                      >
                         <CardContent className="p-4 flex-grow flex flex-col justify-between">
                           <div>
                             <div className="flex justify-between items-start mb-2">

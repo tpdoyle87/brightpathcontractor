@@ -77,13 +77,26 @@ export async function generateSitemaps() {
       const categorySlug = category?.slug || 'general';
       const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
       const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+      const url = `/contractor/${categorySlug}-${citySlug}/${nameSlug}`;
       
+      // Add the direct contractor page URL to the sitemap
       links.push({
-        url: `/contractor/${categorySlug}-${citySlug}/${nameSlug}`,
+        url,
         changefreq: CHANGEFREQ.CONTRACTOR,
         priority: PRIORITY.CONTRACTOR,
         lastmod: contractor.createdAt ? new Date(contractor.createdAt).toISOString() : undefined
       });
+      
+      // Make sure each contractor page is also accessible via the all-contractors paginated listing
+      // This creates a direct crawl path from home → all-contractors → individual contractor
+      const pageNum = Math.ceil((contractors.indexOf(contractor) + 1) / 24);
+      if (pageNum > 1) {
+        links.push({
+          url: `/all-contractors?page=${pageNum}#contractor-${contractor.id}`,
+          changefreq: CHANGEFREQ.CONTRACTOR,
+          priority: PRIORITY.CONTRACTOR * 0.9,
+        });
+      }
     }
     
     // Blog posts
