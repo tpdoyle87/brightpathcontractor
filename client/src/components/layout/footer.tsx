@@ -43,6 +43,21 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <Link href="/all-cities" className="text-gray-400 hover:text-white transition-colors">
+                  All Cities
+                </Link>
+              </li>
+              <li>
+                <Link href="/all-contractors" className="text-gray-400 hover:text-white transition-colors">
+                  All Contractors
+                </Link>
+              </li>
+              <li>
+                <Link href="/sitemap" className="text-gray-400 hover:text-white transition-colors">
+                  Site Map
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className="text-gray-400 hover:text-white transition-colors">
                   Contact
                 </Link>
@@ -126,7 +141,8 @@ const Footer = () => {
           <p className="text-gray-400 text-sm mb-4 md:mb-0">
             &copy; {new Date().getFullYear()} BrightPath Contractors. All rights reserved.
           </p>
-          <div className="flex space-x-6">
+          <div className="flex flex-wrap gap-4 md:gap-6 justify-center">
+            <Link href="/sitemap" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="View our Site Map">Site Map</Link>
             <Link href="/privacy-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Privacy Policy">Privacy Policy</Link>
             <Link href="/terms-of-service" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Terms of Service">Terms of Service</Link>
             <Link href="/cookie-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Cookie Policy">Cookie Policy</Link>

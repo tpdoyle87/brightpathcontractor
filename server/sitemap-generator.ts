@@ -174,6 +174,13 @@ export async function generateSitemaps() {
       });
     }
     
+    // Add our sitemap page for better crawl guidance
+    links.push({
+      url: '/sitemap',
+      changefreq: CHANGEFREQ.STATIC,
+      priority: PRIORITY.CATEGORY // Higher priority for the sitemap page as it's a primary navigation hub
+    });
+    
     // Static pages
     const staticPages = [
       '/contact',
