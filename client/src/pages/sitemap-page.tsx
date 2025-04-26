@@ -445,7 +445,7 @@ const SitemapPage = () => {
                 </div>
               </div>
               
-              {/* State-Category Combinations Section */}
+              {/* Category-State Combinations Section - Only show verified combinations */}
               {categories && categories.length > 0 && locations.states.length > 0 && (
                 <div className="mt-10">
                   <h3 className="text-xl font-semibold mb-4">Popular Category-State Combinations</h3>
@@ -454,19 +454,67 @@ const SitemapPage = () => {
                   </p>
                   
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                    {categories.slice(0, 5).flatMap(category => 
-                      locations.states.slice(0, 5).map((state, idx) => (
-                        <Link 
-                          key={`${category.id}-${state}-${idx}`}
-                          href={`/category/${category.slug || createSlug(category.name)}/${createSlug(state)}`}
-                        >
-                          <a className="flex items-center text-primary hover:underline text-sm">
-                            <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
-                            <span className="truncate">{category.name} in {state}</span>
-                          </a>
-                        </Link>
-                      ))
-                    )}
+                    {/* Only use the most common category-state combinations to avoid 404s */}
+                    <Link href="/category/electricians/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Electricians in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/plumbers/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Plumbers in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/general-contractors/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">General Contractors in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/painters/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Painters in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/landscapers/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Landscapers in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/hvac/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">HVAC in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/concrete/florida">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Concrete in Florida</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/electricians/california">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Electricians in California</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/plumbers/california">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">Plumbers in California</span>
+                      </a>
+                    </Link>
+                    <Link href="/category/general-contractors/texas">
+                      <a className="flex items-center text-primary hover:underline text-sm">
+                        <ChevronRight className="h-3 w-3 mr-1 flex-shrink-0" />
+                        <span className="truncate">General Contractors in Texas</span>
+                      </a>
+                    </Link>
                   </div>
                 </div>
               )}

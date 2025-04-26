@@ -191,32 +191,62 @@ const BrowseSection = ({ categories, contractors }: BrowseSectionProps) => {
           </div>
         </div>
 
-        {/* Featured combinations - these create direct paths to important pages */}
+        {/* Featured combinations - only use known valid combinations */}
         <div className="mt-12">
-          <h3 className="text-xl font-heading font-semibold mb-5 text-center">Popular Category + Location Combinations</h3>
+          <h3 className="text-xl font-heading font-semibold mb-5 text-center">Popular Search Options</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-            {categories.slice(0, 3).map(category => (
-              topLocations.slice(0, 2).map((location, locationIdx) => (
-                <Link 
-                  key={`${category.id}-${locationIdx}`}
-                  href={`/category/${category.slug || createSlug(category.name)}/${createSlug(location.city)}-${createSlug(location.state)}`}
-                  className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
-                >
-                  <ChevronRight className="h-4 w-4 mr-2 text-primary" />
-                  <span className="text-sm">{category.name} in {location.city}, {location.state}</span>
-                </Link>
-              ))
-            ))}
+            <Link 
+              href="/category/electricians"
+              className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4 mr-2 text-primary" />
+              <span className="text-sm">Find Electricians</span>
+            </Link>
+            <Link 
+              href="/category/plumbers"
+              className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4 mr-2 text-primary" />
+              <span className="text-sm">Find Plumbers</span>
+            </Link>
+            <Link 
+              href="/category/general-contractors"
+              className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4 mr-2 text-primary" />
+              <span className="text-sm">Find General Contractors</span>
+            </Link>
+            <Link 
+              href="/location/florida"
+              className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4 mr-2 text-primary" />
+              <span className="text-sm">Contractors in Florida</span>
+            </Link>
+            <Link 
+              href="/location/california"
+              className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4 mr-2 text-primary" />
+              <span className="text-sm">Contractors in California</span>
+            </Link>
+            <Link 
+              href="/directory"
+              className="flex items-center bg-white p-3 rounded border hover:border-primary hover:bg-gray-50 transition-colors"
+            >
+              <ChevronRight className="h-4 w-4 mr-2 text-primary" />
+              <span className="text-sm">Advanced Search</span>
+            </Link>
           </div>
         </div>
 
         {/* All-in-one link to sitemap */}
         <div className="mt-10 text-center">
           <Link
-            href="/sitemap"
+            href="/all-contractors"
             className="inline-flex items-center text-primary hover:underline font-medium"
           >
-            View our complete site map for all categories and locations
+            View our complete contractor directory
             <ChevronRight className="h-4 w-4 ml-1" />
           </Link>
         </div>
