@@ -87,16 +87,9 @@ export async function generateSitemaps() {
         lastmod: contractor.createdAt ? new Date(contractor.createdAt).toISOString() : undefined
       });
       
-      // Make sure each contractor page is also accessible via the all-contractors paginated listing
-      // This creates a direct crawl path from home → all-contractors → individual contractor
-      const pageNum = Math.ceil((contractors.indexOf(contractor) + 1) / 24);
-      if (pageNum > 1) {
-        links.push({
-          url: `/all-contractors?page=${pageNum}#contractor-${contractor.id}`,
-          changefreq: CHANGEFREQ.CONTRACTOR,
-          priority: PRIORITY.CONTRACTOR * 0.9,
-        });
-      }
+      // We no longer use fragment identifiers (#contractor-id) in sitemap
+      // as these aren't crawlable effectively
+      // Instead we now have proper links to individual contractor pages
     }
     
     // Blog posts
@@ -141,11 +134,12 @@ export async function generateSitemaps() {
       priority: PRIORITY.CATEGORY
     });
     
-    // Add paginated links for all contractors (first 10 pages)
+    // Include all pagination pages for all-contractors (not just the first 20)
+    // This ensures all contractors are reachable via crawlable links
     const totalContractorPages = Math.ceil(contractors.length / 24); // 24 per page
-    const maxPagesToInclude = Math.min(totalContractorPages, 20);
     
-    for (let i = 2; i <= maxPagesToInclude; i++) {
+    // Include all pagination pages to make sure all contractors are accessible
+    for (let i = 2; i <= totalContractorPages; i++) {
       links.push({
         url: `/all-contractors?page=${i}`,
         changefreq: CHANGEFREQ.CONTRACTOR,
@@ -162,11 +156,11 @@ export async function generateSitemaps() {
       }
     });
     
-    // Add paginated links for all cities (first 10 pages)
+    // Include all pagination pages for all cities
     const totalCityPages = Math.ceil(cityMap.size / 50); // 50 cities per page
-    const maxCityPagesToInclude = Math.min(totalCityPages, 20);
     
-    for (let i = 2; i <= maxCityPagesToInclude; i++) {
+    // Include all pagination pages to make sure all cities are accessible
+    for (let i = 2; i <= totalCityPages; i++) {
       links.push({
         url: `/all-cities?page=${i}`,
         changefreq: CHANGEFREQ.CATEGORY,

@@ -79,12 +79,48 @@ const AllCitiesPage = () => {
   return (
     <>
       <Helmet>
-        <title>All Cities Directory | BrightPath Contractor</title>
+        <title>All Cities Directory | Page {page} of {totalPages} | BrightPath Contractor</title>
         <meta 
           name="description" 
-          content="Browse our complete directory of cities with trusted contractors. Find professional contractors in your area on BrightPath Contractor."
+          content={`Browse our complete directory of cities with trusted contractors - Page ${page} of ${totalPages}. Find professional contractors in your area on BrightPath Contractor.`}
         />
         <link rel="canonical" href={`https://brightpathcontractor.com/all-cities?page=${page}`} />
+        
+        {/* Pagination links for SEO - help crawlers discover all pages */}
+        {page > 1 && (
+          <link rel="prev" href={`https://brightpathcontractor.com/all-cities?page=${page-1}`} />
+        )}
+        {page < totalPages && (
+          <link rel="next" href={`https://brightpathcontractor.com/all-cities?page=${page+1}`} />
+        )}
+        
+        {/* Schema.org BreadcrumbList */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://brightpathcontractor.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "All Cities",
+                "item": "https://brightpathcontractor.com/all-cities"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": `Page ${page}`,
+                "item": `https://brightpathcontractor.com/all-cities?page=${page}`
+              }
+            ]
+          })}
+        </script>
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">

@@ -62,12 +62,48 @@ const AllContractorsPage = () => {
   return (
     <>
       <Helmet>
-        <title>All Contractors Directory | BrightPath Contractor</title>
+        <title>All Contractors Directory | Page {page} of {totalPages} | BrightPath Contractor</title>
         <meta 
           name="description" 
-          content="Browse our complete directory of contractors. Find trusted professionals for your home improvement and construction needs on BrightPath Contractor."
+          content={`Browse our complete directory of contractors - Page ${page} of ${totalPages}. Find trusted professionals for your home improvement and construction needs on BrightPath Contractor.`}
         />
         <link rel="canonical" href={`https://brightpathcontractor.com/all-contractors?page=${page}`} />
+        
+        {/* Pagination links for SEO - help crawlers discover all pages */}
+        {page > 1 && (
+          <link rel="prev" href={`https://brightpathcontractor.com/all-contractors?page=${page-1}`} />
+        )}
+        {page < totalPages && (
+          <link rel="next" href={`https://brightpathcontractor.com/all-contractors?page=${page+1}`} />
+        )}
+        
+        {/* Schema.org BreadcrumbList */}
+        <script type="application/ld+json">
+          {JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Home",
+                "item": "https://brightpathcontractor.com"
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "All Contractors",
+                "item": "https://brightpathcontractor.com/all-contractors"
+              },
+              {
+                "@type": "ListItem",
+                "position": 3,
+                "name": `Page ${page}`,
+                "item": `https://brightpathcontractor.com/all-contractors?page=${page}`
+              }
+            ]
+          })}
+        </script>
       </Helmet>
       
       <div className="min-h-screen flex flex-col bg-offwhite">
@@ -163,7 +199,7 @@ const AllContractorsPage = () => {
                   })}
                 </div>
                 
-                {/* Pagination */}
+                {/* Pagination - Navigation buttons */}
                 {totalPages > 1 && (
                   <div className="flex justify-center gap-2 mt-8">
                     <Button 
@@ -172,8 +208,11 @@ const AllContractorsPage = () => {
                       onClick={() => handlePageChange(1)}
                       disabled={page === 1}
                       aria-label="Go to first page"
+                      asChild
                     >
-                      <ChevronsLeft className="h-4 w-4" />
+                      <Link href="/all-contractors?page=1">
+                        <a><ChevronsLeft className="h-4 w-4" /></a>
+                      </Link>
                     </Button>
                     <Button 
                       variant="outline" 
@@ -181,9 +220,15 @@ const AllContractorsPage = () => {
                       disabled={page === 1}
                       className="flex items-center gap-1"
                       aria-label="Go to previous page"
+                      asChild
                     >
-                      <ChevronLeft className="h-4 w-4" />
-                      <span>Prev</span>
+                      {page > 1 ? (
+                        <Link href={`/all-contractors?page=${page - 1}`}>
+                          <a><ChevronLeft className="h-4 w-4" /><span>Prev</span></a>
+                        </Link>
+                      ) : (
+                        <span><ChevronLeft className="h-4 w-4" /><span>Prev</span></span>
+                      )}
                     </Button>
                     <div className="flex items-center px-4 text-sm">
                       Page {page} of {totalPages}
@@ -194,9 +239,15 @@ const AllContractorsPage = () => {
                       disabled={page === totalPages}
                       className="flex items-center gap-1"
                       aria-label="Go to next page"
+                      asChild
                     >
-                      <span>Next</span>
-                      <ChevronRight className="h-4 w-4" />
+                      {page < totalPages ? (
+                        <Link href={`/all-contractors?page=${page + 1}`}>
+                          <a><span>Next</span><ChevronRight className="h-4 w-4" /></a>
+                        </Link>
+                      ) : (
+                        <span><span>Next</span><ChevronRight className="h-4 w-4" /></span>
+                      )}
                     </Button>
                     <Button 
                       variant="outline" 
@@ -204,9 +255,47 @@ const AllContractorsPage = () => {
                       onClick={() => handlePageChange(totalPages)}
                       disabled={page === totalPages}
                       aria-label="Go to last page"
+                      asChild
                     >
-                      <ChevronsRight className="h-4 w-4" />
+                      {page < totalPages ? (
+                        <Link href={`/all-contractors?page=${totalPages}`}>
+                          <a><ChevronsRight className="h-4 w-4" /></a>
+                        </Link>
+                      ) : (
+                        <span><ChevronsRight className="h-4 w-4" /></span>
+                      )}
                     </Button>
+                  </div>
+                )}
+                
+                {/* Static Page Links - Crawler-friendly pagination */}
+                {totalPages > 1 && (
+                  <div className="mt-8">
+                    <h2 className="text-lg font-semibold mb-3">All Pages</h2>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {Array.from({ length: Math.min(totalPages, 20) }, (_, i) => i + 1).map((pageNum) => (
+                        <Link 
+                          key={pageNum} 
+                          href={`/all-contractors?page=${pageNum}`}
+                        >
+                          <a className={`px-3 py-1 border rounded text-sm ${pageNum === page ? 'bg-primary text-white' : 'hover:bg-gray-100'}`}>
+                            {pageNum}
+                          </a>
+                        </Link>
+                      ))}
+                      
+                      {totalPages > 20 && (
+                        <span className="text-gray-500 px-2 py-1">...</span>
+                      )}
+                      
+                      {totalPages > 20 && (
+                        <Link href={`/all-contractors?page=${totalPages}`}>
+                          <a className="px-3 py-1 border rounded text-sm hover:bg-gray-100">
+                            {totalPages}
+                          </a>
+                        </Link>
+                      )}
+                    </div>
                   </div>
                 )}
                 
