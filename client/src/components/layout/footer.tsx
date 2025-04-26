@@ -26,11 +26,6 @@ const Footer = () => {
               Find the perfect local contractor for your home improvement and construction needs.
             </p>
             <div className="flex items-center">
-              <Link href="/sitemap" className="inline-flex items-center text-gray-300 hover:text-white transition-colors">
-                <Map className="h-4 w-4 mr-2" />
-                <span>HTML Site Map</span>
-              </Link>
-              <span className="mx-3 text-gray-600">|</span>
               <Link href="/all-contractors" className="inline-flex items-center text-gray-300 hover:text-white transition-colors">
                 <List className="h-4 w-4 mr-2" />
                 <span>Directory</span>
@@ -154,11 +149,7 @@ const Footer = () => {
                   Plumbers in Florida
                 </Link>
               </li>
-              <li>
-                <Link href="/sitemap" className="text-gray-400 hover:text-white transition-colors font-medium">
-                  View Complete Site Map »
-                </Link>
-              </li>
+
             </ul>
           </div>
 
@@ -193,7 +184,6 @@ const Footer = () => {
             &copy; {new Date().getFullYear()} BrightPath Contractor. All rights reserved.
           </p>
           <div className="flex flex-wrap gap-4 md:gap-6 justify-center">
-            <Link href="/sitemap" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="View our Site Map">Site Map</Link>
             <Link href="/privacy-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Privacy Policy">Privacy Policy</Link>
             <Link href="/terms-of-service" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Terms of Service">Terms of Service</Link>
             <Link href="/cookie-policy" className="text-gray-400 hover:text-white text-sm transition-colors" aria-label="Read our Cookie Policy">Cookie Policy</Link>
