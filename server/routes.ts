@@ -8,7 +8,7 @@ import { log } from "./vite";
 import { setupSitemapRoutes, scheduleSitemapGeneration } from "./sitemap-generator";
 import { rateLimiter } from "./middleware/rate-limiter";
 import { contractorCache } from "./middleware/contractor-cache";
-import { errorHandler } from "./middleware/error-handler";
+import { urlPatternHandler, setup404Handler } from "./middleware/error-handler";
 
 // Custom middleware function for handling health checks
 function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -75,6 +75,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Apply rate limiting to all endpoints to prevent 429 errors
   // This is especially important for contractor detail pages which were timing out
   app.use(rateLimiter(120, 60 * 1000, "Too many requests. Please try again in a minute."));
+  
+  // Apply URL pattern handler to fix problematic URL patterns
+  app.use(urlPatternHandler);
 
   // We only need one root path handler for the React app
   // The healthcheck middleware will intercept health checks before this runs
@@ -1178,6 +1181,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // Initialize sitemap generation
   scheduleSitemapGeneration();
+  
+  // Setup 404 handler (must be last to catch all unhandled routes)
+  setup404Handler(app);
 
   const httpServer = createServer(app);
   return httpServer;

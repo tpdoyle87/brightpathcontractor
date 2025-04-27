@@ -1,38 +1,44 @@
 import { Request, Response, NextFunction } from 'express';
 
 /**
- * Handles 404 errors and tries to redirect to the correct page for known patterns
+ * Handles URL patterns that might cause 404/429 errors and tries to fix them
  */
-export function errorHandler(req: Request, res: Response, next: NextFunction) {
-  // Fallback function to handle 404 errors
-  res.use404Handler = () => {
-    // Check for contractor URL patterns with incomplete information
-    const path = req.path;
-    
-    // Check for patterns like /contractor/plumbers-/some-name (missing city)
-    if (path.includes('/contractor/') && path.includes('-/')) {
-      // Handle patterns like /contractor/plumbers-/service-name
-      const parts = path.split('/');
-      if (parts.length >= 3) {
-        const missingCityPattern = parts[2];
+export function urlPatternHandler(req: Request, res: Response, next: NextFunction) {
+  const path = req.path;
+  
+  // Check for patterns like /contractor/plumbers-/some-name (missing city)
+  if (path.includes('/contractor/') && path.includes('-/')) {
+    // Handle patterns like /contractor/plumbers-/service-name
+    const parts = path.split('/');
+    if (parts.length >= 3) {
+      const missingCityPattern = parts[2];
+      
+      // If it has a dash followed by a slash, it's likely missing city info
+      if (missingCityPattern.includes('-/')) {
+        const [category, serviceName] = missingCityPattern.split('-/');
         
-        // If it has a dash followed by a slash, it's likely missing city info
-        if (missingCityPattern.includes('-/')) {
-          const [category, serviceName] = missingCityPattern.split('-/');
-          
-          // Redirect to search with the service name as a query
-          return res.redirect(`/search?q=${serviceName || ''}&category=${category || ''}`);
-        }
+        // Redirect to search with the service name as a query
+        return res.redirect(`/search?q=${serviceName || ''}&category=${category || ''}`);
       }
     }
-    
-    // Handle numeric IDs with appropriate caching
-    if (path.match(/\/contractor\/\d+$/)) {
-      const id = path.split('/').pop();
-      // This will use the ID-based lookup with our enhanced caching
-      return res.redirect(`/contractor/${id}`);
-    }
-    
+  }
+  
+  // Handle numeric IDs with appropriate caching
+  if (path.match(/\/contractor\/\d+$/)) {
+    // This path is handled by our enhanced lookup - just pass through
+    return next();
+  }
+  
+  // Continue processing for other URL patterns
+  next();
+}
+
+/**
+ * Creates a custom 404 error page handler
+ */
+export function setup404Handler(app: any) {
+  // This needs to be the last middleware registered
+  app.use((req: Request, res: Response) => {
     // Default 404 page
     res.status(404).send(`
       <!DOCTYPE html>
@@ -75,7 +81,5 @@ export function errorHandler(req: Request, res: Response, next: NextFunction) {
       </body>
       </html>
     `);
-  };
-  
-  next();
+  });
 }
