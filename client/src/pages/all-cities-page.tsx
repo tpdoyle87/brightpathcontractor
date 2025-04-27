@@ -68,13 +68,29 @@ const AllCitiesPage = () => {
 
   // Handle page change
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-    setLocation(`/all-cities?page=${newPage}`);
+    // Set maximum page limit to prevent timeouts on extremely high page numbers
+    const safePageNumber = Math.min(newPage, 100);
+    setPage(safePageNumber);
+    setLocation(`/all-cities?page=${safePageNumber}`);
     window.scrollTo(0, 0);
   };
 
-  // Get current page of cities
-  const currentPageCities = cities.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  // Get current page of cities - with safety limits
+  const currentPageCities = (() => {
+    // Limit to reasonable numbers to avoid excessive processing
+    const maxPages = Math.min(totalPages, 100);
+    const safePage = Math.min(page, maxPages);
+    const startIndex = (safePage - 1) * PAGE_SIZE;
+    
+    // Check if we're requesting a valid page range
+    if (startIndex >= cities.length) {
+      // If beyond the array bounds, return the last available page
+      const lastValidPage = Math.floor(cities.length / PAGE_SIZE);
+      return cities.slice(lastValidPage * PAGE_SIZE, (lastValidPage + 1) * PAGE_SIZE);
+    }
+    
+    return cities.slice(startIndex, startIndex + PAGE_SIZE);
+  })();
 
   return (
     <>

@@ -59,34 +59,62 @@ const ContractorDetailPage = () => {
     queryKey: ["/api/blog"],
   });
   
-  // Find the contractor that matches the URL pattern
+  // Find the contractor that matches the URL pattern - optimized for performance
   useEffect(() => {
     if (allContractors && params) {
       const slug = params.slug;
       const name = params.name;
+      let foundContractor = null;
       
-      // Minimize logging for cleaner output
-      console.log("Looking for contractor with slug", slug, "and name", name);
+      // Check if ID-based URL: if the name is a numeric ID
+      if (/^\d+$/.test(name)) {
+        // Convert string ID to number and find directly (much faster than string comparison)
+        const contractorId = parseInt(name, 10);
+        foundContractor = allContractors.find(c => c.id === contractorId);
+        
+        if (foundContractor) {
+          setContractorId(foundContractor.id);
+          return;
+        }
+      }
       
-      // First try directly getting the contractor by name slug
+      // First try optimized lookup by name slug (most common case)
       const normalizedNameParam = name.toLowerCase();
-      let foundContractor = allContractors.find(contractor => {
+      
+      // Cache name slugs to avoid recalculating for every item
+      const contractorsMap = new Map();
+      allContractors.forEach(contractor => {
         const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-        return nameSlug === normalizedNameParam;
+        contractorsMap.set(nameSlug, contractor);
       });
       
-      // If not found, try the old method with the category-city pattern
-      if (!foundContractor) {
-        foundContractor = allContractors.find(contractor => {
-          const category = categories?.find(c => c.id === contractor.categoryId);
+      // Direct lookup is O(1) instead of O(n)
+      foundContractor = contractorsMap.get(normalizedNameParam);
+      
+      // If not found and not a numeric path, try the category-city pattern
+      if (!foundContractor && !/^\d+$/.test(slug)) {
+        // Prepare category lookup map for faster access
+        const categoryMap = new Map();
+        if (categories) {
+          categories.forEach(cat => categoryMap.set(cat.id, cat));
+        }
+        
+        // Limit the search to avoid timeout
+        const searchLimit = 1000;
+        for (let i = 0; i < Math.min(allContractors.length, searchLimit); i++) {
+          const contractor = allContractors[i];
+          const category = categoryMap.get(contractor.categoryId);
           const categorySlug = category?.slug || 'general-contractors';
           const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'unknown';
           const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
           
           // Check if the URL pattern matches
           const urlPattern = `${categorySlug}-${citySlug}`;
-          return urlPattern === slug && nameSlug === name;
-        });
+          if (urlPattern === slug && nameSlug === name) {
+            foundContractor = contractor;
+            break;
+          }
+        }
       }
       
       if (foundContractor) {

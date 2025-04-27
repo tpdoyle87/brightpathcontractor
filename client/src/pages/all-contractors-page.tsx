@@ -47,14 +47,30 @@ const AllContractorsPage = () => {
 
   // Handle page change
   const handlePageChange = (newPage: number) => {
-    setPage(newPage);
-    setLocation(`/all-contractors?page=${newPage}`);
+    // Set maximum page limit to prevent timeouts on extremely high page numbers
+    const safePageNumber = Math.min(newPage, 500);
+    setPage(safePageNumber);
+    setLocation(`/all-contractors?page=${safePageNumber}`);
     window.scrollTo(0, 0);
   };
 
-  // Get current page of contractors
+  // Get current page of contractors - with safety limits
   const currentPageContractors = contractors 
-    ? contractors.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+    ? (() => {
+        // Limit to reasonable numbers to avoid excessive processing
+        const maxPages = Math.min(totalPages, 500);
+        const safePage = Math.min(page, maxPages);
+        const startIndex = (safePage - 1) * PAGE_SIZE;
+        
+        // Check if we're requesting a valid page range
+        if (startIndex >= contractors.length) {
+          // If beyond the array bounds, return the last available page
+          const lastValidPage = Math.floor(contractors.length / PAGE_SIZE);
+          return contractors.slice(lastValidPage * PAGE_SIZE, (lastValidPage + 1) * PAGE_SIZE);
+        }
+        
+        return contractors.slice(startIndex, startIndex + PAGE_SIZE);
+      })()
     : [];
   
   const isLoading = contractorsLoading || categoriesLoading;
