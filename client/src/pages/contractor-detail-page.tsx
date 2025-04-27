@@ -15,6 +15,7 @@ import BannerAd from "@/components/ads/BannerAd";
 import SidebarAd from "@/components/ads/SidebarAd";
 import { RelatedContractors } from "@/components/contractor/RelatedContractors";
 import RelatedBlogArticles from "@/components/contractor/RelatedBlogArticles";
+import { VerifiedExternalLink } from "@/components/ui/verified-external-link";
 
 // Helper function to generate category-specific services for rich content
 function getCategoryServices(categoryName?: string): string {
@@ -384,15 +385,13 @@ const ContractorDetailPage = () => {
                           {contractor.website && (
                             <div className="flex items-center mb-2">
                               <ExternalLink className="h-5 w-5 text-gray-500 mr-2" aria-hidden="true" />
-                              <a 
-                                href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary hover:underline"
-                                aria-label={`Visit ${contractor.name}'s website at ${contractor.website.replace(/^https?:\/\//i, '')}`}
+                              <VerifiedExternalLink 
+                                href={contractor.website}
+                                ariaLabel={`Visit ${contractor.name}'s website at ${contractor.website.replace(/^https?:\/\//i, '')}`}
+                                icon={false}
                               >
                                 {contractor.website.replace(/^https?:\/\//i, '')}
-                              </a>
+                              </VerifiedExternalLink>
                             </div>
                           )}
                           
