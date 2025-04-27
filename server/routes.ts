@@ -6,6 +6,9 @@ import { setupAuth } from "./auth";
 import { setupEmailTestRoutes } from "./email-test";
 import { log } from "./vite";
 import { setupSitemapRoutes, scheduleSitemapGeneration } from "./sitemap-generator";
+import { rateLimiter } from "./middleware/rate-limiter";
+import { contractorCache } from "./middleware/contractor-cache";
+import { errorHandler } from "./middleware/error-handler";
 
 // Custom middleware function for handling health checks
 function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) {
@@ -68,6 +71,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Register our root path health check middleware first 
   // This must run before all other middleware to ensure it catches health checks
   app.use(healthCheckMiddleware);
+  
+  // Apply rate limiting to all endpoints to prevent 429 errors
+  // This is especially important for contractor detail pages which were timing out
+  app.use(rateLimiter(120, 60 * 1000, "Too many requests. Please try again in a minute."));
 
   // We only need one root path handler for the React app
   // The healthcheck middleware will intercept health checks before this runs
@@ -197,12 +204,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/contractors/:id", async (req, res) => {
     try {
-      const contractor = await storage.getContractor(Number(req.params.id));
+      const contractorId = Number(req.params.id);
+      
+      // Try to get from cache first
+      const cachedContractor = contractorCache.getById(contractorId);
+      if (cachedContractor) {
+        // Return from cache
+        log(`Cache hit for contractor ${contractorId}`, "contractor");
+        return res.json(cachedContractor);
+      }
+      
+      // If not in cache, fetch from database
+      const contractor = await storage.getContractor(contractorId);
       if (!contractor) {
         return res.status(404).json({ error: "Contractor not found" });
       }
+      
+      // Cache the result
+      const categorySlug = contractor.categoryId ? 
+        (await storage.getCategory(contractor.categoryId))?.slug || "general-contractors" : 
+        "general-contractors";
+        
+      const citySlug = contractor.city?.toLowerCase().replace(/[^a-z0-9]+/g, '-') || "unknown";
+      const nameSlug = contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const slug = `${categorySlug}-${citySlug}/${nameSlug}`;
+      
+      contractorCache.set(contractor, slug);
+      
       res.json(contractor);
     } catch (error) {
+      console.error(`Error fetching contractor:`, error);
       res.status(500).json({ error: "Failed to fetch contractor" });
     }
   });
