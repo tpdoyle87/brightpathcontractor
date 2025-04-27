@@ -15,7 +15,6 @@ import BannerAd from "@/components/ads/BannerAd";
 import SidebarAd from "@/components/ads/SidebarAd";
 import { RelatedContractors } from "@/components/contractor/RelatedContractors";
 import RelatedBlogArticles from "@/components/contractor/RelatedBlogArticles";
-import { VerifiedExternalLink } from "@/components/ui/verified-external-link";
 
 // Helper function to generate category-specific services for rich content
 function getCategoryServices(categoryName?: string): string {
@@ -385,13 +384,15 @@ const ContractorDetailPage = () => {
                           {contractor.website && (
                             <div className="flex items-center mb-2">
                               <ExternalLink className="h-5 w-5 text-gray-500 mr-2" aria-hidden="true" />
-                              <VerifiedExternalLink 
-                                href={contractor.website}
-                                ariaLabel={`Visit ${contractor.name}'s website at ${contractor.website.replace(/^https?:\/\//i, '')}`}
-                                icon={false}
+                              <a 
+                                href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-primary hover:underline"
+                                aria-label={`Visit ${contractor.name}'s website at ${contractor.website.replace(/^https?:\/\//i, '')}`}
                               >
                                 {contractor.website.replace(/^https?:\/\//i, '')}
-                              </VerifiedExternalLink>
+                              </a>
                             </div>
                           )}
                           
@@ -402,54 +403,59 @@ const ContractorDetailPage = () => {
                               <div className="h-5 w-5 text-gray-500 mr-2 flex items-center justify-center" aria-hidden="true">@</div>
                               <div className="flex items-center gap-2">
                                 {contractor.facebookUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.facebookUrl}
+                                  <a 
+                                    href={contractor.facebookUrl.startsWith('http') ? contractor.facebookUrl : `https://${contractor.facebookUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="text-blue-600 hover:text-blue-800 transition-colors"
-                                    ariaLabel={`Visit ${contractor.name}'s Facebook page`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s Facebook page`}
                                   >
                                     <Facebook className="h-6 w-6" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.twitterUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.twitterUrl}
+                                  <a 
+                                    href={contractor.twitterUrl.startsWith('http') ? contractor.twitterUrl : `https://${contractor.twitterUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="text-blue-400 hover:text-blue-600 transition-colors"
-                                    ariaLabel={`Visit ${contractor.name}'s Twitter profile`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s Twitter profile`}
                                   >
                                     <Twitter className="h-6 w-6" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.instagramUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.instagramUrl}
+                                  <a 
+                                    href={contractor.instagramUrl.startsWith('http') ? contractor.instagramUrl : `https://${contractor.instagramUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="text-pink-600 hover:text-pink-800 transition-colors"
-                                    ariaLabel={`Visit ${contractor.name}'s Instagram profile`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s Instagram profile`}
                                   >
                                     <Instagram className="h-6 w-6" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.youtubeUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.youtubeUrl}
+                                  <a 
+                                    href={contractor.youtubeUrl.startsWith('http') ? contractor.youtubeUrl : `https://${contractor.youtubeUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="text-red-600 hover:text-red-800 transition-colors"
-                                    ariaLabel={`Visit ${contractor.name}'s YouTube channel`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s YouTube channel`}
                                   >
                                     <Youtube className="h-6 w-6" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.tiktokUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.tiktokUrl}
+                                  <a 
+                                    href={contractor.tiktokUrl.startsWith('http') ? contractor.tiktokUrl : `https://${contractor.tiktokUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="text-black hover:text-gray-700 transition-colors"
-                                    ariaLabel={`Visit ${contractor.name}'s TikTok profile`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s TikTok profile`}
                                   >
                                     <FaTiktok className="h-5 w-5" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                               </div>
                             </div>
@@ -606,14 +612,21 @@ const ContractorDetailPage = () => {
                             <div>
                               <p className="font-medium">Website</p>
                               <div className="mt-2">
-                                <VerifiedExternalLink 
-                                  href={contractor.website}
-                                  ariaLabel={`Visit ${contractor.name}'s website`}
-                                  buttonVariant="outline"
-                                  icon={true}
+                                <Button
+                                  variant="outline"
+                                  asChild
                                 >
-                                  <span>Visit Website</span>
-                                </VerifiedExternalLink>
+                                  <a 
+                                    href={contractor.website.startsWith('http') ? contractor.website : `https://${contractor.website}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center"
+                                    aria-label={`Visit ${contractor.name}'s website`}
+                                  >
+                                    <ExternalLink className="h-4 w-4 mr-2" aria-hidden="true" />
+                                    <span>Visit Website</span>
+                                  </a>
+                                </Button>
                               </div>
                             </div>
                           </div>
@@ -628,54 +641,59 @@ const ContractorDetailPage = () => {
                               <p className="font-medium">Social Media</p>
                               <div className="mt-2 flex gap-2">
                                 {contractor.facebookUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.facebookUrl}
+                                  <a 
+                                    href={contractor.facebookUrl.startsWith('http') ? contractor.facebookUrl : `https://${contractor.facebookUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="bg-blue-600 text-white hover:bg-blue-700 p-2 rounded-full flex items-center justify-center"
-                                    ariaLabel={`Visit ${contractor.name}'s Facebook page`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s Facebook page`}
                                   >
                                     <Facebook className="h-5 w-5" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.twitterUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.twitterUrl}
+                                  <a 
+                                    href={contractor.twitterUrl.startsWith('http') ? contractor.twitterUrl : `https://${contractor.twitterUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="bg-blue-400 text-white hover:bg-blue-500 p-2 rounded-full flex items-center justify-center"
-                                    ariaLabel={`Visit ${contractor.name}'s Twitter profile`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s Twitter profile`}
                                   >
                                     <Twitter className="h-5 w-5" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.instagramUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.instagramUrl}
+                                  <a 
+                                    href={contractor.instagramUrl.startsWith('http') ? contractor.instagramUrl : `https://${contractor.instagramUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="bg-gradient-to-br from-pink-500 via-red-500 to-yellow-500 text-white hover:opacity-90 p-2 rounded-full flex items-center justify-center"
-                                    ariaLabel={`Visit ${contractor.name}'s Instagram profile`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s Instagram profile`}
                                   >
                                     <Instagram className="h-5 w-5" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.youtubeUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.youtubeUrl}
+                                  <a 
+                                    href={contractor.youtubeUrl.startsWith('http') ? contractor.youtubeUrl : `https://${contractor.youtubeUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
                                     className="bg-red-600 text-white hover:bg-red-700 p-2 rounded-full flex items-center justify-center"
-                                    ariaLabel={`Visit ${contractor.name}'s YouTube channel`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s YouTube channel`}
                                   >
                                     <Youtube className="h-5 w-5" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                                 {contractor.tiktokUrl && (
-                                  <VerifiedExternalLink 
-                                    href={contractor.tiktokUrl}
+                                  <a 
+                                    href={contractor.tiktokUrl.startsWith('http') ? contractor.tiktokUrl : `https://${contractor.tiktokUrl}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer" 
                                     className="bg-black text-white hover:bg-gray-800 p-2 rounded-full flex items-center justify-center"
-                                    ariaLabel={`Visit ${contractor.name}'s TikTok profile`}
-                                    icon={false}
+                                    aria-label={`Visit ${contractor.name}'s TikTok profile`}
                                   >
                                     <FaTiktok className="h-4 w-4" />
-                                  </VerifiedExternalLink>
+                                  </a>
                                 )}
                               </div>
                             </div>
