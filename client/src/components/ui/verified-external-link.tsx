@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface VerifiedExternalLinkProps {
   href: string;
@@ -14,7 +13,6 @@ interface VerifiedExternalLinkProps {
 
 /**
  * A component for external links that handles redirects and broken links gracefully
- * - Shows a tooltip with disclaimer about external links
  * - Formats the URL correctly with http/https
  * - Handles validation and safe navigation
  */
@@ -30,6 +28,8 @@ export function VerifiedExternalLink({
   
   // Make sure URL has http/https
   useEffect(() => {
+    if (!href) return;
+    
     const url = href.trim();
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       setFormattedUrl(`https://${url}`);
@@ -38,59 +38,46 @@ export function VerifiedExternalLink({
     }
   }, [href]);
   
-  // Properly format the display URL
-  const displayUrl = formattedUrl.replace(/^https?:\/\//i, '');
+  // Properly format the display URL for accessibility
+  const displayUrl = formattedUrl ? formattedUrl.replace(/^https?:\/\//i, '') : '';
+  
+  // Empty or invalid URLs should not be clickable
+  if (!href || href.trim() === '') {
+    return null;
+  }
   
   // If it's a button style link
   if (buttonVariant) {
     return (
-      <TooltipProvider>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant={buttonVariant}
-              className={className}
-              asChild
-            >
-              <a 
-                href={formattedUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                aria-label={ariaLabel || `Visit ${displayUrl}`}
-              >
-                {children}
-                {icon && <ExternalLink className="ml-2 h-4 w-4" />}
-              </a>
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>This link will take you to an external website.</p>
-          </TooltipContent>
-        </Tooltip>
-      </TooltipProvider>
+      <Button
+        variant={buttonVariant}
+        className={className}
+        asChild
+      >
+        <a 
+          href={formattedUrl}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          aria-label={ariaLabel || `Visit ${displayUrl}`}
+        >
+          {children}
+          {icon && <ExternalLink className="ml-2 h-4 w-4" />}
+        </a>
+      </Button>
     );
   }
   
   // Regular link style
   return (
-    <TooltipProvider>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <a 
-            href={formattedUrl}
-            className={`text-primary hover:underline inline-flex items-center ${className}`}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            aria-label={ariaLabel || `Visit ${displayUrl}`}
-          >
-            {children}
-            {icon && <ExternalLink className="ml-1 h-4 w-4" />}
-          </a>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>This link will take you to an external website.</p>
-        </TooltipContent>
-      </Tooltip>
-    </TooltipProvider>
+    <a 
+      href={formattedUrl}
+      className={`text-primary hover:underline inline-flex items-center ${className}`}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      aria-label={ariaLabel || `Visit ${displayUrl}`}
+    >
+      {children}
+      {icon && <ExternalLink className="ml-1 h-4 w-4" />}
+    </a>
   );
 }

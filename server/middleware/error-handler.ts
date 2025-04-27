@@ -34,52 +34,17 @@ export function urlPatternHandler(req: Request, res: Response, next: NextFunctio
 }
 
 /**
- * Creates a custom 404 error page handler
+ * Creates a custom 404 error page handler for API routes only
+ * We need to be careful not to handle frontend routes which should be handled by React
  */
 export function setup404Handler(app: any) {
-  // This needs to be the last middleware registered
-  app.use((req: Request, res: Response) => {
-    // Default 404 page
-    res.status(404).send(`
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Page Not Found - BrightPath Contractor</title>
-        <style>
-          body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            max-width: 650px;
-            margin: 0 auto;
-            padding: 20px;
-            text-align: center;
-          }
-          h1 { color: #2563eb; margin-top: 40px; }
-          .links { margin-top: 40px; }
-          .links a {
-            display: inline-block;
-            margin: 0 10px;
-            color: #2563eb;
-            text-decoration: none;
-          }
-          .links a:hover { text-decoration: underline; }
-        </style>
-      </head>
-      <body>
-        <h1>Page Not Found</h1>
-        <p>Sorry, we couldn't find the page you're looking for.</p>
-        <p>The link you followed may be incorrect or the page may have been removed.</p>
-        <div class="links">
-          <a href="/">Home</a>
-          <a href="/directory">Directory</a>
-          <a href="/all-contractors">All Contractors</a>
-          <a href="/contact">Contact Us</a>
-        </div>
-      </body>
-      </html>
-    `);
+  // This needs to be the last middleware registered before the frontend handler
+  // The goal is to handle only API 404s, as React router handles frontend routes
+  app.use('/api/*', (req: Request, res: Response, next: NextFunction) => {
+    // Only handle API 404s, let frontend handle its own routes
+    res.status(404).json({ error: "API endpoint not found" });
   });
+  
+  // Don't add a catch-all 404 handler here, as it would interfere with React routing
+  // The frontend will handle any non-API 404s with its own not found page
 }
