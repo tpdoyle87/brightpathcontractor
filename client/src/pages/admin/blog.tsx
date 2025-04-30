@@ -456,6 +456,20 @@ const AdminBlog = () => {
                               </Button>
                             </>
                           )}
+                          {post.status === 'published' && (
+                            <Button 
+                              variant="ghost" 
+                              size="icon" 
+                              className="text-amber-500 hover:text-amber-700 hover:bg-amber-50"
+                              title="Schedule for later"
+                              onClick={() => {
+                                setSchedulePostId(post.id);
+                                setShowScheduleDialog(true);
+                              }}
+                            >
+                              <Clock className="h-4 w-4" />
+                            </Button>
+                          )}
                           <Button 
                             variant="ghost" 
                             size="icon" 
