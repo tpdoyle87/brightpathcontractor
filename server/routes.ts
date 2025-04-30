@@ -561,6 +561,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/admin/blog/:id", async (req, res) => {
     try {
+      // Add authentication check
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
       const id = Number(req.params.id);
 
       // Handle the case where publishedAt may come as a string from the client
