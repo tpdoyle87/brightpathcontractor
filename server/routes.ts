@@ -529,6 +529,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Blog posts
   app.post("/api/admin/blog", async (req, res) => {
     try {
+      // Add authentication check
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
       // Handle the case where publishedAt may come as a string from the client
       let data = req.body;
       if (data.publishedAt && typeof data.publishedAt === 'string') {
@@ -660,6 +665,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/admin/blog/:id", async (req, res) => {
     try {
+      // Add authentication check
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
       const id = Number(req.params.id);
       const success = await storage.deleteBlogPost(id);
 
@@ -676,6 +686,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Contact requests
   app.get("/api/admin/contact-requests", async (req, res) => {
     try {
+      // Add authentication check
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
       const contactRequests = await storage.getContactRequests();
       res.json(contactRequests);
     } catch (error) {
@@ -685,6 +700,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.put("/api/admin/contact-requests/:id/read", async (req, res) => {
     try {
+      // Add authentication check
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
       const id = Number(req.params.id);
       const contactRequest = await storage.markContactRequestAsRead(id);
 
@@ -700,6 +720,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/admin/contact-requests/:id", async (req, res) => {
     try {
+      // Add authentication check
+      if (!req.isAuthenticated() || !req.user.isAdmin) {
+        return res.status(403).json({ error: "Unauthorized" });
+      }
+      
       const id = Number(req.params.id);
       const success = await storage.deleteContactRequest(id);
 
