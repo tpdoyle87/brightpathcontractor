@@ -72,7 +72,7 @@ const AddEditBlog = () => {
       excerpt: "",
       publishedAt: new Date().toISOString(),
       categoryName: "",
-      status: "published",
+      status: "draft", // Default to draft for new posts
       imageUrl: "",
       authorName: "",
       authorTitle: "",
@@ -343,6 +343,30 @@ const AddEditBlog = () => {
                       
                       <FormField
                         control={form.control}
+                        name="status"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Status</FormLabel>
+                            <FormControl>
+                              <select
+                                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                value={field.value}
+                                onChange={field.onChange}
+                              >
+                                <option value="draft">Draft</option>
+                                <option value="published">Published</option>
+                              </select>
+                            </FormControl>
+                            <FormDescription>
+                              Save as draft to continue editing later
+                            </FormDescription>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
                         name="publishedAt"
                         render={({ field }) => (
                           <FormItem>
@@ -361,6 +385,9 @@ const AddEditBlog = () => {
                                 />
                               </FormControl>
                             </div>
+                            <FormDescription>
+                              For published posts (ignored for drafts)
+                            </FormDescription>
                             <FormMessage />
                           </FormItem>
                         )}
@@ -444,12 +471,17 @@ const AddEditBlog = () => {
                   {(createMutation.isPending || updateMutation.isPending) ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {isEditing ? "Updating..." : "Publishing..."}
+                      {isEditing ? "Updating..." : form.getValues("status") === "draft" ? "Saving Draft..." : "Publishing..."}
                     </>
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" />
-                      {isEditing ? "Update Post" : "Publish Post"}
+                      {isEditing 
+                        ? "Update Post" 
+                        : form.getValues("status") === "draft" 
+                          ? "Save as Draft" 
+                          : "Publish Post"
+                      }
                     </>
                   )}
                 </Button>
