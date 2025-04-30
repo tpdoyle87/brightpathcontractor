@@ -95,7 +95,7 @@ const AllCitiesPage = () => {
   return (
     <>
       <Helmet>
-        <title>All Cities Directory | Page {page} of {totalPages} | BrightPath Contractor</title>
+        <title>{`All Cities Directory | Page ${page} of ${totalPages} | BrightPath Contractor`}</title>
         <meta 
           name="description" 
           content={`Browse our complete directory of cities with trusted contractors - Page ${page} of ${totalPages}. Find professional contractors in your area on BrightPath Contractor.`}
@@ -163,10 +163,8 @@ const AllCitiesPage = () => {
                           <Building className="h-5 w-5 text-primary mt-1" />
                           <div>
                             <h2 className="text-lg font-semibold">
-                              <Link href={`/category/all-contractors/${cityData.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${cityData.state.toLowerCase()}`}>
-                                <a className="hover:text-primary transition-colors">
-                                  {cityData.city}, {cityData.state}
-                                </a>
+                              <Link href={`/category/all-contractors/${cityData.city.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${cityData.state.toLowerCase()}`} className="hover:text-primary transition-colors">
+                                {cityData.city}, {cityData.state}
                               </Link>
                             </h2>
                             <div className="flex items-center text-sm text-gray-500 mt-1">
@@ -191,8 +189,8 @@ const AllCitiesPage = () => {
                       aria-label="Go to first page"
                       asChild
                     >
-                      <Link href="/all-cities?page=1">
-                        <a><ChevronsLeft className="h-4 w-4" /></a>
+                      <Link href="/all-cities?page=1" className="flex items-center justify-center w-full h-full">
+                        <ChevronsLeft className="h-4 w-4" />
                       </Link>
                     </Button>
                     <Button 
@@ -204,11 +202,11 @@ const AllCitiesPage = () => {
                       asChild
                     >
                       {page > 1 ? (
-                        <Link href={`/all-cities?page=${page - 1}`}>
-                          <a><ChevronLeft className="h-4 w-4" /><span>Prev</span></a>
+                        <Link href={`/all-cities?page=${page - 1}`} className="flex items-center gap-1">
+                          <ChevronLeft className="h-4 w-4" /><span>Prev</span>
                         </Link>
                       ) : (
-                        <span><ChevronLeft className="h-4 w-4" /><span>Prev</span></span>
+                        <span className="flex items-center gap-1"><ChevronLeft className="h-4 w-4" /><span>Prev</span></span>
                       )}
                     </Button>
                     <div className="flex items-center px-4 text-sm">
@@ -223,11 +221,11 @@ const AllCitiesPage = () => {
                       asChild
                     >
                       {page < totalPages ? (
-                        <Link href={`/all-cities?page=${page + 1}`}>
-                          <a><span>Next</span><ChevronRight className="h-4 w-4" /></a>
+                        <Link href={`/all-cities?page=${page + 1}`} className="flex items-center gap-1">
+                          <span>Next</span><ChevronRight className="h-4 w-4" />
                         </Link>
                       ) : (
-                        <span><span>Next</span><ChevronRight className="h-4 w-4" /></span>
+                        <span className="flex items-center gap-1"><span>Next</span><ChevronRight className="h-4 w-4" /></span>
                       )}
                     </Button>
                     <Button 
@@ -239,11 +237,13 @@ const AllCitiesPage = () => {
                       asChild
                     >
                       {page < totalPages ? (
-                        <Link href={`/all-cities?page=${totalPages}`}>
-                          <a><ChevronsRight className="h-4 w-4" /></a>
+                        <Link href={`/all-cities?page=${totalPages}`} className="flex items-center justify-center w-full h-full">
+                          <ChevronsRight className="h-4 w-4" />
                         </Link>
                       ) : (
-                        <span><ChevronsRight className="h-4 w-4" /></span>
+                        <span className="flex items-center justify-center w-full h-full">
+                          <ChevronsRight className="h-4 w-4" />
+                        </span>
                       )}
                     </Button>
                   </div>
@@ -258,10 +258,9 @@ const AllCitiesPage = () => {
                         <Link 
                           key={pageNum} 
                           href={`/all-cities?page=${pageNum}`}
+                          className={`px-3 py-1 border rounded text-sm ${pageNum === page ? 'bg-primary text-white' : 'hover:bg-gray-100'}`}
                         >
-                          <a className={`px-3 py-1 border rounded text-sm ${pageNum === page ? 'bg-primary text-white' : 'hover:bg-gray-100'}`}>
-                            {pageNum}
-                          </a>
+                          {pageNum}
                         </Link>
                       ))}
                       
@@ -270,10 +269,11 @@ const AllCitiesPage = () => {
                       )}
                       
                       {totalPages > 20 && (
-                        <Link href={`/all-cities?page=${totalPages}`}>
-                          <a className="px-3 py-1 border rounded text-sm hover:bg-gray-100">
-                            {totalPages}
-                          </a>
+                        <Link 
+                          href={`/all-cities?page=${totalPages}`}
+                          className="px-3 py-1 border rounded text-sm hover:bg-gray-100"
+                        >
+                          {totalPages}
                         </Link>
                       )}
                     </div>
@@ -282,8 +282,8 @@ const AllCitiesPage = () => {
                 
                 <div className="mt-8 text-center">
                   <Button asChild variant="outline">
-                    <Link href="/">
-                      <a>Back to Home</a>
+                    <Link href="/" className="w-full h-full flex items-center justify-center">
+                      Back to Home
                     </Link>
                   </Button>
                 </div>
