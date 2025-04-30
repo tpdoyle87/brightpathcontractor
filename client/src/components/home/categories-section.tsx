@@ -55,20 +55,18 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-fr">
           {categories.map((category) => (
-            <Link key={category.id} href={`/directory?category=${category.id}`}>
-              <div className="group cursor-pointer">
-                <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-8 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md h-full flex flex-col justify-between">
-                  <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                    {getCategoryIcon(category.icon)}
-                  </div>
-                  <div className="flex-1 flex flex-col justify-center">
-                    <h3 className="font-heading font-medium text-lg line-clamp-3 min-h-[4.5rem] flex items-center justify-center">{category.name}</h3>
-                    <p className="text-sm text-gray-500 mt-2">
-                      {category.count >= 1000 
-                        ? `${Math.round(category.count / 1000)}k` 
-                        : category.count} Professionals
-                    </p>
-                  </div>
+            <Link key={category.id} href={`/category/${category.slug}`} className="group cursor-pointer">
+              <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-8 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md h-full flex flex-col justify-between">
+                <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                  {getCategoryIcon(category.icon)}
+                </div>
+                <div className="flex-1 flex flex-col justify-center">
+                  <h3 className="font-heading font-medium text-lg line-clamp-3 min-h-[4.5rem] flex items-center justify-center">{category.name}</h3>
+                  <p className="text-sm text-gray-500 mt-2">
+                    {category.count >= 1000 
+                      ? `${Math.round(category.count / 1000)}k` 
+                      : category.count} Professionals
+                  </p>
                 </div>
               </div>
             </Link>
@@ -76,11 +74,9 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
         </div>
         
         <div className="text-center mt-12">
-          <Link href="/directory">
-            <div className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer">
-              <span>View all categories</span>
-              <ChevronRight className="h-5 w-5" />
-            </div>
+          <Link href="/all-categories" className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer">
+            <span>View all categories</span>
+            <ChevronRight className="h-5 w-5" />
           </Link>
         </div>
       </div>
