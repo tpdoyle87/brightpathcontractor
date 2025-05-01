@@ -1,4 +1,5 @@
-import { Link } from "wouter";
+import { useCallback } from "react";
+import { Link, useLocation } from "wouter";
 import { Category } from "@shared/schema";
 import { ChevronRight } from "lucide-react";
 
@@ -43,6 +44,13 @@ interface CategoriesSectionProps {
 }
 
 const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
+  const [location, setLocation] = useLocation();
+  
+  const handleCategoryClick = useCallback((e: React.MouseEvent, slug: string) => {
+    e.preventDefault();
+    setLocation(`/category/${slug}`);
+  }, [setLocation]);
+  
   return (
     <section id="categories" className="py-16 bg-white">
       <div className="container mx-auto px-4">
@@ -55,7 +63,11 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-fr">
           {categories.map((category) => (
-            <Link key={category.id} href={`/category/${category.slug}`} className="group cursor-pointer">
+            <div 
+              key={category.id} 
+              onClick={(e) => handleCategoryClick(e, category.slug)}
+              className="group cursor-pointer"
+            >
               <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-8 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md h-full flex flex-col justify-between">
                 <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-4">
                   {getCategoryIcon(category.icon)}
@@ -69,15 +81,21 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
                   </p>
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
         
         <div className="text-center mt-12">
-          <Link href="/all-categories" className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer">
+          <div 
+            onClick={(e) => {
+              e.preventDefault();
+              setLocation('/all-categories');
+            }}
+            className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer"
+          >
             <span>View all categories</span>
             <ChevronRight className="h-5 w-5" />
-          </Link>
+          </div>
         </div>
       </div>
     </section>
