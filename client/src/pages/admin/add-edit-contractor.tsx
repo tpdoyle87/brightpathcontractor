@@ -200,10 +200,33 @@ const AddEditContractor = () => {
   // Create mutation
   const createMutation = useMutation({
     mutationFn: async (data: InsertContractor) => {
-      const res = await apiRequest("POST", "/api/admin/contractors", data);
-      return await res.json();
+      console.log("Making POST request to create contractor", data);
+      try {
+        const res = await apiRequest("POST", "/api/admin/contractors", data);
+        console.log("Response status:", res.status);
+        
+        // Get the response as text first to see raw response
+        const textResponse = await res.text();
+        console.log("Raw response:", textResponse);
+        
+        // Parse if it's JSON
+        if (textResponse && textResponse.trim()) {
+          try {
+            return JSON.parse(textResponse);
+          } catch (e) {
+            console.error("Error parsing JSON response", e);
+            throw new Error(`Invalid response from server: ${textResponse}`);
+          }
+        } else {
+          throw new Error("Empty response from server");
+        }
+      } catch (err) {
+        console.error("Error creating contractor:", err);
+        throw err;
+      }
     },
     onSuccess: () => {
+      console.log("Contractor created successfully");
       queryClient.invalidateQueries({ queryKey: ["/api/contractors"] });
       toast({
         title: "Contractor created",
@@ -212,6 +235,7 @@ const AddEditContractor = () => {
       navigate("/admin/contractors");
     },
     onError: (error) => {
+      console.error("Mutation error:", error);
       toast({
         title: "Error",
         description: `Failed to create contractor: ${error.message}`,
@@ -244,9 +268,14 @@ const AddEditContractor = () => {
   });
 
   const onSubmit = (data: FormValues) => {
+    console.log("Form submitted with data:", data);
+    console.log("Form validation state:", form.formState);
+    
     if (isEditing && contractorId) {
+      console.log("Updating contractor", contractorId);
       updateMutation.mutate({ id: contractorId, data });
     } else {
+      console.log("Creating new contractor");
       createMutation.mutate(data);
     }
   };
