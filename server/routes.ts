@@ -7,6 +7,14 @@ import { setupEmailTestRoutes } from "./email-test";
 import { log } from "./vite";
 import { setupSitemapRoutes, scheduleSitemapGeneration } from "./sitemap-generator";
 
+// Admin middleware to check if the user is authenticated and is an admin
+function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (!req.isAuthenticated() || !req.user.isAdmin) {
+    return res.status(403).json({ error: "Unauthorized" });
+  }
+  next();
+}
+
 // Custom middleware function for handling health checks
 function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) {
   // CRITICAL: Root path health checks must always return 200 OK for deployment to succeed
@@ -479,7 +487,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
   
   // Contractors
-  app.post("/api/admin/contractors", async (req, res) => {
+  app.post("/api/admin/contractors", requireAdmin, async (req, res) => {
     try {
       const validatedData = insertContractorSchema.parse(req.body);
       const contractor = await storage.createContractor(validatedData);
@@ -492,7 +500,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/admin/contractors/:id", async (req, res) => {
+  app.put("/api/admin/contractors/:id", requireAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
       const validatedData = insertContractorSchema.partial().parse(req.body);
@@ -511,7 +519,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/contractors/:id", async (req, res) => {
+  app.delete("/api/admin/contractors/:id", requireAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
       const success = await storage.deleteContractor(id);
