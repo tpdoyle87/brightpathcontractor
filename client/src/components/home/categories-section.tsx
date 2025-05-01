@@ -44,12 +44,8 @@ interface CategoriesSectionProps {
 }
 
 const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
-  const [location, setLocation] = useLocation();
-  
-  const handleCategoryClick = useCallback((e: React.MouseEvent, slug: string) => {
-    e.preventDefault();
-    setLocation(`/category/${slug}`);
-  }, [setLocation]);
+  // Get the most populated city to use as default location
+  const defaultLocation = "tampa-fl"; // Hardcoded default for now
   
   return (
     <section id="categories" className="py-16 bg-white">
@@ -63,9 +59,9 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 auto-rows-fr">
           {categories.map((category) => (
-            <div 
+            <Link 
               key={category.id} 
-              onClick={(e) => handleCategoryClick(e, category.slug)}
+              href={`/category/${category.slug}/${defaultLocation}`} 
               className="group cursor-pointer"
             >
               <div className="bg-gray-50 border border-gray-200 rounded-lg px-6 py-8 text-center transition-all duration-300 group-hover:border-primary group-hover:shadow-md h-full flex flex-col justify-between">
@@ -81,21 +77,18 @@ const CategoriesSection = ({ categories }: CategoriesSectionProps) => {
                   </p>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
         
         <div className="text-center mt-12">
-          <div 
-            onClick={(e) => {
-              e.preventDefault();
-              setLocation('/all-categories');
-            }}
+          <Link 
+            href="/all-categories"
             className="inline-flex items-center space-x-2 font-heading font-medium text-primary hover:text-primary/80 transition-colors cursor-pointer"
           >
             <span>View all categories</span>
             <ChevronRight className="h-5 w-5" />
-          </div>
+          </Link>
         </div>
       </div>
     </section>
