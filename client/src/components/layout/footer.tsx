@@ -78,37 +78,37 @@ const Footer = () => {
             <h3 className="font-heading font-semibold text-lg mb-4">Popular Categories</h3>
             <ul className="space-y-2">
               <li>
-                <Link href="/category/general-contractors" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/general-contractors/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   General Contractors
                 </Link>
               </li>
               <li>
-                <Link href="/category/electricians" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/electricians/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   Electricians
                 </Link>
               </li>
               <li>
-                <Link href="/category/plumbers" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/plumbers/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   Plumbers
                 </Link>
               </li>
               <li>
-                <Link href="/category/painters" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/painters/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   Painters
                 </Link>
               </li>
               <li>
-                <Link href="/category/hvac" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/hvac-technicians/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   HVAC
                 </Link>
               </li>
               <li>
-                <Link href="/category/concrete" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/concrete-contractors/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   Concrete
                 </Link>
               </li>
               <li>
-                <Link href="/category/landscapers" className="text-gray-400 hover:text-white transition-colors">
+                <Link href="/category/landscapers/tampa-fl" className="text-gray-400 hover:text-white transition-colors">
                   Landscapers
                 </Link>
               </li>
@@ -147,6 +147,11 @@ const Footer = () => {
               <li>
                 <Link href="/category/plumbers/florida" className="text-gray-400 hover:text-white transition-colors">
                   Plumbers in Florida
+                </Link>
+              </li>
+              <li>
+                <Link href="/all-categories" className="text-gray-400 hover:text-white transition-colors">
+                  All Categories
                 </Link>
               </li>
 
