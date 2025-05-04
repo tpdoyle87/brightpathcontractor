@@ -1,0 +1,59 @@
+Getting icon for: faucet
+Using FontAwesome icon: fas fa-faucet
+Getting icon for: hammer
+Using FontAwesome icon: fas fa-hammer
+Getting icon for: plug
+Using FontAwesome icon: fas fa-plug
+Getting icon for: tree
+Using FontAwesome icon: fas fa-tree
+Getting icon for: snowflake
+Using FontAwesome icon: fas fa-snowflake
+Getting icon for: layers
+Using FontAwesome icon: fas fa-layers
+Getting icon for: paint-roller
+Using FontAwesome icon: fas fa-paint-roller
+Getting icon for: faucet
+Using FontAwesome icon: fas fa-faucet
+Getting icon for: hammer
+Using FontAwesome icon: fas fa-hammer
+Getting icon for: plug
+Using FontAwesome icon: fas fa-plug
+Warning: validateDOMNesting(...): <a> cannot appear as a descendant of &lt;a&gt;.
+    at a
+    at a
+    at https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ff5df10b:337:18
+    at nav
+    at div
+    at Sidebar (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/pages/admin/add-edit-contractor.tsx:79:20)
+    at div
+    at AddEditContractor (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/pages/admin/add-edit-contractor.tsx:224:44)
+    at Route (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ff5df10b:323:16)
+    at ProtectedRoute (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/lib/protected-route.tsx:22:3)
+    at Switch (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ff5df10b:379:17)
+    at Router
+    at Provider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-7SUNRGEF.js?v=ff5df10b:38:15)
+    at TooltipProvider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=ff5df10b:59:5)
+    at AuthProvider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/hooks/use-auth.tsx:26:32)
+    at QueryClientProvider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=ff5df10b:2805:3)
+    at App (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/App.tsx?v=lI4J-MDOLqVGVY7MZ_GsH:200:35)
+at a
+at a
+at https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ff5df10b:337:18
+at nav
+at div
+at Sidebar (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/pages/admin/add-edit-contractor.tsx:79:20)
+at div
+at AddEditContractor (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/pages/admin/add-edit-contractor.tsx:224:44)
+at Route (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ff5df10b:323:16)
+at ProtectedRoute (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/lib/protected-route.tsx:22:3)
+at Switch (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/wouter.js?v=ff5df10b:379:17)
+at Router
+at Provider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/chunk-7SUNRGEF.js?v=ff5df10b:38:15)
+at TooltipProvider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@radix-ui_react-tooltip.js?v=ff5df10b:59:5)
+at AuthProvider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/hooks/use-auth.tsx:26:32)
+at QueryClientProvider (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=ff5df10b:2805:3)
+at App (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/src/App.tsx?v=lI4J-MDOLqVGVY7MZ_GsH:200:35)
+at t.value (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:17465)
+at new t (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:12630)
+at t.value (https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:32766)
+at https://f995ece6-c0b6-47d9-9619-edf9b1b21b57-00-1q0oq4rene16h.worf.replit.dev/__replco/static/devtools/eruda/3.2.3/eruda.js:2:34400

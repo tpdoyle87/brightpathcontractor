@@ -89,22 +89,22 @@ const Sidebar = ({ activePage = "dashboard" }: { activePage?: string }) => {
       
       <nav className="space-y-1">
         <Link href="/admin">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'dashboard' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+          <div className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'dashboard' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
             <LayoutDashboard className="h-4 w-4 mr-3" />
             <span>Dashboard</span>
-          </a>
+          </div>
         </Link>
         <Link href="/admin/contractors">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'contractors' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+          <div className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'contractors' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
             <Users className="h-4 w-4 mr-3" />
             <span>Contractors</span>
-          </a>
+          </div>
         </Link>
         <Link href="/admin/blog">
-          <a className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'blog' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
+          <div className={`flex items-center px-4 py-2 rounded-md text-sm ${activePage === 'blog' ? 'bg-primary text-white' : 'text-gray-600 hover:bg-gray-100'}`}>
             <FileText className="h-4 w-4 mr-3" />
             <span>Blog Posts</span>
-          </a>
+          </div>
         </Link>
       </nav>
       
@@ -717,6 +717,24 @@ const AddEditContractor = () => {
                 >
                   Cancel
                 </Button>
+                
+                <Button
+                  type="button" 
+                  variant="secondary"
+                  onClick={() => {
+                    console.log('Debug button clicked');
+                    console.log('Current form values:', form.getValues());
+                    console.log('Form state:', form.formState);
+                    
+                    // Directly try to create without form validation
+                    const data = form.getValues();
+                    console.log('Attempting direct create with data:', data);
+                    createMutation.mutate(data as InsertContractor);
+                  }}
+                >
+                  Test Direct Create
+                </Button>
+                
                 <Button 
                   type="submit"
                   disabled={createMutation.isPending || updateMutation.isPending}
