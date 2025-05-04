@@ -8,6 +8,7 @@ import CategoriesSection from "@/components/home/categories-section";
 const HowItWorks = lazy(() => import("@/components/home/how-it-works"));
 const Testimonials = lazy(() => import("@/components/home/testimonials"));
 const LatestBlogPosts = lazy(() => import("@/components/home/latest-blog-posts"));
+const FeaturedContractors = lazy(() => import("@/components/home/featured-contractors"));
 import { useQuery } from "@tanstack/react-query";
 import { Category, Contractor, BlogPost } from "@shared/schema";
 import { Loader2 } from "lucide-react";
@@ -130,6 +131,13 @@ const HomePage = () => {
           
           {/* Critical content loads first */}
           <CategoriesSection categories={categories || []} />
+          
+          {/* Featured Contractors section */}
+          {featuredContractors && featuredContractors.length > 0 && (
+            <Suspense fallback={<div className="py-16 bg-gray-50"></div>}>
+              <FeaturedContractors contractors={featuredContractors} />
+            </Suspense>
+          )}
           
           {/* Lazy-loaded content with Suspense fallbacks */}
           {blogPosts && blogPosts.length > 0 && (
