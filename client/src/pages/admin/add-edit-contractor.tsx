@@ -276,7 +276,14 @@ const AddEditContractor = () => {
       updateMutation.mutate({ id: contractorId, data });
     } else {
       console.log("Creating new contractor");
-      createMutation.mutate(data);
+      // Add the userId to the data before submitting
+      const dataWithUserId = {
+        ...data,
+        userId: user?.id // Use the logged-in user's ID
+      };
+      console.log("Creating with userId:", user?.id);
+      console.log("Final data being sent:", dataWithUserId);
+      createMutation.mutate(dataWithUserId as InsertContractor);
     }
   };
 
@@ -728,8 +735,12 @@ const AddEditContractor = () => {
                     
                     // Directly try to create without form validation
                     const data = form.getValues();
-                    console.log('Attempting direct create with data:', data);
-                    createMutation.mutate(data as InsertContractor);
+                    const dataWithUserId = {
+                      ...data,
+                      userId: user?.id // Use the logged-in user's ID
+                    };
+                    console.log('Attempting direct create with data (with userId):', dataWithUserId);
+                    createMutation.mutate(dataWithUserId as InsertContractor);
                   }}
                 >
                   Test Direct Create
