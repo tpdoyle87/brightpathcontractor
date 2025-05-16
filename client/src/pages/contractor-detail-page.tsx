@@ -336,7 +336,7 @@ const ContractorDetailPage = () => {
                             )}
                           </div>
                           
-                          <div className="flex items-center mb-2">
+                          <div className="flex items-center mb-4">
                             <Star className="h-5 w-5 text-yellow-400 fill-yellow-400 mr-1" />
                             <span className="font-medium mr-1">
                               {Number(contractor.rating) ? (Number(contractor.rating) / 10).toFixed(1) : "0.0"}
@@ -359,7 +359,7 @@ const ContractorDetailPage = () => {
                           </div>
                           
                           {/* Display address information */}
-                          <div className="flex items-start mb-2">
+                          <div className="flex items-start mb-4">
                             <MapPin className="h-5 w-5 text-gray-500 mr-2 mt-0.5" aria-hidden="true" />
                             <div className="text-gray-700">
                               {contractor.location && <div>{contractor.location}</div>}
@@ -371,6 +371,21 @@ const ContractorDetailPage = () => {
                               </div>
                             </div>
                           </div>
+                          
+                          {/* Top Call Now Button */}
+                          {contractor.phoneNumber && (
+                            <div className="mb-6">
+                              <Button
+                                className="bg-yellow-400 text-black hover:bg-yellow-500 text-base md:text-lg py-4 px-6 w-full sm:w-auto"
+                                asChild
+                              >
+                                <a href={`tel:${contractor.phoneNumber}`} className="flex items-center justify-center" aria-label={`Call ${contractor.name} at ${contractor.phoneNumber}`}>
+                                  <Phone className="h-5 w-5 mr-2" aria-hidden="true" />
+                                  <span>Call Now: {contractor.phoneNumber}</span>
+                                </a>
+                              </Button>
+                            </div>
+                          )}
                           
                           {/* Display phone */}
                           {contractor.phoneNumber && (
@@ -599,11 +614,11 @@ const ContractorDetailPage = () => {
                               <p className="font-medium">Phone</p>
                               <div className="mt-2">
                                 <Button
-                                  className="bg-yellow-400 text-black hover:bg-yellow-500"
+                                  className="bg-yellow-400 text-black hover:bg-yellow-500 text-lg py-6 px-8 w-full sm:w-auto"
                                   asChild
                                 >
-                                  <a href={`tel:${contractor.phoneNumber}`} className="flex items-center" aria-label={`Call ${contractor.name} at ${contractor.phoneNumber}`}>
-                                    <Phone className="h-4 w-4 mr-2" aria-hidden="true" />
+                                  <a href={`tel:${contractor.phoneNumber}`} className="flex items-center justify-center" aria-label={`Call ${contractor.name} at ${contractor.phoneNumber}`}>
+                                    <Phone className="h-5 w-5 mr-2" aria-hidden="true" />
                                     <span>Call Now: {contractor.phoneNumber}</span>
                                   </a>
                                 </Button>
