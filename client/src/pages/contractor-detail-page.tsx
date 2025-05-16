@@ -231,6 +231,7 @@ const ContractorDetailPage = () => {
               "latitude": contractor.latitude,
               "longitude": contractor.longitude
             } : undefined,
+            "hasMap": contractor.googleMapsUrl || undefined,
             "image": contractor.imageUrl || undefined,
             "openingHoursSpecification": contractor.openingHours ? 
               formatHours(contractor.openingHours).map(hour => ({
@@ -240,6 +241,11 @@ const ContractorDetailPage = () => {
                 "closes": hour.hours.includes("PM") ? hour.hours.split("-")[1].trim() : undefined
               })) : undefined,
             "priceRange": "$$",
+            "potentialAction": {
+              "@type": "PhoneAction",
+              "name": "Call Now",
+              "target": contractor.phoneNumber ? `tel:${contractor.phoneNumber}` : undefined
+            },
             "aggregateRating": contractor.rating && contractor.rating > 0 ? {
               "@type": "AggregateRating",
               "ratingValue": (contractor.rating / 10).toFixed(1),
