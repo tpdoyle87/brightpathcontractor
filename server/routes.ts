@@ -48,6 +48,12 @@ import fs from "fs";
 import { Readable } from "stream";
 import Stripe from "stripe";
 import { sendEmail } from "./email-service";
+import { 
+  generateBlogContent, 
+  generateBlogTitle, 
+  generateBlogExcerpt,
+  generateFullBlogContent 
+} from "./claude-service";
 
 // Safer Stripe initialization with error handling
 let stripe: Stripe | null = null;
