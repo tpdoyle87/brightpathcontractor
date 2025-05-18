@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect } from "react";
 import { Helmet } from "react-helmet";
 import { useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -11,8 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
-import InArticleAd from "@/components/ads/InArticleAd";
-import SidebarAd from "@/components/ads/SidebarAd";
 
 const BlogPostPage = () => {
   const params = useParams<{ slug: string }>();
@@ -71,7 +69,7 @@ const BlogPostPage = () => {
                     {post.imageUrl && (
                       <div className="relative h-64 md:h-80 lg:h-96">
                         <img 
-                          src={`${post.imageUrl}?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&h=600&q=80`} 
+                          src={post.imageUrl} 
                           alt={post.title} 
                           className="w-full h-full object-cover"
                         />
@@ -92,50 +90,24 @@ const BlogPostPage = () => {
                       
                       <h1 className="font-heading font-semibold text-3xl md:text-4xl mb-6">{post.title}</h1>
                       
-                      <div className="flex items-center mb-8">
-                        <div className="h-10 w-10 bg-gray-200 rounded-full mr-3 flex items-center justify-center">
-                          <User size={16} className="text-gray-500" />
-                        </div>
-                        <div>
-                          <p className="font-medium">{post.authorName}</p>
-                          <p className="text-sm text-gray-500">{post.authorTitle}</p>
-                        </div>
-                      </div>
-                      
-                      {/* Insert top in-article ad */}
-                      <InArticleAd slot="1234567890" />
-                      
-                      {/* Blog content with automatically injected ads */}
-                      {post.content && (
-                        <div className="prose max-w-none">
-                          {/* Split content and insert ads after approximately every 3-4 paragraphs */}
-                          {post.content.split('</p>').map((paragraph, index, array) => {
-                            // Skip empty paragraphs
-                            if (!paragraph.trim()) return null;
-                            
-                            // Add closing tag back for all except the last element (which might not be a paragraph)
-                            const paragraphHtml = index < array.length - 1 
-                              ? `${paragraph}</p>` 
-                              : paragraph;
-                            
-                            return (
-                              <div key={index}>
-                                <div dangerouslySetInnerHTML={{ __html: paragraphHtml }} />
-                                
-                                {/* Add a single ad after the 4th paragraph */}
-                                {index === 4 && (
-                                  <InArticleAd 
-                                    slot="1234567891" 
-                                    key="mid-content-ad" 
-                                  />
-                                )}
-                              </div>
-                            );
-                          })}
+                      {post.authorName && (
+                        <div className="flex items-center mb-8">
+                          <div className="h-10 w-10 bg-gray-200 rounded-full mr-3 flex items-center justify-center">
+                            <User size={16} className="text-gray-500" />
+                          </div>
+                          <div>
+                            <p className="font-medium">{post.authorName}</p>
+                            <p className="text-sm text-gray-500">{post.authorTitle}</p>
+                          </div>
                         </div>
                       )}
                       
-
+                      {/* Blog content without ads */}
+                      {post.content && (
+                        <div className="prose prose-lg max-w-none">
+                          <div dangerouslySetInnerHTML={{ __html: post.content }} />
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -143,8 +115,6 @@ const BlogPostPage = () => {
                 {/* Sidebar - 1/4 of page width on large screens */}
                 <div className="lg:col-span-1">
                   <div className="sticky top-24">
-                    <SidebarAd slot="1234567893" />
-                    
                     {/* Related Posts Section */}
                     <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
                       <h3 className="font-heading font-semibold text-lg mb-4">Related Articles</h3>
