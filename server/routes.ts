@@ -1195,7 +1195,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Prompt is required" });
       }
       
+      console.log(`Generating blog content with prompt: "${prompt.substring(0, 50)}..."`);
       const blogContent = await generateBlogContent(prompt, category);
+      
+      // Log success and send response
+      console.log("Successfully generated blog content");
+      console.log(`Title: ${blogContent.title ? blogContent.title.substring(0, 30) : 'None'}`);
+      console.log(`Excerpt length: ${blogContent.excerpt ? blogContent.excerpt.length : 0}`);
+      console.log(`Content length: ${blogContent.content ? blogContent.content.length : 0}`);
+      
       res.json(blogContent);
     } catch (error) {
       console.error("Error generating blog content:", error);
