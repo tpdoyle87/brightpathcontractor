@@ -368,6 +368,16 @@ const AddEditBlog = () => {
                           Be specific about the topic, tone, and any particular points you'd like to include.
                         </p>
                       </div>
+                      
+                      {isGenerating && (
+                        <Alert className="bg-primary/10 border-primary/30">
+                          <Loader2 className="h-4 w-4 animate-spin text-primary mr-2" />
+                          <AlertTitle>Generating content</AlertTitle>
+                          <AlertDescription>
+                            Claude AI is generating high-quality blog content based on your prompt. This may take 10-30 seconds.
+                          </AlertDescription>
+                        </Alert>
+                      )}
                     </CardContent>
                     <CardFooter className="flex flex-col sm:flex-row gap-2 bg-primary/5 border-t border-primary/20">
                       <Button 
