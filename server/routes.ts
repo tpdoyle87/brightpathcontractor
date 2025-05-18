@@ -1186,6 +1186,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Claude AI blog content generation endpoints
+  app.post("/api/blog/generate", requireAdmin, async (req, res) => {
+    try {
+      const { prompt, category } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+      
+      const blogContent = await generateBlogContent(prompt, category);
+      res.json(blogContent);
+    } catch (error) {
+      console.error("Error generating blog content:", error);
+      res.status(500).json({ 
+        error: "Failed to generate blog content", 
+        details: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+  
+  app.post("/api/blog/generate-title", requireAdmin, async (req, res) => {
+    try {
+      const { prompt } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+      
+      const title = await generateBlogTitle(prompt);
+      res.json({ title });
+    } catch (error) {
+      console.error("Error generating blog title:", error);
+      res.status(500).json({ 
+        error: "Failed to generate blog title", 
+        details: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+  
+  app.post("/api/blog/generate-excerpt", requireAdmin, async (req, res) => {
+    try {
+      const { prompt } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+      
+      const excerpt = await generateBlogExcerpt(prompt);
+      res.json({ excerpt });
+    } catch (error) {
+      console.error("Error generating blog excerpt:", error);
+      res.status(500).json({ 
+        error: "Failed to generate blog excerpt", 
+        details: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+  
+  app.post("/api/blog/generate-content", requireAdmin, async (req, res) => {
+    try {
+      const { prompt } = req.body;
+      
+      if (!prompt) {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+      
+      const content = await generateFullBlogContent(prompt);
+      res.json({ content });
+    } catch (error) {
+      console.error("Error generating blog content:", error);
+      res.status(500).json({ 
+        error: "Failed to generate blog content", 
+        details: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+
   // Setup sitemap routes
   setupSitemapRoutes(app);
   

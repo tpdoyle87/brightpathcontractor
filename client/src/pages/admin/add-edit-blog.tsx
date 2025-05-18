@@ -25,9 +25,11 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Save, Calendar, ChevronLeft } from "lucide-react";
+import { Loader2, Save, Calendar, ChevronLeft, Sparkles, RefreshCw } from "lucide-react";
 import AdminSidebar from "@/components/admin/admin-sidebar";
 
 // Form schema
@@ -60,6 +62,8 @@ const AddEditBlog = () => {
   const { id } = useParams();
   const { toast } = useToast();
   const [isEditing, setIsEditing] = useState(false);
+  const [prompt, setPrompt] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
   const blogId = id ? parseInt(id) : undefined;
   
   // Initialize the form
@@ -184,6 +188,106 @@ const AddEditBlog = () => {
       });
     },
   });
+  
+  // AI content generation mutations
+  
+  const generateBlogContentMutation = useMutation({
+    mutationFn: async (promptData: { prompt: string, category?: string }) => {
+      setIsGenerating(true);
+      const res = await apiRequest("POST", "/api/blog/generate", promptData);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      form.setValue("title", data.title);
+      form.setValue("excerpt", data.excerpt);
+      form.setValue("content", data.content);
+      
+      // Auto-generate slug from title
+      form.setValue("slug", generateSlug(data.title));
+      
+      toast({
+        title: "Content generated",
+        description: "AI-generated content has been added to the form.",
+      });
+      setIsGenerating(false);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to generate content: ${error.message}`,
+        variant: "destructive",
+      });
+      setIsGenerating(false);
+    },
+  });
+  
+  const generateTitleMutation = useMutation({
+    mutationFn: async (promptData: { prompt: string }) => {
+      const res = await apiRequest("POST", "/api/blog/generate-title", promptData);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      form.setValue("title", data.title);
+      // Auto-generate slug from title
+      form.setValue("slug", generateSlug(data.title));
+      
+      toast({
+        title: "Title generated",
+        description: "AI-generated title has been added to the form.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to generate title: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const generateExcerptMutation = useMutation({
+    mutationFn: async (promptData: { prompt: string }) => {
+      const res = await apiRequest("POST", "/api/blog/generate-excerpt", promptData);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      form.setValue("excerpt", data.excerpt);
+      
+      toast({
+        title: "Excerpt generated",
+        description: "AI-generated excerpt has been added to the form.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to generate excerpt: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
+  
+  const generateContentMutation = useMutation({
+    mutationFn: async (promptData: { prompt: string }) => {
+      const res = await apiRequest("POST", "/api/blog/generate-content", promptData);
+      return await res.json();
+    },
+    onSuccess: (data) => {
+      form.setValue("content", data.content);
+      
+      toast({
+        title: "Content generated",
+        description: "AI-generated content has been added to the form.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to generate content: ${error.message}`,
+        variant: "destructive",
+      });
+    },
+  });
 
   const onSubmit = (data: FormValues) => {
     if (isEditing && blogId) {
@@ -236,6 +340,81 @@ const AddEditBlog = () => {
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2">
+                  {/* AI Content Generation Card */}
+                  <Card className="mb-8 border-2 border-primary/20">
+                    <CardHeader className="bg-primary/5">
+                      <CardTitle className="flex items-center">
+                        <Sparkles className="h-5 w-5 mr-2 text-primary" />
+                        AI Content Generation
+                      </CardTitle>
+                      <CardDescription>
+                        Enter a prompt to have Claude AI generate blog content for you
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4 pt-4">
+                      <div className="space-y-2">
+                        <label htmlFor="ai-prompt" className="text-sm font-medium">
+                          What would you like to write about?
+                        </label>
+                        <Textarea
+                          id="ai-prompt"
+                          placeholder="E.g., Write an informative article about hiring a plumber, including tips for homeowners on what to look for, questions to ask, and red flags to avoid."
+                          value={prompt}
+                          onChange={(e) => setPrompt(e.target.value)}
+                          rows={4}
+                          className="w-full"
+                        />
+                        <p className="text-sm text-gray-500">
+                          Be specific about the topic, tone, and any particular points you'd like to include.
+                        </p>
+                      </div>
+                    </CardContent>
+                    <CardFooter className="flex flex-col sm:flex-row gap-2 bg-primary/5 border-t border-primary/20">
+                      <Button 
+                        onClick={() => generateBlogContentMutation.mutate({ 
+                          prompt, 
+                          category: form.getValues().categoryName 
+                        })}
+                        disabled={!prompt || isGenerating || generateBlogContentMutation.isPending}
+                        className="w-full sm:w-auto"
+                      >
+                        {(isGenerating || generateBlogContentMutation.isPending) && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                        <Sparkles className="h-4 w-4 mr-2" />
+                        Generate Full Blog Post
+                      </Button>
+                      <div className="flex gap-2 w-full sm:w-auto">
+                        <Button 
+                          variant="outline"
+                          onClick={() => generateTitleMutation.mutate({ prompt })}
+                          disabled={!prompt || generateTitleMutation.isPending}
+                          className="flex-1 sm:flex-none text-xs"
+                        >
+                          {generateTitleMutation.isPending && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
+                          Title Only
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => generateExcerptMutation.mutate({ prompt })}
+                          disabled={!prompt || generateExcerptMutation.isPending}
+                          className="flex-1 sm:flex-none text-xs"
+                        >
+                          {generateExcerptMutation.isPending && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
+                          Excerpt Only
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => generateContentMutation.mutate({ prompt })}
+                          disabled={!prompt || generateContentMutation.isPending}
+                          className="flex-1 sm:flex-none text-xs"
+                        >
+                          {generateContentMutation.isPending && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
+                          Content Only
+                        </Button>
+                      </div>
+                    </CardFooter>
+                  </Card>
+                  
+                  {/* Regular Content Card */}
                   <Card>
                     <CardHeader>
                       <CardTitle>Post Content</CardTitle>
