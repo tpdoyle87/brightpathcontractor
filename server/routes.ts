@@ -1,8 +1,10 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { pool } from "./db";
+import { pool, db } from "./db";
 import { setupAuth } from "./auth";
+import { contractors as contractorsTable } from "@shared/schema";
+import { like, desc, sql } from "drizzle-orm";
 import { setupEmailTestRoutes } from "./email-test";
 import { log } from "./vite";
 import { setupSitemapRoutes, scheduleSitemapGeneration } from "./sitemap-generator";
@@ -38,7 +40,8 @@ function healthCheckMiddleware(req: Request, res: Response, next: NextFunction) 
 import { 
   insertContractorSchema,
   insertBlogPostSchema,
-  insertContactRequestSchema
+  insertContactRequestSchema,
+  type Contractor
 } from "@shared/schema";
 import { z } from "zod";
 import multer from "multer";
@@ -360,6 +363,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin routes (protected)
+  // Admin search contractors with pagination
+  app.get("/api/admin/contractors/search", async (req, res) => {
+    if (!req.isAuthenticated() || !req.user?.isAdmin) {
+      return res.status(403).json({ error: "Admin access required" });
+    }
+
+    try {
+      const searchQuery = req.query.q as string || '';
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = Math.min(parseInt(req.query.limit as string) || 20, 100);
+      const offset = (page - 1) * limit;
+
+      let contractorsData: Contractor[] = [];
+      let totalCount = 0;
+
+      if (searchQuery && searchQuery.trim() !== '') {
+        // Search contractors by name in database
+        const searchResults = await db
+          .select()
+          .from(contractorsTable)
+          .where(like(contractorsTable.name, `%${searchQuery.trim()}%`))
+          .orderBy(desc(contractorsTable.hasActiveSubscription), desc(contractorsTable.rating))
+          .limit(limit)
+          .offset(offset);
+
+        // Get total count for pagination
+        const countResult = await db
+          .select({ count: sql<number>`count(*)` })
+          .from(contractorsTable)
+          .where(like(contractorsTable.name, `%${searchQuery.trim()}%`));
+
+        contractorsData = searchResults;
+        totalCount = countResult[0]?.count || 0;
+      } else {
+        // No search query - return paginated results
+        const allResults = await db
+          .select()
+          .from(contractorsTable)
+          .orderBy(desc(contractorsTable.hasActiveSubscription), desc(contractorsTable.rating))
+          .limit(limit)
+          .offset(offset);
+
+        const countResult = await db
+          .select({ count: sql<number>`count(*)` })
+          .from(contractorsTable);
+
+        contractorsData = allResults;
+        totalCount = countResult[0]?.count || 0;
+      }
+
+      const totalPages = Math.ceil(totalCount / limit);
+
+      res.json({
+        data: contractorsData,
+        pagination: {
+          totalCount,
+          page,
+          limit,
+          totalPages
+        }
+      });
+    } catch (error) {
+      console.error("Admin contractor search error:", error);
+      res.status(500).json({ error: "Failed to search contractors" });
+    }
+  });
+
   // Blog management - get all blog posts including drafts and scheduled
   app.get("/api/admin/blog", async (req, res) => {
     try {

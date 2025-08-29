@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation } from "@tanstack/react-query";
@@ -25,7 +25,8 @@ import {
   Check,
   Upload,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  X
 } from "lucide-react";
 import {
   Dialog,
@@ -59,10 +60,12 @@ const AdminContractors = () => {
   const { toast } = useToast();
   const [, navigate] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchQuery, setSearchQuery] = useState(""); // Actual search query for API
   const [deleteContractorId, setDeleteContractorId] = useState<number | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(20); // Number of items to display per page
+  const [itemsPerPage, setItemsPerPage] = useState(20);
+  const debounceTimerRef = useRef<NodeJS.Timeout>();
 
   // Redirect if not admin
   useEffect(() => {
@@ -71,16 +74,62 @@ const AdminContractors = () => {
     }
   }, [user, authLoading, navigate]);
 
-  // Fetch data with pagination
+  // Debounced search function
+  const debouncedSearch = useCallback((value: string) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    
+    debounceTimerRef.current = setTimeout(() => {
+      setSearchQuery(value);
+      setCurrentPage(1); // Reset to first page when searching
+    }, 500);
+  }, []);
+
+  // Handle search input change
+  const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    debouncedSearch(value);
+  };
+
+  // Handle search button click
+  const handleSearchClick = () => {
+    setSearchQuery(searchTerm);
+    setCurrentPage(1);
+  };
+
+  // Handle clear search
+  const handleClearSearch = () => {
+    setSearchTerm("");
+    setSearchQuery("");
+    setCurrentPage(1);
+  };
+
+  // Clean up debounce timer
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Fetch data with pagination and search
   const { 
     data: contractorsResponse, 
     isLoading: contractorsLoading 
   } = useQuery<PaginatedResponse<Contractor>>({
-    queryKey: ["/api/contractors", { page: currentPage, limit: itemsPerPage }],
+    queryKey: ["/api/admin/contractors/search", { page: currentPage, limit: itemsPerPage, q: searchQuery }],
     queryFn: async ({ queryKey }) => {
       const [_, params] = queryKey;
-      const { page, limit } = params as { page: number; limit: number };
-      const res = await fetch(`/api/contractors?page=${page}&limit=${limit}`);
+      const { page, limit, q } = params as { page: number; limit: number; q: string };
+      const searchParams = new URLSearchParams({
+        page: page.toString(),
+        limit: limit.toString(),
+        ...(q && { q })
+      });
+      const res = await fetch(`/api/admin/contractors/search?${searchParams}`);
       if (!res.ok) throw new Error('Failed to fetch contractors');
       return res.json();
     }
@@ -102,7 +151,7 @@ const AdminContractors = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ 
-        queryKey: ["/api/contractors", { page: currentPage, limit: itemsPerPage }] 
+        queryKey: ["/api/admin/contractors/search", { page: currentPage, limit: itemsPerPage, q: searchQuery }] 
       });
       toast({
         title: "Contractor deleted",
@@ -127,7 +176,7 @@ const AdminContractors = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ 
-        queryKey: ["/api/contractors", { page: currentPage, limit: itemsPerPage }] 
+        queryKey: ["/api/admin/contractors/search", { page: currentPage, limit: itemsPerPage, q: searchQuery }] 
       });
       toast({
         title: "Contractor updated",
@@ -154,17 +203,6 @@ const AdminContractors = () => {
     const category = categories.find(c => c.id === categoryId);
     return category ? category.name : "";
   };
-
-  // Filter contractors by search term
-  const filteredContractors = contractors?.filter(contractor => {
-    if (!searchTerm) return true;
-    const term = searchTerm.toLowerCase();
-    return (
-      contractor.name.toLowerCase().includes(term) ||
-      (contractor.location ? contractor.location.toLowerCase().includes(term) : false) ||
-      getCategoryName(contractor.categoryId).toLowerCase().includes(term)
-    );
-  });
 
   // Handle delete
   const handleDelete = (id: number) => {
@@ -224,19 +262,53 @@ const AdminContractors = () => {
           </div>
           
           <div className="mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
-              <Input
-                type="text"
-                placeholder="Search contractors..."
-                className="pl-10"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+            <div className="flex space-x-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+                <Input
+                  type="text"
+                  placeholder="Search contractors by name..."
+                  className="pl-10 pr-10"
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      handleSearchClick();
+                    }
+                  }}
+                />
+                {searchTerm && (
+                  <button
+                    onClick={handleClearSearch}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+              <Button 
+                onClick={handleSearchClick}
+                variant="outline"
+                className="px-4"
+              >
+                <Search className="h-4 w-4 mr-2" />
+                Search
+              </Button>
             </div>
+            {searchQuery && (
+              <div className="mt-2 text-sm text-gray-600">
+                Searching for: "{searchQuery}" 
+                <button
+                  onClick={handleClearSearch}
+                  className="ml-2 text-primary hover:underline"
+                >
+                  Clear search
+                </button>
+              </div>
+            )}
           </div>
           
-          {filteredContractors && filteredContractors.length > 0 ? (
+          {contractors && contractors.length > 0 ? (
             <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
               <Table>
                 <TableHeader>
@@ -250,7 +322,7 @@ const AdminContractors = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredContractors.map((contractor) => (
+                  {contractors.map((contractor) => (
                     <TableRow key={contractor.id}>
                       <TableCell className="font-medium">{contractor.name}</TableCell>
                       <TableCell>{getCategoryName(contractor.categoryId)}</TableCell>
@@ -362,7 +434,7 @@ const AdminContractors = () => {
           ) : (
             <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
               <p className="text-gray-500 mb-4">
-                {searchTerm ? "No contractors match your search." : "No contractors available."}
+                {searchQuery ? "No contractors match your search." : "No contractors available."}
               </p>
               <Button asChild>
                 <Link href="/admin/contractors/new">
