@@ -1062,7 +1062,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Stripe Payment Routes
-  // Create payment intent for contractor listing ($199)
+  // Create payment intent for contractor listing ($49.99)
   app.post("/api/create-listing-payment", async (req, res) => {
     try {
       if (!req.isAuthenticated()) {
@@ -1092,8 +1092,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Amount in cents ($199.00)
-      const amount = 19900;
+      // Amount in cents ($49.99)
+      const amount = 4999;
 
       // Create a payment intent
       try {
@@ -1105,7 +1105,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             userId: req.user.id.toString(),
             type: "contractor_listing"
           },
-          description: "Contractor directory listing ($199)"
+          description: "Contractor directory listing ($49.99 - Limited Time Offer)"
         });
 
         res.json({

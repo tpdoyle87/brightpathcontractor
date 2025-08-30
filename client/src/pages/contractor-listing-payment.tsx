@@ -173,7 +173,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
           </>
         ) : (
           <>
-            Pay $199
+            Pay $49.99
           </>
         )}
       </Button>
@@ -215,7 +215,7 @@ const ContractorListingPayment = () => {
     const createPaymentIntent = async () => {
       try {
         setIsCreatingIntent(true);
-        const res = await apiRequest("POST", "/api/create-listing-payment", { amount: 19900 }); // $199.00
+        const res = await apiRequest("POST", "/api/create-listing-payment", { amount: 4999 }); // $49.99
         const data = await res.json();
         
         // Check if this is a mock payment intent (in production when Stripe is unavailable)
@@ -283,9 +283,14 @@ const ContractorListingPayment = () => {
       
       <div className="container max-w-4xl py-12">
         <div className="mb-10 text-center">
-          <h1 className="text-3xl font-bold mb-2">List Your Business</h1>
+          <h1 className="text-3xl font-bold mb-4">List Your Business</h1>
+          <div className="flex items-center justify-center space-x-3 mb-2">
+            <span className="text-2xl text-muted-foreground line-through">$99.99</span>
+            <span className="text-4xl font-bold text-green-600">$49.99</span>
+            <span className="bg-red-500 text-white px-3 py-1 rounded-full text-sm font-semibold">50% OFF</span>
+          </div>
           <p className="text-muted-foreground">
-            Join our directory with a one-time payment of $199
+            Limited time offer - Join our directory with a one-time payment
           </p>
         </div>
         
@@ -341,7 +346,7 @@ const ContractorListingPayment = () => {
               </CardHeader>
               <CardContent>
                 <p className="text-muted-foreground mb-4">
-                  Your $199 payment gives you a permanent listing in our contractor directory with priority placement in search results.
+                  Your $49.99 payment gives you a permanent listing in our contractor directory with priority placement in search results.
                 </p>
                 <p className="text-sm bg-primary/10 p-3 rounded-md">
                   <strong>Note:</strong> After payment, you'll be able to complete your business profile with additional details, services, and photos.
