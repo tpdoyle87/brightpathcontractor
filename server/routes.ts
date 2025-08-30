@@ -616,6 +616,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Public contractor creation endpoint (for paid users)
+  app.post("/api/contractors", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      // Check if user has active subscription (payment completed)
+      if (!req.user.hasActiveSubscription) {
+        return res.status(403).json({ error: "Payment required. Please complete your payment first." });
+      }
+
+      // Add userId to the contractor data
+      const contractorData = {
+        ...req.body,
+        userId: req.user.id
+      };
+
+      const validatedData = insertContractorSchema.parse(contractorData);
+      const contractor = await storage.createContractor(validatedData);
+      
+      // Return the contractor with additional info needed for redirect
+      const category = await storage.getCategory(contractor.categoryId);
+      const contractorWithSlug = {
+        ...contractor,
+        categorySlug: category?.slug || 'contractors',
+        slug: contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+      };
+
+      res.status(201).json(contractorWithSlug);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error creating contractor:", error);
+      res.status(500).json({ error: "Failed to create contractor profile" });
+    }
+  });
+
   // Blog posts
   app.post("/api/admin/blog", async (req, res) => {
     try {

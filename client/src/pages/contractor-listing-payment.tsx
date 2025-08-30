@@ -135,16 +135,20 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
   };
 
   if (succeeded) {
+    // Redirect to business profile setup after a short delay
+    setTimeout(() => {
+      navigate("/business-profile-setup");
+    }, 2000);
+
     return (
       <div className="flex flex-col items-center justify-center p-10 text-center">
         <CheckCircle2 className="text-green-500 w-16 h-16 mb-4" />
         <h2 className="text-2xl font-bold mb-2">Payment Successful!</h2>
         <p className="text-muted-foreground mb-4">
-          Your listing has been activated and is now visible to users. 
-          You will be redirected to your dashboard shortly.
+          Redirecting you to complete your business profile...
         </p>
-        <Button onClick={() => navigate("/dashboard")}>
-          Go to Dashboard
+        <Button onClick={() => navigate("/business-profile-setup")}>
+          Continue to Profile Setup
         </Button>
       </div>
     );
