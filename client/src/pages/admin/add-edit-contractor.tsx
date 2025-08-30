@@ -227,7 +227,9 @@ const AddEditContractor = () => {
     },
     onSuccess: () => {
       console.log("Contractor created successfully");
+      // Invalidate all contractor-related queries
       queryClient.invalidateQueries({ queryKey: ["/api/contractors"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/contractors/search"] });
       toast({
         title: "Contractor created",
         description: "The contractor has been successfully created.",
@@ -251,7 +253,10 @@ const AddEditContractor = () => {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate all contractor-related queries
       queryClient.invalidateQueries({ queryKey: ["/api/contractors"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/contractors/search"] });
+      queryClient.invalidateQueries({ queryKey: [`/api/contractors/${contractorId}`] });
       toast({
         title: "Contractor updated",
         description: "The contractor has been successfully updated.",

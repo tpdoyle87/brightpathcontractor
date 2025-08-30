@@ -579,8 +579,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/admin/contractors/:id", requireAdmin, async (req, res) => {
     try {
       const id = Number(req.params.id);
+      console.log(`Updating contractor ${id} with data:`, JSON.stringify(req.body, null, 2));
+      
       const validatedData = insertContractorSchema.partial().parse(req.body);
+      console.log(`Validated data for contractor ${id}:`, JSON.stringify(validatedData, null, 2));
+      
       const contractor = await storage.updateContractor(id, validatedData);
+      console.log(`Updated contractor result:`, JSON.stringify(contractor, null, 2));
 
       if (!contractor) {
         return res.status(404).json({ error: "Contractor not found" });
@@ -588,6 +593,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json(contractor);
     } catch (error) {
+      console.error(`Error updating contractor ${req.params.id}:`, error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ error: error.errors });
       }
