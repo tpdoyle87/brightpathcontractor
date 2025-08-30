@@ -54,8 +54,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
         description: "Your listing has been activated in maintenance mode and is now visible to users!",
       });
       
-      // Immediate redirect to business profile setup
-      navigate("/business-profile-setup");
+      // Wait for user state to update, then redirect will happen via useEffect
       
     } catch (err: any) {
       setErrorMessage(err.message || "An unexpected error occurred");
@@ -115,8 +114,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
           description: "Your listing has been activated! Now let's set up your business profile.",
         });
         
-        // Immediate redirect to business profile setup
-        navigate("/business-profile-setup");
+        // Wait for user state to update, then redirect will happen via useEffect
       }
     } catch (err: any) {
       setErrorMessage(err.message || "An unexpected error occurred");
@@ -189,7 +187,7 @@ const ContractorListingPayment = () => {
         title: "Already Active",
         description: "You already have an active listing.",
       });
-      navigate("/dashboard");
+      navigate("/business-profile-setup");
       return;
     }
 
