@@ -86,10 +86,15 @@ const Header = () => {
                     {user.username}
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/contractor-dashboard" className="w-full cursor-pointer">
+                      My Dashboard
+                    </Link>
+                  </DropdownMenuItem>
                   {user.isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link href="/admin" className="w-full cursor-pointer">
-                        Dashboard
+                        Admin Dashboard
                       </Link>
                     </DropdownMenuItem>
                   )}
@@ -176,6 +181,13 @@ const Header = () => {
               </Link>
             ) : (
               <>
+                <Link 
+                  href="/contractor-dashboard" 
+                  className="font-heading font-medium hover:text-primary transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  My Dashboard
+                </Link>
                 {user.isAdmin && (
                   <Link 
                     href="/admin" 
