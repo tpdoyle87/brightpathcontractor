@@ -38,6 +38,17 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [, navigate] = useLocation();
 
+  // Redirect to business profile setup after successful payment
+  useEffect(() => {
+    if (succeeded) {
+      const timer = setTimeout(() => {
+        navigate("/business-profile-setup");
+      }, 1000); // Small delay to let the user see the success message
+      
+      return () => clearTimeout(timer);
+    }
+  }, [succeeded, navigate]);
+
   const handleMockPayment = async () => {
     setIsProcessing(true);
     
@@ -52,7 +63,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
       queryClient.invalidateQueries({ queryKey: ["/api/user"] });
       toast({
         title: "Listing Activated",
-        description: "Your listing has been activated in maintenance mode and is now visible to users!",
+        description: "Your listing has been activated! Redirecting to business profile setup...",
       });
       
       // Wait for user state to update, then redirect will happen via useEffect
@@ -112,7 +123,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
         queryClient.invalidateQueries({ queryKey: ["/api/user"] });
         toast({
           title: "Payment Successful",
-          description: "Your listing has been activated! Now let's set up your business profile.",
+          description: "Your listing has been activated! Redirecting to business profile setup...",
         });
         
         // Wait for user state to update, then redirect will happen via useEffect
