@@ -54,10 +54,8 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
         description: "Your listing has been activated in maintenance mode and is now visible to users!",
       });
       
-      // Redirect to dashboard after 3 seconds
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 3000);
+      // Immediate redirect to business profile setup
+      navigate("/business-profile-setup");
       
     } catch (err: any) {
       setErrorMessage(err.message || "An unexpected error occurred");
@@ -92,7 +90,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
       const { error, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
-          return_url: window.location.origin + "/dashboard",
+          return_url: window.location.origin + "/business-profile-setup",
         },
         redirect: "if_required",
       });
@@ -114,13 +112,11 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
         queryClient.invalidateQueries({ queryKey: ["/api/user"] });
         toast({
           title: "Payment Successful",
-          description: "Your listing has been activated and is now visible to users!",
+          description: "Your listing has been activated! Now let's set up your business profile.",
         });
         
-        // Redirect to dashboard after 3 seconds
-        setTimeout(() => {
-          navigate("/dashboard");
-        }, 3000);
+        // Immediate redirect to business profile setup
+        navigate("/business-profile-setup");
       }
     } catch (err: any) {
       setErrorMessage(err.message || "An unexpected error occurred");
@@ -134,25 +130,7 @@ const ListingPaymentForm: React.FC<ListingPaymentFormProps> = ({ mockPayment }) 
     }
   };
 
-  if (succeeded) {
-    // Redirect to business profile setup after a short delay
-    setTimeout(() => {
-      navigate("/business-profile-setup");
-    }, 2000);
-
-    return (
-      <div className="flex flex-col items-center justify-center p-10 text-center">
-        <CheckCircle2 className="text-green-500 w-16 h-16 mb-4" />
-        <h2 className="text-2xl font-bold mb-2">Payment Successful!</h2>
-        <p className="text-muted-foreground mb-4">
-          Redirecting you to complete your business profile...
-        </p>
-        <Button onClick={() => navigate("/business-profile-setup")}>
-          Continue to Profile Setup
-        </Button>
-      </div>
-    );
-  }
+  // No need for succeeded state since we redirect immediately
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">

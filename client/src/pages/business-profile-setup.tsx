@@ -49,7 +49,7 @@ const BusinessProfileSetup = () => {
     }
 
     // If user doesn't have active subscription, redirect to payment
-    if (user && !('hasActiveSubscription' in user && user.hasActiveSubscription)) {
+    if (user && (!user.hasActiveSubscription)) {
       toast({
         title: "Payment Required",
         description: "Please complete your payment first to set up your business profile.",

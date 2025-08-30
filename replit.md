@@ -6,6 +6,16 @@ BrightPath Contractors is a dynamic contractor directory platform that connects 
 
 Preferred communication style: Simple, everyday language.
 
+# Recent Changes
+
+## Payment Flow Fix (January 2025)
+- Fixed critical 404 redirect issue after payment completion
+- Updated pricing from $199 to $49.99 with marketing display (strikethrough $99.99, "50% OFF" badge)
+- Created comprehensive business profile setup page with form validation
+- Added public contractor creation endpoint for authenticated paid users
+- Fixed all payment redirect URLs from non-existent `/dashboard` to `/business-profile-setup`
+- Implemented immediate redirect after payment success to prevent 404 loops
+
 # System Architecture
 
 ## Frontend Architecture
