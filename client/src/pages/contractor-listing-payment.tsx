@@ -9,6 +9,7 @@ import { Redirect, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle2, Loader2, Lock } from "lucide-react";
+import Header from "@/components/layout/header";
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
@@ -260,6 +261,7 @@ const ContractorListingPayment = () => {
       <Helmet>
         <title>List Your Business | Bright Path Contractors</title>
       </Helmet>
+      <Header />
       
       <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12">
         <div className="container max-w-4xl px-4">

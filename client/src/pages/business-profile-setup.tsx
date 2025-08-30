@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, CheckCircle2, Building2 } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import Header from "@/components/layout/header";
 
 const businessProfileSchema = z.object({
   name: z.string().min(1, "Business name is required"),
@@ -137,6 +138,7 @@ const BusinessProfileSetup = () => {
       <Helmet>
         <title>Complete Your Business Profile | Bright Path Contractors</title>
       </Helmet>
+      <Header />
       
       <div className="min-h-screen bg-gray-50 py-12">
         <div className="container max-w-4xl mx-auto px-4">
