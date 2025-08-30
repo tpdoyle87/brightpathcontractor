@@ -655,6 +655,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update contractor (for user's own contractors)
+  app.put("/api/contractors/:id", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const id = Number(req.params.id);
+      const contractor = await storage.getContractor(id);
+
+      if (!contractor) {
+        return res.status(404).json({ error: "Contractor not found" });
+      }
+
+      // Check if user owns this contractor
+      if (contractor.userId !== req.user.id) {
+        return res.status(403).json({ error: "You can only edit your own listings" });
+      }
+
+      const validatedData = insertContractorSchema.partial().parse(req.body);
+      const updatedContractor = await storage.updateContractor(id, validatedData);
+
+      res.json(updatedContractor);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors });
+      }
+      console.error("Error updating contractor:", error);
+      res.status(500).json({ error: "Failed to update contractor" });
+    }
+  });
+
+  // Get user's contractors
+  app.get("/api/user/contractors", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ error: "Unauthorized" });
+      }
+
+      const contractors = await storage.getContractorsByUser(req.user.id);
+      
+      // Enhance with category information
+      const contractorsWithCategory = await Promise.all(
+        contractors.map(async (contractor) => {
+          const category = await storage.getCategory(contractor.categoryId);
+          return {
+            ...contractor,
+            categoryName: category?.name || "Unknown",
+            categorySlug: category?.slug || "contractors",
+            slug: contractor.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')
+          };
+        })
+      );
+
+      res.json(contractorsWithCategory);
+    } catch (error) {
+      console.error("Error fetching user contractors:", error);
+      res.status(500).json({ error: "Failed to fetch your contractors" });
+    }
+  });
+
   // Blog posts
   app.post("/api/admin/blog", async (req, res) => {
     try {

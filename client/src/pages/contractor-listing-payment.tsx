@@ -261,8 +261,9 @@ const ContractorListingPayment = () => {
         <title>List Your Business | Bright Path Contractors</title>
       </Helmet>
       
-      <div className="container max-w-4xl py-12">
-        <div className="mb-10 text-center">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12">
+        <div className="container max-w-4xl px-4">
+          <div className="mb-10 text-center">
           <h1 className="text-3xl font-bold mb-4">List Your Business</h1>
           <div className="flex items-center justify-center space-x-3 mb-2">
             <span className="text-2xl text-muted-foreground line-through">$99.99</span>
@@ -334,6 +335,7 @@ const ContractorListingPayment = () => {
               </CardContent>
             </Card>
           </div>
+        </div>
         </div>
       </div>
     </>

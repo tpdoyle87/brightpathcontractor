@@ -16,6 +16,8 @@ import ContactPage from "@/pages/contact-page";
 import AuthPage from "@/pages/auth-page";
 import ContractorListingPayment from "@/pages/contractor-listing-payment";
 import BusinessProfileSetup from "@/pages/business-profile-setup";
+import ContractorDashboard from "@/pages/contractor-dashboard";
+import ContractorDashboardEdit from "@/pages/contractor-dashboard-edit";
 import PrivacyPolicy from "@/pages/privacy-policy";
 import TermsOfService from "@/pages/terms-of-service";
 import CookiePolicy from "@/pages/cookie-policy";
@@ -47,6 +49,8 @@ function Router() {
         <Route path="/auth" component={AuthPage} />
         <ProtectedRoute path="/contractor-listing/payment" component={ContractorListingPayment} />
         <ProtectedRoute path="/business-profile-setup" component={BusinessProfileSetup} />
+        <ProtectedRoute path="/contractor-dashboard" component={ContractorDashboard} />
+        <ProtectedRoute path="/contractor-dashboard/edit/:id" component={ContractorDashboardEdit} />
         
         {/* Admin Routes - Protected */}
         <ProtectedRoute path="/admin" component={AdminDashboard} adminOnly={true} />
